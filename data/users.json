@@ -1,0 +1,32 @@
+[
+  {
+    "id": "usr-01",
+    "nama": "Rinda Aditia",
+    "email": "rinda@uii.ac.id",
+    "passwordHash": "salt1:8f3f9a7c2e4b1d80e2c3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5",
+    "plainDemo": "jogja123",
+    "noWa": "6281234567890",
+    "role": "Wisatawan",
+    "asal": "Jambi"
+  },
+  {
+    "id": "usr-02",
+    "nama": "Ibu Lindu (Gudeg Wijilan)",
+    "email": "mitra@wijilan.id",
+    "passwordHash": "salt2:8f3f9a7c2e4b1d80e2c3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5",
+    "plainDemo": "mitra123",
+    "noWa": "6281227001101",
+    "role": "Mitra UMKM",
+    "asal": "Yogyakarta"
+  },
+  {
+    "id": "usr-03",
+    "nama": "Alfarezel Jopalino",
+    "email": "admin@texasholdem.id",
+    "passwordHash": "salt3:8f3f9a7c2e4b1d80e2c3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5",
+    "plainDemo": "admin123",
+    "noWa": "6281392001001",
+    "role": "Admin",
+    "asal": "Sleman, Yogyakarta"
+  }
+]

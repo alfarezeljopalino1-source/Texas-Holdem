@@ -1,0 +1,71 @@
+[
+  {
+    "id": "pkt-01",
+    "nama": "Jejak Rasa Kraton & Wijilan",
+    "kategori": "Kuliner",
+    "tierBudget": "hemat",
+    "harga": 75000,
+    "durasi": "Setengah Hari (4 Jam)",
+    "wisataUtama": "Keraton Ngayogyakarta Hadiningrat",
+    "diskonLabel": "Hemat hingga 20%",
+    "kuponPrefix": "KRATON",
+    "fasilitas": [
+      "Tiket masuk Keraton Yogyakarta",
+      "Kupon Diskon 15% Gudeg Mbok Lindu",
+      "Kupon Diskon 20% Es Gosrok & Ronde Pak Harjo",
+      "Peta rute jalan kaki Ring-1 bebas parkir liar"
+    ]
+  },
+  {
+    "id": "pkt-02",
+    "nama": "Misteri Lorong Taman Sari & Kopi Malam",
+    "kategori": "Budaya",
+    "tierBudget": "hemat",
+    "harga": 90000,
+    "durasi": "Setengah Hari (5 Jam)",
+    "wisataUtama": "Istana Air Taman Sari",
+    "diskonLabel": "Hemat hingga 20%",
+    "kuponPrefix": "TAMANSARI",
+    "fasilitas": [
+      "Tiket masuk Istana Air Taman Sari",
+      "Kupon Diskon 15% Bakpia Hangat Bu Warni",
+      "Kupon Diskon 20% Angkringan & Kopi Joss Lik Man",
+      "Akses jalan pintas kampung batik Patehan"
+    ]
+  },
+  {
+    "id": "pkt-03",
+    "nama": "Eksplorasi Mataram & Perak Kotagede",
+    "kategori": "Kerajinan",
+    "tierBudget": "menengah",
+    "harga": 145000,
+    "durasi": "1 Hari Penuh (7 Jam)",
+    "wisataUtama": "Kampung Wisata Kotagede",
+    "diskonLabel": "Gratis Workshop Perak",
+    "kuponPrefix": "KOTAGEDE",
+    "fasilitas": [
+      "Tur jalan kaki gang tua Kotagede bersama pemandu lokal",
+      "Kupon Diskon 15% Kue Kipo Bu Djito",
+      "Kupon Diskon 10% Kerajinan Perak Pak Haryanto",
+      "Kupon Diskon 15% Sate Sapi Karang & Kopi Limasan"
+    ]
+  },
+  {
+    "id": "pkt-04",
+    "nama": "Senja Prambanan & Kuliner Pedesaan Sleman",
+    "kategori": "Budaya",
+    "tierBudget": "eksklusif",
+    "harga": 265000,
+    "durasi": "1 Hari Penuh (8 Jam)",
+    "wisataUtama": "Kompleks Candi Prambanan",
+    "diskonLabel": "Paket Keluarga Lengkap",
+    "kuponPrefix": "PRAMBANAN",
+    "fasilitas": [
+      "Tiket masuk Kompleks Candi Prambanan",
+      "Pendampingan Tour Guide Lokal berlisensi",
+      "Kupon Diskon 15% Sego Abang Mbah Darmo",
+      "Kupon Diskon 20% Jadah Tempe & Dawet Ayu",
+      "Kupon Diskon 15% Suvenir Batu Candi Pak Slamet"
+    ]
+  }
+]

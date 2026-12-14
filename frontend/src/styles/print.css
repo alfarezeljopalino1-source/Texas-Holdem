@@ -1,0 +1,61 @@
+/* ==========================================================================
+   @media print — Boarding Pass Travel Pass & E-Kupon PDF Styling
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111c24 !important;
+  }
+
+  .site-nav,
+  .site-footer,
+  .drawer-backdrop,
+  .no-print,
+  .paket-catalog-col,
+  .section-header,
+  .alert {
+    display: none !important;
+  }
+
+  .page-shell {
+    padding-top: 0 !important;
+  }
+
+  .container {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .travel-pass {
+    box-shadow: none !important;
+    border: 2px solid #111c24 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .travel-pass__header {
+    background-color: #111c24 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .travel-pass__coupon {
+    background-color: #c86428 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .travel-pass__stops {
+    background-color: #f8f6f1 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Responsive Breakpoints (Desktop 1200px, Tablet 960px, Mobile 768px & 480px)
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .explore-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .split-explorer {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+  }
+
+  .split-explorer__list {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-4,
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-links {
+    display: none;
+  }
+
+  .nav-links.is-open {
+    position: fixed;
+    inset: var(--nav-height) 0 auto 0;
+    background-color: var(--bg-ivory);
+    color: var(--ink-slate);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  .nav-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .nav-logout-desktop {
+    display: none;
+  }
+
+  .nav-logout-mobile {
+    display: block;
+    margin-top: 0.35rem;
+  }
+
+  .filter-dock {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-dock__field {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 0.45rem 0.5rem;
+  }
+
+  .filter-dock__cta {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .editorial-statement__grid,
+  .corridor-showcase,
+  .split-explorer,
+  .dest-detail-grid,
+  .paket-workspace,
+  .mitra-layout,
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
+
+  .split-explorer__map {
+    position: relative;
+    top: 0;
+    height: 400px;
+    min-height: 380px;
+    order: -1;
+  }
+
+  .calc-panel {
+    position: static;
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paket-card__head {
+    grid-template-columns: 1fr;
+  }
+
+  .paket-card__info {
+    padding: 1.25rem;
+  }
+
+  .travel-pass__grid,
+  .travel-pass__stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    width: calc(100% - 1.5rem);
+  }
+
+  .hero-slider {
+    min-height: 88vh;
+    padding-bottom: 1.75rem;
+  }
+
+  .filter-dock {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3,
+  .grid-2,
+  .grid-4,
+  .stat-grid,
+  .form-grid-2,
+  .info-strip,
+  .corridor-stops-strip,
+  .explore-filters,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .travel-pass__header {
+    flex-direction: column;
+  }
+
+  .travel-pass__code-box {
+    text-align: left;
+  }
+
+  .travel-pass__grid,
+  .travel-pass__stops {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-actions .btn-label-desktop {
+    display: none;
+  }
+
+  .brand__name {
+    font-size: 0.96rem;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .nav-icon-btn {
+    padding: 0 0.65rem;
+    height: 38px;
+  }
+
+  .calc-panel {
+    padding: 1.15rem;
+  }
+
+  .calc-row {
+    font-size: 0.84rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}

@@ -1,0 +1,458 @@
+/* ==========================================================================
+   Page-Specific Layouts: Home, Split-Screen Explore, Destinasi, Paket,
+   Mitra UMKM, Login/Passport, Admin Dashboard
+   ========================================================================== */
+
+.page-shell {
+  padding-top: var(--nav-height);
+  min-height: 100vh;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.section-header__title {
+  margin-top: 0.55rem;
+  font-size: var(--text-3xl);
+}
+
+.section-header__desc {
+  margin-top: 0.5rem;
+  max-width: 58ch;
+  color: var(--ink-secondary);
+}
+
+/* Grids */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+/* --- HomeView: Corridor Preview Showcase --- */
+.corridor-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.corridor-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.corridor-tab {
+  text-align: left;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: all var(--dur-fast);
+}
+
+.corridor-tab:hover {
+  border-color: var(--accent-terracotta);
+}
+
+.corridor-tab.is-active {
+  background-color: var(--bg-slate);
+  color: var(--ink-on-dark);
+  border-color: var(--bg-slate);
+  box-shadow: var(--shadow-card);
+}
+
+.corridor-tab.is-active .corridor-tab__meta {
+  color: rgba(248, 246, 241, 0.75);
+}
+
+.corridor-tab__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.corridor-tab__name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.corridor-tab__meta {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.corridor-preview-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  box-shadow: var(--shadow-card);
+}
+
+.corridor-stops-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.corridor-stop-pill {
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-ivory);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.78rem;
+}
+
+.corridor-stop-pill strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.84rem;
+  color: var(--ink-slate);
+}
+
+/* --- ExploreView (/beranda): Split-Screen Airbnb Experiences --- */
+.explore-header {
+  padding-block: 2rem 1.5rem;
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--bg-ivory);
+}
+
+.explore-filters {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)) auto;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.filter-chip {
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-paper);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all var(--dur-fast);
+}
+
+.filter-chip:hover {
+  border-color: var(--ink-slate);
+  color: var(--ink-slate);
+}
+
+.filter-chip.is-active {
+  background-color: var(--ink-slate);
+  border-color: var(--ink-slate);
+  color: var(--bg-ivory);
+}
+
+.split-explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(380px, 0.92fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding-block: 1.5rem 3.5rem;
+}
+
+.split-explorer__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.split-explorer__map {
+  position: sticky;
+  top: calc(var(--nav-height) + 1rem);
+  height: calc(100vh - var(--nav-height) - 2rem);
+  min-height: 520px;
+}
+
+/* --- DestinasiView (/destinasi/:id) --- */
+.dest-hero {
+  position: relative;
+  min-height: 58vh;
+  display: flex;
+  align-items: flex-end;
+  color: #ffffff;
+  overflow: hidden;
+  background-color: var(--bg-slate);
+}
+
+.dest-hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dest-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 28, 36, 0.25) 0%, rgba(17, 28, 36, 0.86) 100%);
+}
+
+.dest-hero__content {
+  position: relative;
+  z-index: 2;
+  padding-block: 3.5rem 2.5rem;
+  width: 100%;
+}
+
+.dest-hero__title {
+  color: #ffffff;
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  margin-top: 0.65rem;
+}
+
+.dest-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.info-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+}
+
+.editorial-tip {
+  padding: 1.35rem 1.5rem;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent-terracotta);
+  background-color: var(--accent-terracotta-soft);
+}
+
+/* --- PaketView (/paket): Corridor Packages + Budget Calculator --- */
+.paket-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.paket-workspace > * {
+  min-width: 0;
+}
+
+.paket-card {
+  background-color: var(--bg-paper);
+  border: 1.5px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all var(--dur-base) var(--ease-out-expo);
+}
+
+.paket-card.is-selected {
+  border-color: var(--accent-terracotta);
+  box-shadow: var(--shadow-lift);
+}
+
+.paket-card__head {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.paket-card__img {
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  object-fit: cover;
+}
+
+.paket-card__info {
+  padding: 1.25rem 1.25rem 1.25rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.calc-panel {
+  position: sticky;
+  top: calc(var(--nav-height) + 1rem);
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.calc-breakdown {
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-ivory);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.calc-row--discount {
+  color: var(--accent-teal);
+  font-weight: 600;
+}
+
+.calc-row--total {
+  padding-top: 0.65rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--border-strong);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-slate);
+}
+
+/* --- MitraView (/daftar-mitra) --- */
+.mitra-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.form-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 1.85rem;
+  box-shadow: var(--shadow-subtle);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* --- LoginView (/login) --- */
+.auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.demo-accounts {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.demo-account-btn {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-ivory);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  transition: all var(--dur-fast);
+}
+
+.demo-account-btn:hover {
+  border-color: var(--accent-terracotta);
+  background-color: var(--accent-terracotta-soft);
+}
+
+/* --- AdminView (/admin) --- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.stat-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.4rem;
+}
+
+.stat-card__value {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.editorial-table th,
+.editorial-table td {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.editorial-table th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  background-color: var(--bg-ivory);
+}

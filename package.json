@@ -1,0 +1,33 @@
+{
+  "name": "texas-holdem-tour",
+  "version": "2.0.0",
+  "description": "Atlas Editorial Wisata & UMKM Lokal 5 Kabupaten Yogyakarta — Vue 3 + Vite + Express v5 + MySQL (Kelompok Texas Holdem PABW)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "install:all": "npm install && npm --prefix frontend install",
+    "db:init": "node src/db/init.js"
+  },
+  "keywords": [
+    "yogyakarta",
+    "umkm",
+    "wisata",
+    "vue3",
+    "vite",
+    "leaflet",
+    "express",
+    "mysql",
+    "pabw"
+  ],
+  "author": "Kelompok Texas Holdem - Alfarezel Jopalino",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0",
+    "leaflet": "^1.9.4",
+    "lucide-static": "^0.511.0",
+    "mysql2": "^3.26.1"
+  }
+}

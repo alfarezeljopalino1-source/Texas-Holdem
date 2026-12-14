@@ -1,0 +1,58 @@
+[
+  {
+    "id": "wisata-01",
+    "nama": "Keraton Ngayogyakarta Hadiningrat",
+    "kategori": "Budaya",
+    "wilayah": "Kota Yogyakarta",
+    "alamat": "Jl. Rotowijayan Blok No. 1, Panembahan, Kraton, Kota Yogyakarta",
+    "koordinat": [-7.805284, 110.364203],
+    "hargaTiket": 15000,
+    "jamBuka": "08.30 - 14.00 WIB",
+    "ringkas": "Istana resmi Kesultanan Yogyakarta yang menyimpan arsitektur Jawa klasik, museum pusaka, dan pertunjukan gamelan harian.",
+    "deskripsi": "Berdiri sejak 1755, Keraton Yogyakarta bukan sekadar bangunan bersejarah melainkan jantung kebudayaan Jawa yang hidup. Di balik tembok benteng keraton, puluhan pelaku kuliner tradisional dan perajin lokal Ring-1 di kawasan Wijilan hingga Rotowijayan menjaga warisan rasa turun-temurun.",
+    "gambar": "/assets/images/wisata-keraton.jpg",
+    "umkmSekitar": ["umkm-01", "umkm-02", "umkm-03", "umkm-04"]
+  },
+  {
+    "id": "wisata-02",
+    "nama": "Istana Air Taman Sari",
+    "kategori": "Sejarah",
+    "wilayah": "Kota Yogyakarta",
+    "alamat": "Patehan, Kecamatan Kraton, Kota Yogyakarta",
+    "koordinat": [-7.810067, 110.359337],
+    "hargaTiket": 15000,
+    "jamBuka": "09.00 - 15.00 WIB",
+    "ringkas": "Kompleks pemandian taman kerajaan abad ke-18 dengan lorong bawah tanah, kolam Umbul Binangun, dan kampung seni di sekitarnya.",
+    "deskripsi": "Dibangun pada masa Sultan Hamengkubuwono I, Taman Sari dikelilingi kampung wisata padat pengrajin batik tulis rumahan, pembuat wayang kulit, dan warung brongkos legendaris yang berjarak hanya beberapa ratus meter dari gerbang belakang.",
+    "gambar": "/assets/images/wisata-tamansari.jpg",
+    "umkmSekitar": ["umkm-04", "umkm-05", "umkm-06"]
+  },
+  {
+    "id": "wisata-03",
+    "nama": "Kompleks Candi Prambanan",
+    "kategori": "Candi & Sejarah",
+    "wilayah": "Sleman",
+    "alamat": "Jl. Raya Solo - Yogyakarta No. 16, Kranggan, Bokoharjo, Prambanan, Sleman",
+    "koordinat": [-7.752021, 110.491467],
+    "hargaTiket": 50000,
+    "jamBuka": "06.30 - 17.00 WIB",
+    "ringkas": "Kompleks candi Hindu terbesar di Indonesia dari abad ke-9, dikelilingi desa kuliner pedesaan dan sentra batik rumahan Prambanan.",
+    "deskripsi": "Candi Prambanan menarik jutaan wisatawan setiap tahun, namun mayoritas langsung pulang melalui gerbang utama. Padahal hanya 400 hingga 900 meter ke arah utara dan barat terdapat warung jadah tempe tradisional, angkringan pedesaan, dan pengrajin batu alam lokal.",
+    "gambar": "/assets/images/wisata-prambanan.jpg",
+    "umkmSekitar": ["umkm-07", "umkm-08", "umkm-09"]
+  },
+  {
+    "id": "wisata-04",
+    "nama": "Kampung Wisata Kotagede",
+    "kategori": "Kerajinan",
+    "wilayah": "Kota Yogyakarta",
+    "alamat": "Purbayan, Kemantren Kotagede, Kota Yogyakarta",
+    "koordinat": [-7.828640, 110.399910],
+    "hargaTiket": 0,
+    "jamBuka": "08.00 - 20.00 WIB",
+    "ringkas": "Ibu kota pertama Kerajaan Mataram Islam yang terkenal dengan gang-gang estetik rumah Joglo tua, pengrajin perak, dan jajanan pasar kipo.",
+    "deskripsi": "Menyusuri gang sempit Kotagede di luar jalur utama Jalan Kemasan memperlihatkan bengkel perak rumahan generasi ketiga, pembuat kue kipo tradisional di atas wajan tanah liat, serta kedai kopi klasik di rumah limasan abad ke-19.",
+    "gambar": "/assets/images/wisata-kotagede.jpg",
+    "umkmSekitar": ["umkm-10", "umkm-11", "umkm-12"]
+  }
+]

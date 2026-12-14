@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Texas Holdem Tour — Design Tokens (International Boutique Editorial Travel)
+   Palette: Warm Ivory, Paper, Deep Slate, Terracotta Amber, Botanical Teal
+   Typography: Fraunces (Display Serif), Plus Jakarta Sans (UI), JetBrains Mono
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-ivory: #F8F6F1;
+  --bg-ivory-deep: #EFEAE0;
+  --bg-paper: #FFFFFF;
+  --bg-slate: #111C24;
+  --bg-slate-elevated: #1A2934;
+
+  /* Ink Hierarchy */
+  --ink-slate: #111C24;
+  --ink-secondary: #3D4E5A;
+  --ink-muted: #657682;
+  --ink-on-dark: #F8F6F1;
+  --ink-on-dark-muted: rgba(248, 246, 241, 0.74);
+
+  /* Brand Accents */
+  --accent-terracotta: #C86428;
+  --accent-terracotta-hover: #A9501B;
+  --accent-terracotta-soft: #FBF0E8;
+
+  --accent-teal: #0F766E;
+  --accent-teal-hover: #0B5D56;
+  --accent-teal-soft: #E8F5F3;
+
+  /* Semantic Status */
+  --status-open: #0F766E;
+  --status-open-bg: #E6F6F3;
+  --status-closed: #A33A27;
+  --status-closed-bg: #FDEEEA;
+  --status-warn: #B4690E;
+  --status-warn-bg: #FEF5E7;
+
+  /* Borders & Dividers */
+  --border-hairline: rgba(17, 28, 36, 0.1);
+  --border-strong: rgba(17, 28, 36, 0.2);
+  --border-light: rgba(248, 246, 241, 0.18);
+
+  /* Typography */
+  --font-serif: 'Fraunces', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: clamp(1.6rem, 2.5vw, 2.15rem);
+  --text-3xl: clamp(2.1rem, 3.6vw, 3.1rem);
+  --text-giant: clamp(2.45rem, 5.1vw, 4.35rem);
+
+  /* Spacing & Layout */
+  --container-max: 1320px;
+  --nav-height: 76px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4.5rem;
+  --space-12: 6rem;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-subtle: 0 2px 10px rgba(17, 28, 36, 0.05);
+  --shadow-card: 0 12px 32px rgba(17, 28, 36, 0.07);
+  --shadow-lift: 0 22px 48px rgba(17, 28, 36, 0.13);
+  --shadow-dock: 0 24px 60px rgba(11, 20, 26, 0.28);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 620ms;
+}

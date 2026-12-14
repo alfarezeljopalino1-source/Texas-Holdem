@@ -1,0 +1,38 @@
+[
+  {
+    "id": "guide-01",
+    "nama": "Bagas Pratomo",
+    "wilayah": "Kraton & Taman Sari",
+    "pengalaman": "6 Tahun",
+    "bahasa": ["Indonesia", "Inggris", "Jawa Krama"],
+    "spesialisasi": "Sejarah Kesultanan & Gang Kuliner Tersembunyi Wijilan",
+    "tarifPerSesi": 120000,
+    "rating": 4.9,
+    "noWa": "6281392001001",
+    "inisial": "BP"
+  },
+  {
+    "id": "guide-02",
+    "nama": "Sekar Ayuningtyas",
+    "wilayah": "Kotagede Heritage",
+    "pengalaman": "4 Tahun",
+    "bahasa": ["Indonesia", "Inggris", "Belanda Dasar"],
+    "spesialisasi": "Arsitektur Rumah Kalang, Filigree Perak, & Jajanan Kipo",
+    "tarifPerSesi": 135000,
+    "rating": 4.9,
+    "noWa": "6281392001002",
+    "inisial": "SA"
+  },
+  {
+    "id": "guide-03",
+    "nama": "Dimas Prasetyo",
+    "wilayah": "Prambanan & Sleman Timur",
+    "pengalaman": "5 Tahun",
+    "bahasa": ["Indonesia", "Inggris", "Jepang Dasar"],
+    "spesialisasi": "Relief Ramayana Candi & Desa Wisata Klurak",
+    "tarifPerSesi": 150000,
+    "rating": 4.8,
+    "noWa": "6281392001003",
+    "inisial": "DP"
+  }
+]
