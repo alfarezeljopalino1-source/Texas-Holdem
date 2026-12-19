@@ -7,7 +7,7 @@ const { t } = useI18n();
 defineProps({
   ctaTo: {
     type: [String, Object],
-    default: '/beranda'
+    default: '/paket'
   }
 });
 </script>

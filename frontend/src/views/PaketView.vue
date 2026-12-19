@@ -21,6 +21,9 @@ const { t } = useI18n();
         <PackagePlannerStudio
           :portal-mode="false"
           :initial-paket-id="String(route.query.id || '')"
+          :initial-tier="String(route.query.tier || 'semua')"
+          :initial-durasi="String(route.query.durasi || 'semua')"
+          :initial-kabupaten="String(route.query.kabupaten || 'Semua')"
           :show-guides-directory="true"
         />
       </div>

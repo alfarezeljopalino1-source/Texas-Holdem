@@ -274,7 +274,7 @@ const messages = {
   id: {
     nav: {
       home: 'Beranda',
-      explore: 'Destinasi',
+      explore: 'Peta & UMKM',
       packages: 'Paket Wisata',
       partner: 'Mitra UMKM',
       admin: 'Konsol Admin',
@@ -293,21 +293,23 @@ const messages = {
     hero: {
       regency: 'Kabupaten / Kota',
       allRegencies: 'Seluruh 5 Wilayah DIY',
-      vibeTime: 'Vibe / Waktu Terbaik',
-      allVibeTime: 'Semua Suasana & Waktu',
-      budget: 'Budget Tiket',
-      allBudget: 'Semua Rentang Harga',
+      duration: 'Durasi Paket',
+      allDurations: 'Semua Durasi',
+      vibeTime: 'Durasi Paket',
+      allVibeTime: 'Semua Durasi',
+      budget: 'Tier Budget Paket',
+      allBudget: 'Semua Tier Harga',
       free: 'Gratis (Rp0)',
-      hemat: 'Hemat (≤ Rp20.000)',
-      menengah: 'Menengah (Rp21rb–50rb)',
-      eksklusif: 'Eksklusif (> Rp50.000)',
-      exploreCta: 'Jelajahi'
+      hemat: 'Hemat',
+      menengah: 'Menengah',
+      eksklusif: 'Eksklusif',
+      exploreCta: 'Cari Paket'
     },
     statement: {
       titleLead: 'Satu jalur tenang melintasi lima wilayah,',
-      titleAccent: 'menghidupkan dapur dan bengkel warga.',
-      desc: 'Setiap destinasi di Texas Holdem Tour ditautkan langsung dengan minimal tiga mitra UMKM lokal dalam radius jalan kaki—transparan, praktis, dan tanpa biaya komisi perantara.',
-      cta: 'Buka Peta & Direktori Lengkap'
+      titleAccent: 'dikemas rapi dalam paket perjalanan.',
+      desc: 'Seluruh pilihan wisata di Texas Holdem Tour dirancang sebagai paket rute searah—sudah mencakup destinasi ikonik dan e-kupon kuliner UMKM lokal tanpa ribet pesan satu-satu.',
+      cta: 'Lihat Semua Paket Perjalanan'
     },
     home: {
       featuredTitle: 'Destinasi Unggulan Lintas Wilayah',
@@ -338,10 +340,10 @@ const messages = {
       destinationsCountLabel: 'Destinasi'
     },
     explore: {
-      title: 'Atlas Destinasi & UMKM Ring-1 Yogyakarta',
-      destTab: 'Destinasi',
+      title: 'Peta Rute Paket Wisata & UMKM Ring-1',
+      destTab: 'Paket Perjalanan',
       umkmTab: 'UMKM Ring-1',
-      searchPlaceholder: 'Cari destinasi, koridor, menu UMKM, atau wilayah...',
+      searchPlaceholder: 'Cari paket, rute, destinasi dalam paket, atau menu UMKM...',
       allRegencies: 'Semua Kabupaten (5 DIY)',
       allVibes: 'Semua Vibe',
       allTimes: 'Semua Waktu Terbaik',
@@ -503,7 +505,7 @@ const messages = {
   en: {
     nav: {
       home: 'Home',
-      explore: 'Destinations',
+      explore: 'Map & UMKM',
       packages: 'Tour Packages',
       partner: 'UMKM Partners',
       admin: 'Admin Console',
@@ -522,21 +524,23 @@ const messages = {
     hero: {
       regency: 'Regency / City',
       allRegencies: 'All 5 Yogyakarta Regions',
-      vibeTime: 'Vibe / Best Time',
-      allVibeTime: 'All Vibes & Times',
-      budget: 'Ticket Budget',
-      allBudget: 'All Price Ranges',
+      duration: 'Package Duration',
+      allDurations: 'All Durations',
+      vibeTime: 'Package Duration',
+      allVibeTime: 'All Durations',
+      budget: 'Package Budget Tier',
+      allBudget: 'All Budget Tiers',
       free: 'Free (Rp0)',
-      hemat: 'Budget (≤ Rp20,000)',
-      menengah: 'Mid-range (Rp21k–50k)',
-      eksklusif: 'Exclusive (> Rp50,000)',
-      exploreCta: 'Explore'
+      hemat: 'Budget',
+      menengah: 'Mid-range',
+      eksklusif: 'Exclusive',
+      exploreCta: 'Find Packages'
     },
     statement: {
       titleLead: 'One calm route across five regions,',
-      titleAccent: 'empowering local kitchens and workshops.',
-      desc: 'Every destination on Texas Holdem Tour connects directly with at least three verified local UMKM partners within walking distance—transparent, practical, and zero commission middlemen.',
-      cta: 'Open Full Map & Directory'
+      titleAccent: 'curated neatly as travel packages.',
+      desc: 'Every trip on Texas Holdem Tour is organized as a one-way tour package—combining iconic landmarks and verified local UMKM dining e-coupons in a single booking.',
+      cta: 'Browse All Tour Packages'
     },
     home: {
       featuredTitle: 'Featured Destinations Across Yogyakarta',
@@ -567,10 +571,10 @@ const messages = {
       destinationsCountLabel: 'Destinations'
     },
     explore: {
-      title: 'Yogyakarta Destinations & Ring-1 UMKM Atlas',
-      destTab: 'Destinations',
+      title: 'Tour Package Routes & Ring-1 UMKM Map',
+      destTab: 'Tour Packages',
       umkmTab: 'Ring-1 UMKM',
-      searchPlaceholder: 'Search destinations, corridors, UMKM menus, or regions...',
+      searchPlaceholder: 'Search packages, routes, stops, or UMKM menus...',
       allRegencies: 'All Regencies (5 DIY)',
       allVibes: 'All Vibes',
       allTimes: 'All Best Times',

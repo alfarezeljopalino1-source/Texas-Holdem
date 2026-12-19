@@ -6,7 +6,6 @@ import { formatRupiahStrict, onImgError } from '../utils/format';
 import { useI18n } from '../composables/useI18n';
 import HeroSlider from '../components/HeroSlider.vue';
 import EditorialStatement from '../components/EditorialStatement.vue';
-import DestinationCard from '../components/DestinationCard.vue';
 import GuideCard from '../components/GuideCard.vue';
 import WaveDivider from '../components/WaveDivider.vue';
 import PackageBookingModal from '../components/PackageBookingModal.vue';
@@ -26,8 +25,8 @@ const meta = ref({
     { nama: 'Kulon Progo', totalDestinasi: 10 }
   ]
 });
-const featuredDestinasi = ref([]);
 const paketKoridor = ref([]);
+const paketFilter = ref('all'); // 'all' | 'full-day' | 'half-day' | kabupaten name
 const allGuides = ref([]);
 const guides = ref([]);
 const loading = ref(true);
@@ -35,6 +34,20 @@ const activeModalPaket = ref(null);
 const modalOpen = ref(false);
 
 const localizedPaketList = computed(() => paketKoridor.value.map((p) => localizePaket(p)));
+const filteredPaketList = computed(() => {
+  const f = paketFilter.value;
+  if (f === 'all') return localizedPaketList.value;
+  if (f === 'full-day' || f === 'half-day') {
+    return localizedPaketList.value.filter((p) => (p.durasiTipe || 'full-day') === f);
+  }
+  return localizedPaketList.value.filter((p) => p.kabupaten === f);
+});
+const paketFilterTabs = computed(() => [
+  { id: 'all', label: `${isEn.value ? 'All Packages' : 'Semua Paket'} (${localizedPaketList.value.length})` },
+  { id: 'full-day', label: isEn.value ? 'Full Day' : '1 Hari Penuh' },
+  { id: 'half-day', label: isEn.value ? 'Half Day' : 'Setengah Hari' },
+  ...meta.value.kabupaten.map((k) => ({ id: k.nama, label: localizeRegion(k.nama) }))
+]);
 const localizedGuides = computed(() => guides.value.map((g) => localizeGuide(g)));
 const workflowSteps = computed(() => [
   {
@@ -108,30 +121,12 @@ function polaroidStops(pkt) {
 async function loadHomeData() {
   loading.value = true;
   try {
-    const [metaRes, wisataRes, paketRes, guideRes] = await Promise.all([
+    const [metaRes, paketRes, guideRes] = await Promise.all([
       apiRequest('/api/meta'),
-      apiRequest('/api/wisata?featured=1'),
       apiRequest('/api/koridor'),
       apiRequest('/api/guides')
     ]);
     meta.value = metaRes;
-    const priorityOrder = [
-      'wisata-61', // The Lost World Castle
-      'wisata-64', // Bukit Panguk Kediwung
-      'wisata-60', // Kampung Wisata Prawirotaman
-      'wisata-53', // Obelix Hills
-      'wisata-54', // Obelix Sea View
-      'wisata-62', // Museum Affandi
-      'wisata-03', // Kompleks Candi Prambanan
-      'wisata-58', // Titik Nol Kilometer Yogyakarta
-      'wisata-67'  // Pantai Jungwok & Blue Ocean
-    ];
-    const sortedFeatured = [...wisataRes].sort((a, b) => {
-      const ia = priorityOrder.indexOf(a.id);
-      const ib = priorityOrder.indexOf(b.id);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
-    featuredDestinasi.value = sortedFeatured.slice(0, 9);
     paketKoridor.value = paketRes;
     allGuides.value = guideRes;
     guides.value = guideRes.slice(0, 3);
@@ -168,42 +163,8 @@ onMounted(loadHomeData);
     <!-- Seamless Giant Typography Editorial Statement -->
     <EditorialStatement />
 
-    <!-- Cartographic Editorial Divider (Statement -> Featured Destinations) -->
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" label="DESTINASI" />
-
-    <!-- Curated Featured Destinations Across 5 Kabupaten DIY -->
-    <section class="section-pad--tight">
-      <div class="container">
-        <div class="section-header" v-reveal>
-          <div>
-            <h2 class="section-header__title">{{ t('home.featuredTitle') }}</h2>
-            <p class="section-header__desc">
-              {{ t('home.featuredDesc') }}
-            </p>
-          </div>
-          <RouterLink to="/beranda" class="btn btn--outline">
-            {{ t('home.viewAllDest') }} ({{ meta.totalDestinasi }})
-            <ArrowRight :size="16" />
-          </RouterLink>
-        </div>
-
-        <div v-if="loading" class="grid-3">
-          <div v-for="n in 6" :key="n" class="dest-card skeleton-box" style="height: 360px;"></div>
-        </div>
-
-        <div v-else class="grid-3">
-          <DestinationCard
-            v-for="(dest, idx) in featuredDestinasi"
-            :key="dest.id"
-            v-reveal="(idx % 3) * 80"
-            :destination="dest"
-          />
-        </div>
-      </div>
-    </section>
-
-    <!-- Cartographic Editorial Divider (Featured Destinations -> Tour Packages Linen) -->
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory-deep)" label="KORIDOR" />
+    <!-- Cartographic Editorial Divider (Statement -> Tour Packages Linen) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory-deep)" label="PAKET PERJALANAN" />
 
     <!-- Photo-Driven Tour Package Cards Showcase (Polaroid Collage + Torn Paper Label) -->
     <section id="paket-wisata" class="section-pad section-surface-linen paket-showcase-section">
@@ -232,13 +193,26 @@ onMounted(loadHomeData);
           </RouterLink>
         </div>
 
+        <div class="chip-bar" style="margin-bottom: 1.75rem;" v-reveal>
+          <button
+            v-for="tab in paketFilterTabs"
+            :key="tab.id"
+            type="button"
+            class="filter-chip"
+            :class="{ 'is-active': paketFilter === tab.id }"
+            @click="paketFilter = tab.id"
+          >
+            {{ tab.label }}
+          </button>
+        </div>
+
         <div v-if="loading" class="paket-photo-grid">
           <div v-for="n in 6" :key="n" class="paket-photo-card skeleton-box" style="height: 320px;"></div>
         </div>
 
         <div v-else class="paket-photo-grid" v-reveal>
           <button
-            v-for="pkt in localizedPaketList"
+            v-for="pkt in filteredPaketList"
             :key="pkt.id"
             type="button"
             class="paket-photo-card"
@@ -372,11 +346,11 @@ onMounted(loadHomeData);
             <RouterLink
               v-for="kab in meta.kabupaten"
               :key="kab.nama"
-              :to="{ path: '/beranda', query: { kabupaten: kab.nama } }"
+              :to="{ path: '/paket', query: { kabupaten: kab.nama } }"
               class="region-pill"
             >
               <span>{{ localizeRegion(kab.nama) }}</span>
-              <span class="mono region-pill__count">{{ kab.totalDestinasi }}</span>
+              <span class="mono region-pill__count">{{ localizedPaketList.filter((p) => p.kabupaten === kab.nama).length }}</span>
             </RouterLink>
             <RouterLink to="/beranda?tab=umkm" class="region-pill region-pill--accent">
               <span>{{ t('home.directoryLink') }} ({{ meta.totalUmkm }})</span>

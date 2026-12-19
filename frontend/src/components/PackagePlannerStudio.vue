@@ -252,6 +252,13 @@ watch(
   }
 );
 
+watch(
+  () => props.initialKabupaten,
+  (next) => {
+    if (next) kabupatenFilter.value = next;
+  }
+);
+
 onMounted(loadData);
 </script>
 

@@ -1,115 +1,114 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Search, RotateCcw, Store, Compass } from 'lucide-vue-next';
+import { Search, RotateCcw, Store, Map, MapPin, Tag, Clock, ArrowRight } from 'lucide-vue-next';
 import { apiRequest, buildQuery } from '../services/api';
+import { formatRupiahStrict, onImgError } from '../utils/format';
 import { useI18n } from '../composables/useI18n';
-import DestinationCard from '../components/DestinationCard.vue';
 import UmkmCard from '../components/UmkmCard.vue';
 import LeafletMap from '../components/LeafletMap.vue';
 
 const route = useRoute();
 const router = useRouter();
-const { t, isEn, localizeVibe, localizeBestTime, localizeUmkmCategory, localizeRegion, localizePaket } = useI18n();
+const { t, isEn, localizeTier, localizeDurationType, localizeUmkmCategory, localizeRegion, localizePaket } = useI18n();
 
-const activeTab = ref('wisata'); // 'wisata' | 'umkm'
+const activeTab = ref('paket'); // 'paket' | 'umkm'
 const searchQuery = ref('');
 const selectedKabupaten = ref('Semua');
-const selectedVibe = ref('Semua');
-const selectedWaktu = ref('Semua');
-const selectedBudget = ref('semua');
+const selectedDurasi = ref('semua');
+const selectedTier = ref('semua');
 const selectedUmkmKategori = ref('Semua');
-const selectedKoridorOverlay = ref('');
+const activePaketId = ref('');
 
-const wisataList = ref([]);
+const paketList = ref([]);
 const umkmList = ref([]);
-const koridorList = ref([]);
 const loading = ref(true);
 const highlightedId = ref('');
 
 const kabupatenOptions = ['Semua', 'Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo'];
-const vibeOptions = ['Semua', 'Budaya', 'Kuliner', 'Alam', 'Hidden Gem'];
-const waktuOptions = ['Semua', 'Pagi/Sunrise', 'Siang', 'Sunset', 'Malam'];
 const umkmCategories = ['Semua', 'Kuliner', 'Kerajinan', 'Oleh-oleh'];
 
-const activeCorridorStops = computed(() => {
-  if (!selectedKoridorOverlay.value) return [];
-  const found = koridorList.value.find((k) => k.id === selectedKoridorOverlay.value);
-  return found ? localizePaket(found).stops : [];
+const localizedPaketList = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  return paketList.value
+    .map((p) => localizePaket(p))
+    .filter((p) => {
+      if (selectedKabupaten.value !== 'Semua' && p.kabupaten !== selectedKabupaten.value) return false;
+      if (selectedDurasi.value !== 'semua' && (p.durasiTipe || 'full-day') !== selectedDurasi.value) return false;
+      if (selectedTier.value !== 'semua' && p.tierBudget !== selectedTier.value) return false;
+      if (q) {
+        const stopNames = (p.stops || []).map((s) => s.namaWisata).join(' ');
+        const hay = `${p.nama} ${p.koridor} ${p.kabupaten} ${p.ringkasan} ${stopNames}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
 });
+
+const selectedPaket = computed(
+  () =>
+    localizedPaketList.value.find((p) => p.id === activePaketId.value) ||
+    localizedPaketList.value[0] ||
+    null
+);
+
+const activeCorridorStops = computed(() => selectedPaket.value?.stops || []);
 
 function syncFromRouteQuery() {
   searchQuery.value = String(route.query.q || '');
   selectedKabupaten.value = String(route.query.kabupaten || 'Semua');
-  selectedVibe.value = String(route.query.vibe || 'Semua');
-  selectedWaktu.value = String(route.query.jamTerbaik || 'Semua');
-  selectedBudget.value = String(route.query.budget || 'semua');
-  if (route.query.tab === 'umkm') activeTab.value = 'umkm';
+  selectedDurasi.value = String(route.query.durasi || 'semua');
+  selectedTier.value = String(route.query.tier || 'semua');
+  if (route.query.tab === 'umkm') {
+    activeTab.value = 'umkm';
+  } else {
+    activeTab.value = 'paket';
+  }
 }
 
 async function fetchCatalog() {
   loading.value = true;
   try {
-    const wisataQuery = buildQuery({
-      q: searchQuery.value,
-      kabupaten: selectedKabupaten.value,
-      vibe: selectedVibe.value,
-      jamTerbaik: selectedWaktu.value,
-      budget: selectedBudget.value
-    });
-
     const umkmQuery = buildQuery({
       q: searchQuery.value,
       kabupaten: selectedKabupaten.value,
       kategori: selectedUmkmKategori.value
     });
 
-    const [wRes, uRes] = await Promise.all([
-      apiRequest(`/api/wisata${wisataQuery}`),
+    const [pRes, uRes] = await Promise.all([
+      apiRequest('/api/koridor'),
       apiRequest(`/api/umkm${umkmQuery}`)
     ]);
 
-    wisataList.value = wRes;
+    paketList.value = pRes;
     umkmList.value = uRes;
+    if (!activePaketId.value && pRes.length > 0) {
+      activePaketId.value = pRes[0].id;
+    }
   } catch (err) {
-    console.error('Gagal memuat katalog:', err);
+    console.error('Gagal memuat katalog paket & UMKM:', err);
   } finally {
     loading.value = false;
-  }
-}
-
-async function fetchKoridor() {
-  try {
-    const allCorridors = await apiRequest('/api/koridor');
-    const seenKor = new Set();
-    koridorList.value = allCorridors.filter((k) => {
-      if (seenKor.has(k.koridor)) return false;
-      seenKor.add(k.koridor);
-      return true;
-    });
-  } catch {
-    koridorList.value = [];
   }
 }
 
 function resetFilters() {
   searchQuery.value = '';
   selectedKabupaten.value = 'Semua';
-  selectedVibe.value = 'Semua';
-  selectedWaktu.value = 'Semua';
-  selectedBudget.value = 'semua';
+  selectedDurasi.value = 'semua';
+  selectedTier.value = 'semua';
   selectedUmkmKategori.value = 'Semua';
-  selectedKoridorOverlay.value = '';
-  router.replace({ path: '/beranda' });
+  activePaketId.value = paketList.value[0]?.id || '';
+  router.replace({ path: '/beranda', query: activeTab.value === 'umkm' ? { tab: 'umkm' } : {} });
   fetchCatalog();
 }
 
-function handleSelectWisataFromMap(wisataId) {
-  router.push(`/destinasi/${wisataId}`);
+function openPaket(pktId) {
+  router.push({ path: '/paket', query: { id: pktId } });
 }
 
 let searchDebounce = null;
-watch([selectedKabupaten, selectedVibe, selectedWaktu, selectedBudget, selectedUmkmKategori], () => {
+watch([selectedKabupaten, selectedUmkmKategori], () => {
   fetchCatalog();
 });
 
@@ -128,7 +127,6 @@ watch(
 
 onMounted(() => {
   syncFromRouteQuery();
-  fetchKoridor();
   fetchCatalog();
 });
 </script>
@@ -148,11 +146,11 @@ onMounted(() => {
             <button
               type="button"
               class="btn btn--sm"
-              :class="activeTab === 'wisata' ? 'btn--slate' : 'btn--outline'"
-              @click="activeTab = 'wisata'"
+              :class="activeTab === 'paket' ? 'btn--slate' : 'btn--outline'"
+              @click="activeTab = 'paket'"
             >
-              <Compass :size="15" />
-              {{ t('explore.destTab') }} ({{ wisataList.length }})
+              <Map :size="15" />
+              {{ t('explore.destTab') }} ({{ localizedPaketList.length }})
             </button>
             <button
               type="button"
@@ -188,24 +186,17 @@ onMounted(() => {
             </option>
           </select>
 
-          <select v-model="selectedVibe" class="field__select" :aria-label="t('explore.allVibes')">
-            <option v-for="v in vibeOptions" :key="v" :value="v">
-              {{ v === 'Semua' ? t('explore.allVibes') : `Vibe: ${localizeVibe(v)}` }}
-            </option>
+          <select v-model="selectedDurasi" class="field__select" :aria-label="t('hero.duration')">
+            <option value="semua">{{ t('hero.allDurations') }}</option>
+            <option value="full-day">{{ t('paket.fullDay') }}</option>
+            <option value="half-day">{{ t('paket.halfDay') }}</option>
           </select>
 
-          <select v-model="selectedWaktu" class="field__select" :aria-label="t('explore.allTimes')">
-            <option v-for="w in waktuOptions" :key="w" :value="w">
-              {{ w === 'Semua' ? t('explore.allTimes') : `${isEn ? 'Time' : 'Waktu'}: ${localizeBestTime(w)}` }}
-            </option>
-          </select>
-
-          <select v-model="selectedBudget" class="field__select" :aria-label="t('explore.allBudgets')">
+          <select v-model="selectedTier" class="field__select" :aria-label="t('hero.budget')">
             <option value="semua">{{ t('explore.allBudgets') }}</option>
-            <option value="gratis">{{ t('explore.budgetFree') }}</option>
-            <option value="hemat">{{ t('explore.budgetHemat') }}</option>
-            <option value="menengah">{{ t('explore.budgetMid') }}</option>
-            <option value="eksklusif">{{ t('explore.budgetExclusive') }}</option>
+            <option value="hemat">{{ t('paket.hemat') }}</option>
+            <option value="menengah">{{ t('paket.menengah') }}</option>
+            <option value="eksklusif">{{ t('paket.eksklusif') }}</option>
           </select>
 
           <button type="button" class="btn btn--outline btn--sm" @click="resetFilters">
@@ -226,63 +217,95 @@ onMounted(() => {
             {{ cat === 'Semua' ? t('paket.all') : localizeUmkmCategory(cat) }}
           </button>
         </div>
-
-        <div v-else class="chip-bar">
-          <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted); align-self: center; margin-right: 0.25rem;">
-            {{ t('explore.corridorOverlayLabel') }}
-          </span>
-          <button
-            type="button"
-            class="filter-chip"
-            :class="{ 'is-active': selectedKoridorOverlay === '' }"
-            @click="selectedKoridorOverlay = ''"
-          >
-            {{ t('explore.allPoints') }}
-          </button>
-          <button
-            v-for="kor in koridorList"
-            :key="kor.id"
-            type="button"
-            class="filter-chip"
-            :class="{ 'is-active': selectedKoridorOverlay === kor.id }"
-            @click="selectedKoridorOverlay = selectedKoridorOverlay === kor.id ? '' : kor.id"
-          >
-            {{ kor.koridor }}
-          </button>
-        </div>
       </div>
     </section>
 
     <div class="container split-explorer">
       <div>
         <div v-if="loading" class="split-explorer__list">
-          <div v-for="n in 6" :key="n" class="dest-card skeleton-box" style="height: 340px;"></div>
+          <div v-for="n in 4" :key="n" class="dest-card skeleton-box" style="height: 290px;"></div>
         </div>
 
-        <template v-else-if="activeTab === 'wisata'">
+        <template v-else-if="activeTab === 'paket'">
           <div
-            v-if="wisataList.length === 0"
+            v-if="localizedPaketList.length === 0"
             class="form-card"
             style="text-align: center; padding: 3rem 1.5rem;"
           >
-            <h3>{{ t('explore.emptyWisataTitle') }}</h3>
+            <h3>{{ t('paket.emptyTitle') }}</h3>
             <p style="color: var(--ink-secondary); margin-top: 0.5rem;">
-              {{ t('explore.emptyWisataDesc') }}
+              {{ t('paket.emptyDesc') }}
             </p>
             <button type="button" class="btn btn--primary btn--sm" style="margin-top: 1rem;" @click="resetFilters">
-              {{ t('explore.showAllWisata') }}
+              {{ t('explore.resetFilter') }}
             </button>
           </div>
 
           <div v-else class="split-explorer__list">
-            <DestinationCard
-              v-for="dest in wisataList"
-              :key="dest.id"
-              :destination="dest"
-              :highlighted="highlightedId === dest.id"
-              @hover-start="highlightedId = $event"
-              @hover-end="highlightedId = ''"
-            />
+            <article
+              v-for="pkt in localizedPaketList"
+              :key="pkt.id"
+              class="dest-card"
+              :class="{ 'is-highlighted': selectedPaket?.id === pkt.id }"
+              style="cursor: pointer;"
+              @mouseenter="activePaketId = pkt.id"
+              @click="activePaketId = pkt.id"
+            >
+              <div class="dest-card__media" style="aspect-ratio: 16 / 9;">
+                <img
+                  :src="pkt.gambar"
+                  :alt="pkt.nama"
+                  class="dest-card__img"
+                  loading="lazy"
+                  @error="onImgError($event, '/assets/images/wisata-prambanan.jpg')"
+                />
+                <div class="dest-card__overlay-top">
+                  <span class="badge badge--slate">
+                    <MapPin :size="11" />
+                    {{ localizeRegion(pkt.kabupaten) }}
+                  </span>
+                  <span class="badge badge--teal">{{ localizeTier(pkt.tierBudget) }}</span>
+                </div>
+              </div>
+
+              <div class="dest-card__body">
+                <div class="dest-card__meta-row">
+                  <span style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--ink-muted);">
+                    <Clock :size="13" />
+                    {{ localizeDurationType(pkt.durasiTipe) }} · {{ (pkt.stops || []).length }} {{ isEn ? 'stops' : 'titik rute' }}
+                  </span>
+                  <span class="badge badge--vibe">
+                    <Tag :size="11" />
+                    {{ pkt.diskonLabel }}
+                  </span>
+                </div>
+
+                <h3 class="dest-card__title">{{ pkt.nama }}</h3>
+                <p class="dest-card__summary">{{ pkt.ringkasan }}</p>
+
+                <div class="dest-card__tags" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                  <span
+                    v-for="stop in pkt.stops || []"
+                    :key="`${pkt.id}-${stop.urutan}`"
+                    class="badge badge--vibe"
+                    style="font-size: 0.7rem;"
+                  >
+                    {{ stop.urutan }}. {{ stop.namaWisata }}
+                  </span>
+                </div>
+
+                <div class="dest-card__footer">
+                  <span class="dest-card__price mono">
+                    {{ formatRupiahStrict(pkt.harga) }}
+                    <span style="font-family: var(--font-sans); font-size: 0.75rem; color: var(--ink-muted); font-weight: 500;">/{{ isEn ? 'pax' : 'org' }}</span>
+                  </span>
+                  <button type="button" class="btn btn--primary btn--sm" @click.stop="openPaket(pkt.id)">
+                    {{ isEn ? 'Book Package' : 'Pesan Paket' }}
+                    <ArrowRight :size="14" />
+                  </button>
+                </div>
+              </div>
+            </article>
           </div>
         </template>
 
@@ -311,14 +334,13 @@ onMounted(() => {
         </template>
       </div>
 
-      <aside class="split-explorer__map" :aria-label="isEn ? 'Synchronized interactive map' : 'Peta interaktif tersinkronisasi'">
+      <aside class="split-explorer__map" :aria-label="isEn ? 'Synchronized interactive route map' : 'Peta rute paket tersinkronisasi'">
         <LeafletMap
-          :wisata-list="activeTab === 'wisata' ? wisataList : []"
+          :wisata-list="[]"
           :umkm-list="activeTab === 'umkm' ? umkmList : []"
-          :corridor-stops="activeCorridorStops"
+          :corridor-stops="activeTab === 'paket' ? activeCorridorStops : []"
           :highlighted-id="highlightedId"
           height="100%"
-          @select-wisata="handleSelectWisataFromMap"
         />
       </aside>
     </div>

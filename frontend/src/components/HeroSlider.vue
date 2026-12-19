@@ -90,8 +90,8 @@ const slides = computed(() =>
 
 const activeIndex = ref(0);
 const selectedKabupaten = ref('Semua');
-const selectedVibeWaktu = ref('Semua');
-const selectedBudget = ref('semua');
+const selectedDurasi = ref('semua');
+const selectedTier = ref('semua');
 
 let timer = null;
 
@@ -114,15 +114,13 @@ function submitFilter() {
   if (selectedKabupaten.value !== 'Semua') {
     query.kabupaten = selectedKabupaten.value;
   }
-  if (selectedVibeWaktu.value !== 'Semua') {
-    const [kind, val] = selectedVibeWaktu.value.split(':');
-    if (kind === 'vibe') query.vibe = val;
-    if (kind === 'waktu') query.jamTerbaik = val;
+  if (selectedDurasi.value !== 'semua') {
+    query.durasi = selectedDurasi.value;
   }
-  if (selectedBudget.value !== 'semua') {
-    query.budget = selectedBudget.value;
+  if (selectedTier.value !== 'semua') {
+    query.tier = selectedTier.value;
   }
-  router.push({ path: '/beranda', query });
+  router.push({ path: '/paket', query });
 }
 
 onMounted(() => {
@@ -180,32 +178,21 @@ onUnmounted(() => {
         </label>
 
         <label class="filter-dock__field">
-          <span class="filter-dock__label">{{ t('hero.vibeTime') }}</span>
-          <select v-model="selectedVibeWaktu" class="filter-dock__select">
-            <option value="Semua">{{ t('hero.allVibeTime') }}</option>
-            <optgroup :label="isEn ? 'By Vibe' : 'Berdasarkan Vibe'">
-              <option value="vibe:Budaya">{{ isEn ? 'Culture & History' : 'Budaya & Sejarah' }}</option>
-              <option value="vibe:Kuliner">{{ isEn ? 'Local Culinary' : 'Kuliner Lokal' }}</option>
-              <option value="vibe:Alam">{{ isEn ? 'Nature & Landscape' : 'Alam & Lanskap' }}</option>
-              <option value="vibe:Hidden Gem">Hidden Gem</option>
-            </optgroup>
-            <optgroup :label="isEn ? 'By Best Time' : 'Berdasarkan Waktu Terbaik'">
-              <option value="waktu:Pagi/Sunrise">{{ isEn ? 'Morning / Sunrise' : 'Pagi / Sunrise' }}</option>
-              <option value="waktu:Siang">{{ isEn ? 'Midday' : 'Siang Hari' }}</option>
-              <option value="waktu:Sunset">{{ isEn ? 'Afternoon / Sunset' : 'Sore / Sunset' }}</option>
-              <option value="waktu:Malam">{{ isEn ? 'Evening / Night' : 'Suasana Malam' }}</option>
-            </optgroup>
+          <span class="filter-dock__label">{{ t('hero.duration') }}</span>
+          <select v-model="selectedDurasi" class="filter-dock__select">
+            <option value="semua">{{ t('hero.allDurations') }}</option>
+            <option value="full-day">{{ isEn ? 'Full Day Route' : '1 Hari Penuh' }}</option>
+            <option value="half-day">{{ isEn ? 'Express Half Day' : 'Setengah Hari (Half-Day)' }}</option>
           </select>
         </label>
 
         <label class="filter-dock__field">
           <span class="filter-dock__label">{{ t('hero.budget') }}</span>
-          <select v-model="selectedBudget" class="filter-dock__select">
+          <select v-model="selectedTier" class="filter-dock__select">
             <option value="semua">{{ t('hero.allBudget') }}</option>
-            <option value="gratis">{{ t('hero.free') }}</option>
-            <option value="hemat">{{ t('hero.hemat') }}</option>
-            <option value="menengah">{{ t('hero.menengah') }}</option>
-            <option value="eksklusif">{{ t('hero.eksklusif') }}</option>
+            <option value="hemat">{{ isEn ? 'Budget Tier' : 'Paket Hemat' }}</option>
+            <option value="menengah">{{ isEn ? 'Mid-range Tier' : 'Paket Menengah' }}</option>
+            <option value="eksklusif">{{ isEn ? 'Exclusive Tier' : 'Paket Eksklusif' }}</option>
           </select>
         </label>
 
