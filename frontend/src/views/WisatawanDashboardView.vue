@@ -76,7 +76,7 @@ const topbarSubtitle = computed(() => {
     return 'Tunjukkan QR Code atau cetak PDF saat berkunjung untuk klaim diskon UMKM langsung di lokasi.';
   }
   if (activeTab.value === 'wishlist') {
-    return 'Destinasi pilihan yang Anda simpan dari peta dan direktori wisata.';
+    return 'Destinasi pilihan yang Anda simpan dari perjalanan wisata.';
   }
   return 'Pilih paket liburan baru, pantau Travel Pass QR aktif, dan kelola destinasi tersimpan Anda dalam satu portal.';
 });
@@ -207,7 +207,7 @@ onMounted(async () => {
       <div class="ws-nav">
         <RouterLink to="/beranda" class="ws-nav__item">
           <Compass :size="17" />
-          <span>{{ 'Peta & Direktori' }}</span>
+          <span>Peta Rute Paket</span>
         </RouterLink>
         <RouterLink v-if="isMitra" to="/mitra/dashboard" class="ws-nav__item">
           <ExternalLink :size="17" />

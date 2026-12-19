@@ -79,7 +79,7 @@ const { isAuthenticated, dashboardPath } = useAuth();
             <li><RouterLink to="/#paket-wisata">{{ t('footer.srv1') }}</RouterLink></li>
             <li><RouterLink to="/#paket-wisata">{{ t('footer.srv2') }}</RouterLink></li>
             <li><RouterLink to="/paket">{{ t('footer.srv3') }}</RouterLink></li>
-            <li><RouterLink to="/beranda?tab=umkm">{{ t('footer.srv4') }}</RouterLink></li>
+            <li><RouterLink to="/beranda">{{ t('footer.srv4') }}</RouterLink></li>
             <li><RouterLink to="/daftar-mitra">{{ t('footer.srv5') }}</RouterLink></li>
           </ul>
         </div>

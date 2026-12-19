@@ -244,9 +244,9 @@ onMounted(loadData);
         {{ 'Pintasan' }}
       </div>
       <div class="ws-nav">
-        <RouterLink to="/beranda?tab=umkm" class="ws-nav__item ws-nav__item--dark">
+        <RouterLink to="/paket" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />
-          <span>{{ 'Lihat Direktori Publik' }}</span>
+          <span>Lihat Paket Wisata</span>
         </RouterLink>
         <RouterLink v-if="isAdmin" to="/admin" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />

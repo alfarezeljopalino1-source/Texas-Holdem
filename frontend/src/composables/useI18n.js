@@ -11,7 +11,7 @@ if (typeof document !== 'undefined') {
 const messages = {
   nav: {
     home: 'Beranda',
-    explore: 'Peta & UMKM',
+    explore: 'Peta Rute',
     packages: 'Paket Wisata',
     partner: 'Mitra UMKM',
     admin: 'Konsol Admin',
@@ -77,10 +77,8 @@ const messages = {
     destinationsCountLabel: 'Destinasi'
   },
   explore: {
-    title: 'Peta Rute Paket Wisata & UMKM Ring-1',
-    destTab: 'Paket Perjalanan',
-    umkmTab: 'UMKM Ring-1',
-    searchPlaceholder: 'Cari paket, rute, destinasi dalam paket, atau menu UMKM...',
+    title: 'Peta Rute Paket Wisata Yogyakarta',
+    searchPlaceholder: 'Cari paket, rute, atau destinasi di dalam paket...',
     allRegencies: 'Semua Kabupaten (5 DIY)',
     allVibes: 'Semua Vibe',
     allTimes: 'Semua Waktu Terbaik',
@@ -99,7 +97,7 @@ const messages = {
     resetFilter: 'Reset Filter'
   },
   dest: {
-    backToDirectory: 'Kembali ke Peta & Direktori',
+    backToDirectory: 'Kembali ke Peta Rute',
     backToExplore: 'Kembali ke Eksplorasi',
     notFound: 'Destinasi tidak ditemukan.',
     savedBtn: 'Tersimpan di Wishlist',
@@ -230,7 +228,7 @@ const messages = {
     srv1: 'Paket Wisata 1 Hari',
     srv2: 'Paket Half-Day Ekspres',
     srv3: 'Pemandu Lokal Berlisensi',
-    srv4: 'Direktori UMKM Ring-1',
+    srv4: 'Peta Rute Paket',
     srv5: 'Kemitraan Gerai UMKM',
     navHeading: 'Navigasi',
     copyright: '© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta. Seluruh hak cipta dilindungi.'

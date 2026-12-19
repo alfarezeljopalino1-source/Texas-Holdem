@@ -314,8 +314,8 @@ onMounted(loadHomeData);
               <span>{{ localizeRegion(kab.nama) }}</span>
               <span class="mono region-pill__count">{{ localizedPaketList.filter((p) => p.kabupaten === kab.nama).length }}</span>
             </RouterLink>
-            <RouterLink to="/beranda?tab=umkm" class="region-pill region-pill--accent">
-              <span>{{ t('home.directoryLink') }} ({{ meta.totalUmkm }})</span>
+            <RouterLink to="/paket" class="region-pill region-pill--accent">
+              <span>Lihat Semua Paket ({{ localizedPaketList.length }})</span>
               <ArrowRight :size="13" />
             </RouterLink>
           </div>
