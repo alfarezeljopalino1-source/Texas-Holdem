@@ -73,11 +73,11 @@ const { isAuthenticated, dashboardPath } = useAuth();
         <div class="footer-col">
           <h4>{{ t('footer.servicesHeading') }}</h4>
           <ul class="footer-links">
-            <li><RouterLink to="/#paket-wisata">{{ t('footer.srv1') }}</RouterLink></li>
-            <li><RouterLink to="/#paket-wisata">{{ t('footer.srv2') }}</RouterLink></li>
-            <li><RouterLink to="/paket">{{ t('footer.srv3') }}</RouterLink></li>
-            <li><RouterLink to="/beranda">{{ t('footer.srv4') }}</RouterLink></li>
-            <li><RouterLink to="/daftar-mitra">{{ t('footer.srv5') }}</RouterLink></li>
+            <li><span>{{ t('footer.srv1') }}</span></li>
+            <li><span>{{ t('footer.srv2') }}</span></li>
+            <li><span>{{ t('footer.srv3') }}</span></li>
+            <li><span>{{ t('footer.srv4') }}</span></li>
+            <li><span>{{ t('footer.srv5') }}</span></li>
           </ul>
         </div>
 
