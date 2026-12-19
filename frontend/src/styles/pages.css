@@ -147,7 +147,7 @@
 .explore-filters {
   margin-top: 1.25rem;
   display: grid;
-  grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)) auto;
   gap: 0.65rem;
   align-items: center;
 }
@@ -429,7 +429,9 @@
 }
 
 .table-wrap {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background-color: var(--bg-paper);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
