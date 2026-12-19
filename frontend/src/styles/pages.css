@@ -1548,16 +1548,16 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background-color: rgba(17, 28, 36, 0.88);
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  background-color: #0d161c;
+  border: 1.5px solid rgba(255, 253, 248, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  padding: 0;
+  box-shadow: 0 5px 14px rgba(11, 18, 23, 0.35);
 }
 
 .paket-photo-card__crest img {
