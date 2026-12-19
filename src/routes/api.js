@@ -125,7 +125,8 @@ router.post(
   asyncHandler(async (req, res) => {
     const created = await umkmService.registerUmkm(req.body, req.user);
     res.status(201).json({
-      message: 'Pendaftaran mitra UMKM berhasil! Profil gerai langsung aktif di katalog & peta.',
+      message:
+        'Pendaftaran mitra UMKM berhasil dikirim! Profil gerai menunggu persetujuan Admin sebelum tayang di katalog & peta.',
       data: created
     });
   })
@@ -142,13 +143,24 @@ router.get(
     ]);
 
     const kabSet = new Set(myUmkm.map((u) => u.kabupaten));
-    const relatedBookings = allBookings.filter((b) => kabSet.has(b.kabupaten));
+    const relatedBookings = allBookings
+      .filter((b) => kabSet.has(b.kabupaten))
+      .map((b) => ({
+        bookingId: b.bookingId,
+        kodeKupon: b.kodeKupon,
+        namaPaket: b.namaPaket,
+        kabupaten: b.kabupaten,
+        tanggalKunjungan: b.tanggalKunjungan,
+        jumlahOrang: b.jumlahOrang,
+        status: b.status
+      }));
 
     res.json({
       stats: {
         totalGerai: myUmkm.length,
         verifiedGerai: myUmkm.filter((u) => u.status === 'verified').length,
         pendingGerai: myUmkm.filter((u) => u.status === 'pending').length,
+        rejectedGerai: myUmkm.filter((u) => u.status === 'rejected').length,
         avgDiskon:
           myUmkm.length > 0
             ? Math.round(myUmkm.reduce((acc, u) => acc + Number(u.diskonPersen || 15), 0) / myUmkm.length)
@@ -245,6 +257,7 @@ router.get(
         totalUmkm: umkm.length,
         verifiedUmkm: umkm.filter((u) => u.status === 'verified').length,
         pendingUmkm: umkm.filter((u) => u.status === 'pending').length,
+        rejectedUmkm: umkm.filter((u) => u.status === 'rejected').length,
         totalBookings: bookings.length,
         totalPaket: paket.length,
         byKabupaten: kabupatenMap

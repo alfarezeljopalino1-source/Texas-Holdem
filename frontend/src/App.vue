@@ -22,7 +22,11 @@ onMounted(() => {
   <div id="th-app" :class="`th-layout--${layout}`">
     <Navbar v-if="layout === 'public'" />
     <main>
-      <RouterView />
+      <RouterView v-slot="{ Component, route: currentRoute }">
+        <Transition name="page-fade" mode="out-in">
+          <component :is="Component" :key="currentRoute.path" />
+        </Transition>
+      </RouterView>
     </main>
     <Footer v-if="layout === 'public'" />
     <WishlistDrawer v-if="layout !== 'auth'" />

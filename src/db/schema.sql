@@ -95,7 +95,7 @@ CREATE TABLE umkm (
   no_wa           VARCHAR(20) NOT NULL,
   tautan_maps     VARCHAR(255) DEFAULT NULL,
   gambar_url      VARCHAR(255) NOT NULL,
-  status_mitra    ENUM('pending', 'verified') NOT NULL DEFAULT 'verified',
+  status_mitra    ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending',
   pemilik_id      INT DEFAULT NULL,
   dibuat_pada     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (umkm_id),

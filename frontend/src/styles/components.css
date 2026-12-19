@@ -25,7 +25,21 @@
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}
+
+/* Tactile arrow nudge inside buttons & editorial links (pointer-fine only) */
+@media (hover: hover) and (pointer: fine) {
+  .btn svg,
+  .editorial-arrow-link svg {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .btn:hover svg:last-child,
+  .editorial-arrow-link:hover svg:last-child {
+    transform: translateX(3px);
+  }
 }
 
 .btn--primary {
@@ -113,6 +127,18 @@
   height: 6px;
   border-radius: 50%;
   background-color: var(--status-open);
+  animation: liveDotPulse 2.6s ease-in-out infinite;
+}
+
+.badge--warn {
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
+.alert--warn {
+  background-color: var(--status-warn-bg);
+  color: #7c4706;
+  border: 1px solid rgba(180, 105, 14, 0.28);
 }
 
 .badge--closed {
@@ -515,78 +541,40 @@
   outline: none;
 }
 
+.filter-dock {
+  animation: dockSettleIn 540ms var(--ease-out) both;
+}
+
 .filter-dock__cta {
   height: 54px;
   padding-inline: 1.75rem;
   font-size: 0.95rem;
 }
 
-/* Segmented Progress Bar (Non-Clickable Visual Indicator) */
-.hero-progress {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.hero-progress--static {
+/* Ultra-thin scroll reading progress hairline pinned under Navbar */
+.nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: rgba(17, 28, 36, 0.05);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
   pointer-events: none;
-  user-select: none;
-  cursor: default;
 }
 
-.hero-progress__item {
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  color: rgba(248, 246, 241, 0.66);
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  transition: color var(--dur-fast);
+.nav-progress.is-visible {
+  opacity: 1;
 }
 
-.hero-progress__item.is-active {
-  color: #ffffff;
-}
-
-.hero-progress__track {
-  width: 100%;
-  height: 3px;
-  border-radius: 99px;
-  background-color: rgba(255, 255, 255, 0.25);
-  overflow: hidden;
-}
-
-.hero-progress__fill {
+.nav-progress__bar {
   display: block;
   width: 100%;
   height: 100%;
-  background-color: #f6cfa9;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-terracotta));
   transform-origin: left center;
   transform: scaleX(0);
-}
-
-.hero-progress__item.is-past .hero-progress__fill {
-  transform: scaleX(1);
-}
-
-.hero-progress__item.is-active .hero-progress__fill {
-  animation: segmentFill 6.5s linear forwards;
-}
-
-.hero-progress__caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-}
-
-.hero-progress__num {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  opacity: 0.72;
 }
 
 /* --- 5 Kabupaten Marquee Strip (Non-Clickable) --- */
@@ -948,7 +936,7 @@
   margin-top: auto;
   padding-top: 0.75rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.55rem;
 }
 

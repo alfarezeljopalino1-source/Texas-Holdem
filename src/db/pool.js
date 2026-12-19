@@ -10,7 +10,8 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   namedPlaceholders: false,
-  decimalNumbers: true
+  decimalNumbers: true,
+  dateStrings: ['DATE']
 });
 
 async function query(sql, params = []) {

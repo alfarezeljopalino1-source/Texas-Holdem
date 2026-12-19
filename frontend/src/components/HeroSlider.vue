@@ -151,14 +151,18 @@ onUnmounted(() => {
 
     <div class="container hero-slider__content">
       <div class="hero-editorial">
-        <h1 class="hero-editorial__title">
-          {{ slides[activeIndex].titlePrefix }}
-          <em>{{ slides[activeIndex].titleItalic }}</em>
-        </h1>
+        <Transition name="hero-copy" mode="out-in">
+          <div :key="slides[activeIndex].id" class="hero-editorial__group">
+            <h1 class="hero-editorial__title">
+              {{ slides[activeIndex].titlePrefix }}
+              <em>{{ slides[activeIndex].titleItalic }}</em>
+            </h1>
 
-        <p class="hero-editorial__lead">
-          {{ slides[activeIndex].lead }}
-        </p>
+            <p class="hero-editorial__lead">
+              {{ slides[activeIndex].lead }}
+            </p>
+          </div>
+        </Transition>
       </div>
 
       <!-- Floating Filter Dock -->
@@ -210,23 +214,6 @@ onUnmounted(() => {
           <ArrowRight :size="17" />
         </button>
       </form>
-
-      <!-- Non-clickable Segmented Visual Progress Indicator -->
-      <div class="hero-progress hero-progress--static" aria-hidden="true">
-        <div
-          v-for="(slide, idx) in slides"
-          :key="slide.id"
-          class="hero-progress__item"
-          :class="{
-            'is-active': idx === activeIndex,
-            'is-past': idx < activeIndex
-          }"
-        >
-          <span class="hero-progress__track">
-            <span :key="`${idx}-${activeIndex}`" class="hero-progress__fill"></span>
-          </span>
-        </div>
-      </div>
     </div>
   </section>
 </template>

@@ -83,8 +83,11 @@
   --shadow-dock: 0 24px 60px rgba(11, 20, 26, 0.28);
 
   /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --dur-press: 120ms;
   --dur-fast: 180ms;
   --dur-base: 320ms;
   --dur-slow: 620ms;

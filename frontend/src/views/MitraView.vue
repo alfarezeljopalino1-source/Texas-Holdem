@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { CheckCircle2, ArrowRight, LayoutDashboard } from 'lucide-vue-next';
+import { Clock, ArrowRight, LayoutDashboard, ShieldCheck, FileCheck2, MapPin } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../composables/useAuth';
 import { useToast } from '../composables/useToast';
@@ -69,7 +69,7 @@ const previewUmkm = computed(() => ({
   noWa: form.value.noWa || '6281227001101',
   gambar: FALLBACK_IMAGES[form.value.kategori] || FALLBACK_IMAGES.Kuliner,
   googleMapsUrl: form.value.googleMapsUrl || 'https://maps.google.com/?q=-7.8052,110.3642',
-  status: 'verified'
+  status: 'pending'
 }));
 
 async function loadWisata() {
@@ -114,8 +114,8 @@ async function handleSubmit() {
     createdUmkm.value = res.data;
     showToast(
       isEn.value
-        ? `${res.data?.nama || 'UMKM'} profile published!`
-        : `Profil ${res.data?.nama || 'UMKM'} berhasil didaftarkan!`
+        ? `${res.data?.nama || 'UMKM'} submitted and awaiting Admin approval!`
+        : `Pendaftaran ${res.data?.nama || 'UMKM'} terkirim & menunggu persetujuan Admin!`
     );
     form.value.nama = '';
     form.value.alamat = '';
@@ -147,30 +147,59 @@ onMounted(loadWisata);
           </RouterLink>
         </div>
 
-        <div v-if="createdUmkm" class="alert alert--success" style="margin-bottom: 1.75rem;">
+        <div class="approval-flow-strip" v-reveal>
+          <div class="approval-step">
+            <span class="approval-step__icon"><FileCheck2 :size="16" /></span>
+            <div>
+              <strong class="mono">01 · {{ isEn ? 'SUBMIT DETAILS' : 'ISI FORMULIR' }}</strong>
+              <p>{{ isEn ? 'Fill in business info, promo discount, and map pin.' : 'Lengkapi data usaha, diskon kupon, dan tautan Maps.' }}</p>
+            </div>
+          </div>
+          <div class="approval-step">
+            <span class="approval-step__icon approval-step__icon--warn"><ShieldCheck :size="16" /></span>
+            <div>
+              <strong class="mono">02 · {{ isEn ? 'ADMIN REVIEW' : 'PERSETUJUAN ADMIN' }}</strong>
+              <p>{{ isEn ? 'Our team verifies authenticity before publishing.' : 'Admin memeriksa keaslian usaha & lokasi sebelum disetujui.' }}</p>
+            </div>
+          </div>
+          <div class="approval-step">
+            <span class="approval-step__icon approval-step__icon--teal"><MapPin :size="16" /></span>
+            <div>
+              <strong class="mono">03 · {{ isEn ? 'GO LIVE' : 'TAYANG DI PETA' }}</strong>
+              <p>{{ isEn ? 'Once approved, your card appears on nearby landmarks.' : 'Setelah disetujui, gerai langsung tampil di atlas & katalog.' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="createdUmkm" class="alert alert--warn" style="margin-bottom: 1.75rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
             <div>
-              <strong style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                <CheckCircle2 :size="18" />
+              <strong style="display: inline-flex; align-items: center; gap: 0.45rem;">
+                <Clock :size="18" />
                 {{
                   isEn
-                    ? `Partner ${createdUmkm.nama} registered and now active!`
-                    : `Mitra ${createdUmkm.nama} berhasil didaftarkan dan kini aktif!`
+                    ? `Submission for ${createdUmkm.nama} received — awaiting Admin approval!`
+                    : `Pengajuan ${createdUmkm.nama} diterima — menunggu persetujuan Admin!`
                 }}
               </strong>
-              <p style="font-size: 0.88rem; margin-top: 0.25rem;">
-                {{ isEn ? 'Promo Code' : 'Kode Promo' }} <span class="mono">{{ createdUmkm.kodePromo }}</span>
-                {{ isEn ? 'is now live around' : 'langsung aktif di sekitar' }}
+              <p style="font-size: 0.88rem; margin-top: 0.3rem;">
+                {{ isEn ? 'Draft promo code' : 'Calon kode promo' }} <span class="mono">{{ createdUmkm.kodePromo }}</span>
+                {{ isEn ? 'for Ring-1' : 'untuk Ring-1' }}
                 <strong>{{ createdUmkm.namaWisata }}</strong> ({{ createdUmkm.kabupaten }}).
+                {{
+                  isEn
+                    ? 'Your outlet will appear on the public map and catalog once approved by an Admin.'
+                    : 'Gerai akan otomatis tampil di katalog & peta publik setelah disetujui oleh Admin.'
+                }}
               </p>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <RouterLink :to="`/destinasi/${createdUmkm.wisataId}`" class="btn btn--teal btn--sm">
-                {{ isEn ? 'View on Destination Page' : 'Lihat di Detail Destinasi' }}
+              <RouterLink v-if="isMitra" to="/mitra/dashboard" class="btn btn--teal btn--sm">
+                {{ isEn ? 'Track Status in Portal' : 'Pantau Status di Portal' }}
                 <ArrowRight :size="14" />
               </RouterLink>
-              <RouterLink to="/beranda?tab=umkm" class="btn btn--outline btn--sm">
-                {{ isEn ? 'Open UMKM Directory' : 'Buka Direktori UMKM' }}
+              <RouterLink v-else to="/login" class="btn btn--outline btn--sm">
+                {{ isEn ? 'Sign In to Partner Portal' : 'Masuk Portal Mitra' }}
               </RouterLink>
             </div>
           </div>
@@ -347,6 +376,10 @@ onMounted(loadWisata);
               <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: 0.25rem;">
                 {{ t('mitra.previewDesc') }}
               </p>
+            </div>
+            <div class="badge badge--warn" style="width: fit-content;">
+              <Clock :size="12" />
+              {{ isEn ? 'Initial Status: Pending Admin Approval' : 'Status Awal: Menunggu Persetujuan Admin' }}
             </div>
 
             <UmkmCard :umkm="previewUmkm" :context-destination="selectedWisata?.nama || 'Yogyakarta'" />

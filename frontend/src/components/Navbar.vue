@@ -17,6 +17,7 @@ const { locale, toggleLocale, t } = useI18n();
 const { showToast } = useToast();
 
 const scrolled = ref(false);
+const scrollProgress = ref(0);
 const mobileMenuOpen = ref(false);
 
 const isTransparent = computed(() => route.path === '/' && !scrolled.value && !mobileMenuOpen.value);
@@ -28,7 +29,10 @@ const workspaceLabel = computed(() => {
 });
 
 function onScroll() {
-  scrolled.value = window.scrollY > 42;
+  const y = window.scrollY;
+  scrolled.value = y > 42;
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  scrollProgress.value = Math.min(1, Math.max(0, y / max));
 }
 
 function closeMenu() {
@@ -168,6 +172,16 @@ onUnmounted(() => {
           <Menu v-else :size="20" />
         </button>
       </div>
+    </div>
+    <div
+      class="nav-progress"
+      :class="{ 'is-visible': scrolled }"
+      aria-hidden="true"
+    >
+      <span
+        class="nav-progress__bar"
+        :style="{ transform: `scaleX(${scrollProgress})` }"
+      ></span>
     </div>
   </header>
 </template>

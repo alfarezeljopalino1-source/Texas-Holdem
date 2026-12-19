@@ -1,12 +1,11 @@
 <script setup>
 import { computed } from 'vue';
-import { Footprints, MapPin, MessageCircle, ExternalLink, Tag } from 'lucide-vue-next';
+import { Footprints, MapPin, ExternalLink, Tag } from 'lucide-vue-next';
 import {
   formatRupiahStrict,
   formatDistance,
   getWalkingMinutes,
   getOpenStatus,
-  buildWhatsAppUrl,
   onImgError
 } from '../utils/format';
 import { useI18n } from '../composables/useI18n';
@@ -30,14 +29,6 @@ const walkMinutes = computed(() =>
   getWalkingMinutes(props.umkm.jarakKm, props.umkm.jarakMeter, props.umkm.walkingMinutes)
 );
 const distanceText = computed(() => formatDistance(props.umkm.jarakKm, props.umkm.jarakMeter));
-
-const waHref = computed(() => {
-  const fromPlace = props.contextDestination || displayUmkm.value.namaWisata || 'Yogyakarta';
-  const msg = isEn.value
-    ? `Hello ${displayUmkm.value.nama}, I am a Texas Holdem Tour traveler near ${fromPlace}. I'd like to try ${displayUmkm.value.menuAndalan} and ask about availability today (promo code: ${displayUmkm.value.kodePromo}).`
-    : `Halo ${displayUmkm.value.nama}, saya wisatawan Texas Holdem Tour dari sekitar ${fromPlace}. Saya tertarik mencoba ${displayUmkm.value.menuAndalan} dan ingin menanyakan ketersediaan hari ini (kode promo: ${displayUmkm.value.kodePromo}).`;
-  return buildWhatsAppUrl(displayUmkm.value.noWa, msg);
-});
 </script>
 
 <template>
@@ -85,14 +76,10 @@ const waHref = computed(() => {
           :href="umkm.googleMapsUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn--outline btn--sm"
+          class="btn btn--outline btn--sm btn--full"
         >
           <ExternalLink :size="14" />
           Google Maps
-        </a>
-        <a :href="waHref" target="_blank" rel="noopener noreferrer" class="btn btn--teal btn--sm">
-          <MessageCircle :size="14" />
-          {{ t('umkmCard.chatWa') }}
         </a>
       </div>
     </div>

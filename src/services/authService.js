@@ -58,8 +58,8 @@ async function createSession(user) {
     await ensureSessionTable();
     await query('DELETE FROM user_sessions WHERE expires_at < NOW()');
     await query(
-      'INSERT INTO user_sessions (session_id, wisatawan_id, expires_at) VALUES (?, ?, ?)',
-      [sid, user.id, expiresAt.toISOString().slice(0, 19).replace('T', ' ')]
+      'INSERT INTO user_sessions (session_id, wisatawan_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 24 HOUR))',
+      [sid, user.id]
     );
   } catch {
     // fallback to in-memory session cache if DB write fails
@@ -78,7 +78,8 @@ async function getSession(sid) {
   try {
     await ensureSessionTable();
     const rows = await query(
-      `SELECT w.wisatawan_id, w.nama, w.email, w.peran, w.no_wa, w.kota_asal, s.expires_at
+      `SELECT w.wisatawan_id, w.nama, w.email, w.peran, w.no_wa, w.kota_asal,
+              TIMESTAMPDIFF(SECOND, NOW(), s.expires_at) AS ttl_seconds
        FROM user_sessions s
        JOIN wisatawan w ON s.wisatawan_id = w.wisatawan_id
        WHERE s.session_id = ? AND s.expires_at > NOW()
@@ -87,7 +88,8 @@ async function getSession(sid) {
     );
     if (!rows[0]) return null;
     const user = mapUserRow(rows[0]);
-    sessions.set(sid, { user, expiresAt: new Date(rows[0].expires_at).getTime() });
+    const ttlMs = Math.max(0, Number(rows[0].ttl_seconds || 0) * 1000);
+    sessions.set(sid, { user, expiresAt: Date.now() + ttlMs });
     return user;
   } catch {
     return null;

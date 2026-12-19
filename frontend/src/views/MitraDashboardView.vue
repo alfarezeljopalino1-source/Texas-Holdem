@@ -11,6 +11,7 @@ import {
   Edit3,
   CheckCircle2,
   Clock,
+  XCircle,
   RefreshCw,
   Ticket
 } from 'lucide-vue-next';
@@ -169,7 +170,11 @@ async function submitNewStore() {
         gambar: FALLBACK_IMAGES[newForm.value.kategori]
       }
     });
-    showToast(isEn.value ? 'New outlet is now live!' : 'Gerai baru berhasil didaftarkan dan aktif!');
+    showToast(
+      isEn.value
+        ? 'Outlet submitted and awaiting Admin approval!'
+        : 'Pengajuan gerai baru terkirim & menunggu persetujuan Admin!'
+    );
     newForm.value.nama = '';
     newForm.value.alamat = '';
     newForm.value.menuAndalan = '';
@@ -433,10 +438,26 @@ onMounted(loadData);
           <div v-else class="grid-3">
             <div v-for="u in overview.umkm" :key="u.id" class="mitra-store-wrap">
               <div class="mitra-store-status-bar">
-                <span class="badge" :class="u.status === 'verified' ? 'badge--open' : 'badge--closed'">
+                <span
+                  class="badge"
+                  :class="
+                    u.status === 'verified'
+                      ? 'badge--open'
+                      : u.status === 'rejected'
+                        ? 'badge--closed'
+                        : 'badge--warn'
+                  "
+                >
                   <CheckCircle2 v-if="u.status === 'verified'" :size="12" />
+                  <XCircle v-else-if="u.status === 'rejected'" :size="12" />
                   <Clock v-else :size="12" />
-                  {{ u.status === 'verified' ? (isEn ? 'Verified & Live' : 'Terverifikasi') : (isEn ? 'Pending Review' : 'Menunggu Verifikasi') }}
+                  {{
+                    u.status === 'verified'
+                      ? isEn ? 'Verified & Live' : 'Disetujui & Tayang'
+                      : u.status === 'rejected'
+                        ? isEn ? 'Rejected — Edit to Resubmit' : 'Ditolak (Ubah untuk Ajukan Ulang)'
+                        : isEn ? 'Pending Admin Approval' : 'Menunggu Persetujuan Admin'
+                  }}
                 </span>
 
                 <button type="button" class="btn btn--outline btn--sm" @click="startEdit(u)">
@@ -518,7 +539,11 @@ onMounted(loadData);
             </div>
 
             <button type="submit" class="btn btn--primary btn--full" :disabled="addSubmitting">
-              {{ addSubmitting ? (isEn ? 'Submitting...' : 'Menyimpan pendaftaran...') : isEn ? 'Publish UMKM Outlet' : 'Daftarkan & Aktifkan Gerai' }}
+              {{
+                addSubmitting
+                  ? isEn ? 'Submitting for review...' : 'Mengirim pengajuan...'
+                  : isEn ? 'Submit Outlet for Admin Approval' : 'Ajukan Gerai (Menunggu Persetujuan Admin)'
+              }}
             </button>
           </form>
 

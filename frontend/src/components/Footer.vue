@@ -10,7 +10,7 @@ const { isAuthenticated, dashboardPath } = useAuth();
 
 <template>
   <footer class="site-footer no-print">
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-slate)" />
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-slate)" :dark-bottom="true" label="YOGYAKARTA" />
     <div class="container site-footer__inner">
       <div class="footer-grid">
         <!-- Column 1: Brand, Hospitality Summary & Yogyakarta Address (No Social Media) -->

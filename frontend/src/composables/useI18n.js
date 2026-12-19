@@ -144,6 +144,96 @@ const PAKET_EN = {
       '15% E-Coupon at Kedai Kopi Natadamar Mangunan',
       '15% E-Coupon at Waroeng Pohon Omah Sawah Bantul (near Kasongan)'
     ]
+  },
+  'pkt-09': {
+    nama: 'Iconic City Evening: Gembira Loka, Prawirotaman & Zero Km',
+    kategori: 'Family & Night Culinary',
+    durasi: 'Half Day (13:00 - 20:30)',
+    diskonLabel: '15% Gelato & Bakmi Coupons',
+    ringkasan:
+      'A lively afternoon-to-evening loop from botanical wildlife walks at Gembira Loka Zoo and artisan gelato in Prawirotaman to colonial night lights at Zero Kilometer Point.',
+    termasukInfo: 'Gembira Loka Zoo ticket & E-Coupons at Tempo Gelato Prawirotaman, Bakmi Jawa Prawirotaman & Lumpia Samijaya.',
+    tidakTermasukInfo: 'Local transport & personal snacks.',
+    fasilitas: [
+      'Gembira Loka Zoo entrance ticket & Prawirotaman–Zero Km walking map',
+      '10% E-Coupon at Tempo Gelato & Kopi Prawirotaman',
+      '15% E-Coupon at Bakmi Jawa Prawirotaman & Lumpia Samijaya'
+    ]
+  },
+  'pkt-10': {
+    nama: 'Art & Heritage Trail: Lost World Castle, Monjali & Affandi',
+    kategori: 'Culture & Merapi Views',
+    durasi: 'Full Day (07:00 - 17:30)',
+    diskonLabel: '15% Slope & Joglo Coupons',
+    ringkasan:
+      'Explore Sleman artistry and history from volcanic stone ramparts at The Lost World Castle and Monjali Monument to expressionist masterpieces at Museum Affandi.',
+    termasukInfo: 'Lost World Castle, Monjali, Museum Affandi tickets & E-Coupons at Kopi Kaki Merapi, Warung Joglo Monjali & Gudeg Affandi.',
+    tidakTermasukInfo: 'Inter-stop transport & personal meals.',
+    fasilitas: [
+      'Entrance tickets to The Lost World Castle, Monjali, Museum Affandi & Kalasan Temple',
+      '15% E-Coupon at Kopi Kaki Merapi Petung & Warung Joglo Monjali',
+      '15% E-Coupon at Gudeg & Kopi Gajah Wong Affandi'
+    ]
+  },
+  'pkt-11': {
+    nama: 'Sea of Clouds Bantul: Bukit Panguk, Pengger & Goa Cemara',
+    kategori: 'Sunrise & Pine Coast',
+    durasi: 'Full Day (05:00 - 18:00)',
+    diskonLabel: '15% Tiwul & Seafood Coupons',
+    ringkasan:
+      'A full scenic Bantul circuit from dawn mist above Oyo River at Bukit Panguk Kediwung and shaded Pinus Pengger trails to casuarina groves at Goa Cemara Beach.',
+    termasukInfo: 'Bukit Panguk, Pinus Pengger, Goa Cemara tickets & E-Coupons at Tiwul Panguk, Wedang Pengger & Seafood Cemara Asri.',
+    tidakTermasukInfo: 'Transport & personal souvenirs.',
+    fasilitas: [
+      'Bukit Panguk Kediwung, Hutan Pinus Pengger & Goa Cemara Beach tickets',
+      '15% E-Coupon at Warung Tiwul Panguk & Wedang Uwuh Pengger',
+      '15% E-Coupon at RM Seafood Cemara Asri Sanden'
+    ]
+  },
+  'pkt-12': {
+    nama: 'East Lagoon Trail: Ngobaran, Kukup, Nglambor & Jungwok',
+    kategori: 'Snorkeling & Ocean Cliffs',
+    durasi: 'Full Day (07:00 - 19:30)',
+    diskonLabel: '15% Lobster & Seafood Coupons',
+    ringkasan:
+      'Eastern Gunungkidul coastline adventure spanning cliffside temples at Ngobaran, Kukup coral bridge, calm snorkeling at Nglambor, and Jungwok Blue Ocean dusk.',
+    termasukInfo: 'Ngobaran, Kukup, Nglambor, Jungwok tickets & E-Coupons at Seafood Karang Kukup, Warung Lobster Jungwok & Indrayanti Resto.',
+    tidakTermasukInfo: 'Optional snorkel gear rental & transport.',
+    fasilitas: [
+      'Entry tickets to Ngobaran, Kukup, Nglambor & Jungwok Blue Ocean',
+      '15% E-Coupon at Warung Seafood Karang Kukup & Indrayanti Resto',
+      '15% E-Coupon at Warung Lobster Wediombo–Jungwok'
+    ]
+  },
+  'pkt-13': {
+    nama: 'Ancient Temples Morning: Kalasan, Sewu & Plaosan (Half-Day)',
+    kategori: 'History & Architecture',
+    durasi: 'Half Day (07:00 - 12:00)',
+    diskonLabel: '15% Soto & Coffee Coupons',
+    ringkasan:
+      'A calm morning loop linking three 8th–9th century Buddhist and Hindu temples across the Prambanan plain away from peak afternoon crowds.',
+    termasukInfo: 'Kalasan, Sewu, Plaosan tickets & E-Coupons at Soto Bathok Kalasan, Kali Opak Resto & Wedang Kopi Prambanan.',
+    tidakTermasukInfo: 'Transport & personal meals.',
+    fasilitas: [
+      'Kalasan, Sewu & Plaosan temple entrance coordination',
+      '15% E-Coupon at Soto Bathok Kalasan & Kali Opak Resto',
+      '20% E-Coupon at Wedang Kopi Prambanan'
+    ]
+  },
+  'pkt-14': {
+    nama: 'Wanatirta Mangrove & Glagah Lagoon Express (Half-Day)',
+    kategori: 'Coastal Ecotourism',
+    durasi: 'Half Day (07:00 - 11:30)',
+    diskonLabel: '15% Glagah Seafood Coupon',
+    ringkasan:
+      'A breezy morning escape minutes from YIA Airport: stroll bamboo boardwalks through Wanatirta mangroves before unwinding at Glagah Beach lagoon.',
+    termasukInfo: 'Wanatirta Mangrove & Glagah Beach entry plus E-Coupons at RM Seafood Yu Gun & Batik Geblek Renteng.',
+    tidakTermasukInfo: 'Transport & personal meals.',
+    fasilitas: [
+      'Wanatirta Mangrove & Glagah Beach Lagoon entrance tickets',
+      '15% E-Coupon at RM Seafood Yu Gun Laguna Glagah',
+      '10% E-Coupon at Batik Geblek Renteng Sembung Lendah'
+    ]
   }
 };
 
@@ -288,7 +378,7 @@ const messages = {
       mapCaptionSuffix: 'gerai UMKM terverifikasi di sekitar lokasi.',
       umkmSectionPrefix: 'Singgah & Jajan di Sekitar',
       umkmSectionDesc:
-        'Semua gerai di bawah ini dilengkapi estimasi menit jalan kaki, menu andalan, kode e-kupon diskon, serta tautan langsung Google Maps dan WhatsApp.',
+        'Semua gerai di bawah ini dilengkapi estimasi menit jalan kaki, menu andalan, kode e-kupon diskon (diklaim langsung lewat paket wisata), serta tautan Google Maps.',
       guidesTitle: 'Pemandu Lokal Spesialis Wilayah Ini',
       guidesDescPrefix: 'Sistem mencocokkan pemandu lokal berdasarkan koridor',
       guidesDescSuffix: 'Klik tombol WhatsApp untuk mengirim pesan otomatis.'
@@ -369,9 +459,9 @@ const messages = {
       managePortalBtn: 'Kelola Gerai di Portal Mitra',
       formHeading: 'Informasi Usaha & Lokasi',
       previewHeading: 'Tampilan Kartu di Atlas Wisata',
-      previewDesc: 'Kartu gerai Anda akan otomatis dilengkapi status buka WIB, estimasi jalan kaki, serta tombol Google Maps & WhatsApp.',
-      submitBtn: 'Daftarkan & Tayangkan Profil UMKM',
-      submittingBtn: 'Menyimpan pendaftaran...'
+      previewDesc: 'Kartu gerai Anda akan otomatis dilengkapi status buka WIB, estimasi jalan kaki, kode promo e-kupon paket, serta tombol Google Maps.',
+      submitBtn: 'Ajukan Pendaftaran (Perlu Persetujuan Admin)',
+      submittingBtn: 'Mengirim pengajuan...'
     },
     wishlist: {
       title: 'Destinasi Tersimpan',
@@ -517,7 +607,7 @@ const messages = {
       mapCaptionSuffix: 'verified Ring-1 UMKM merchants nearby.',
       umkmSectionPrefix: 'Eat & Shop Around',
       umkmSectionDesc:
-        'Every partner below lists estimated walking minutes, signature specialties, e-coupon codes, and direct Google Maps and WhatsApp links.',
+        'Every partner below lists estimated walking minutes, signature specialties, e-coupon codes (redeemed directly via your tour package), and Google Maps directions.',
       guidesTitle: 'Local Specialist Guides for This Region',
       guidesDescPrefix: 'Matched automatically based on the',
       guidesDescSuffix: 'corridor. Tap WhatsApp to send a pre-filled inquiry.'
@@ -598,8 +688,8 @@ const messages = {
       managePortalBtn: 'Manage Outlets in Partner Hub',
       formHeading: 'Business & Location Information',
       previewHeading: 'Live Card Preview on Travel Atlas',
-      previewDesc: 'Your card automatically displays live WIB opening status, walking minutes, Google Maps pin, and WhatsApp chat.',
-      submitBtn: 'Publish & Activate UMKM Profile',
+      previewDesc: 'Your card automatically displays live WIB opening status, walking minutes, package e-coupon code, and Google Maps link.',
+      submitBtn: 'Submit for Admin Approval',
       submittingBtn: 'Submitting registration...'
     },
     wishlist: {

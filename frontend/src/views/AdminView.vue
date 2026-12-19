@@ -6,6 +6,7 @@ import {
   RefreshCw,
   CheckCircle2,
   Clock,
+  XCircle,
   LayoutDashboard,
   Store,
   Ticket,
@@ -79,18 +80,16 @@ async function loadOverview() {
   }
 }
 
-async function toggleUmkmStatus(u) {
-  const nextStatus = u.status === 'verified' ? 'pending' : 'verified';
+async function setUmkmStatus(u, nextStatus) {
   try {
     await apiRequest(`/api/admin/umkm/${encodeURIComponent(u.id)}/status`, {
       method: 'PATCH',
       body: { status: nextStatus }
     });
-    showToast(
-      isEn.value
-        ? `Outlet "${u.nama}" updated to ${nextStatus}.`
-        : `Status gerai "${u.nama}" diperbarui menjadi ${nextStatus}.`
-    );
+    const labelMap = isEn.value
+      ? { verified: 'approved & published', pending: 'moved to pending review', rejected: 'rejected' }
+      : { verified: 'disetujui & ditayangkan', pending: 'ditandai menunggu tinjauan', rejected: 'ditolak' };
+    showToast(`Gerai "${u.nama}" ${labelMap[nextStatus] || nextStatus}.`);
     await loadOverview();
   } catch (err) {
     showToast(err.message || 'Gagal memperbarui status.', 'error');
@@ -312,10 +311,16 @@ onMounted(loadOverview);
                       <strong>{{ u.nama }}</strong>
                       <div style="font-size: 0.8rem; color: var(--ink-muted);">{{ u.kabupaten }} · {{ localizeUmkmCategory(u.kategori) }}</div>
                     </div>
-                    <button type="button" class="btn btn--teal btn--sm" @click="toggleUmkmStatus(u)">
-                      <CheckCircle2 :size="14" />
-                      {{ isEn ? 'Verify' : 'Verifikasi' }}
-                    </button>
+                    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                      <button type="button" class="btn btn--teal btn--sm" @click="setUmkmStatus(u, 'verified')">
+                        <CheckCircle2 :size="14" />
+                        {{ isEn ? 'Approve' : 'Setujui' }}
+                      </button>
+                      <button type="button" class="btn btn--outline btn--sm" @click="setUmkmStatus(u, 'rejected')">
+                        <XCircle :size="14" />
+                        {{ isEn ? 'Reject' : 'Tolak' }}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -361,8 +366,9 @@ onMounted(loadOverview);
                 <button
                   v-for="tab in [
                     { id: 'all', label: isEn ? 'All' : 'Semua' },
-                    { id: 'pending', label: `Pending (${overview.stats.pendingUmkm})` },
-                    { id: 'verified', label: 'Verified' }
+                    { id: 'pending', label: `Pending (${overview.stats.pendingUmkm || 0})` },
+                    { id: 'verified', label: `Verified (${overview.stats.verifiedUmkm || 0})` },
+                    { id: 'rejected', label: `${isEn ? 'Rejected' : 'Ditolak'} (${overview.stats.rejectedUmkm || 0})` }
                   ]"
                   :key="tab.id"
                   type="button"
@@ -404,21 +410,55 @@ onMounted(loadOverview);
                     <td>{{ localizeUmkmCategory(u.kategori) }}</td>
                     <td class="mono">{{ u.kodePromo }} ({{ u.diskonKupon }})</td>
                     <td>
-                      <span class="badge" :class="u.status === 'verified' ? 'badge--open' : 'badge--closed'">
-                        {{ u.status === 'verified' ? (isEn ? 'Verified' : 'Terverifikasi') : (isEn ? 'Pending' : 'Menunggu') }}
+                      <span
+                        class="badge"
+                        :class="
+                          u.status === 'verified'
+                            ? 'badge--open'
+                            : u.status === 'rejected'
+                              ? 'badge--closed'
+                              : 'badge--warn'
+                        "
+                      >
+                        {{
+                          u.status === 'verified'
+                            ? isEn ? 'Approved' : 'Disetujui'
+                            : u.status === 'rejected'
+                              ? isEn ? 'Rejected' : 'Ditolak'
+                              : isEn ? 'Pending' : 'Menunggu'
+                        }}
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        class="btn btn--sm"
-                        :class="u.status === 'verified' ? 'btn--outline' : 'btn--teal'"
-                        @click="toggleUmkmStatus(u)"
-                      >
-                        <CheckCircle2 v-if="u.status !== 'verified'" :size="14" />
-                        <Clock v-else :size="14" />
-                        {{ u.status === 'verified' ? (isEn ? 'Set Pending' : 'Tandai Pending') : (isEn ? 'Verify' : 'Verifikasi') }}
-                      </button>
+                      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                        <button
+                          v-if="u.status !== 'verified'"
+                          type="button"
+                          class="btn btn--teal btn--sm"
+                          @click="setUmkmStatus(u, 'verified')"
+                        >
+                          <CheckCircle2 :size="14" />
+                          {{ isEn ? 'Approve' : 'Setujui' }}
+                        </button>
+                        <button
+                          v-if="u.status === 'pending'"
+                          type="button"
+                          class="btn btn--outline btn--sm"
+                          @click="setUmkmStatus(u, 'rejected')"
+                        >
+                          <XCircle :size="14" />
+                          {{ isEn ? 'Reject' : 'Tolak' }}
+                        </button>
+                        <button
+                          v-if="u.status === 'verified'"
+                          type="button"
+                          class="btn btn--outline btn--sm"
+                          @click="setUmkmStatus(u, 'pending')"
+                        >
+                          <Clock :size="14" />
+                          {{ isEn ? 'Hold' : 'Tahan' }}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>

@@ -10,9 +10,11 @@ function mapBookingRow(row) {
     namaPemesan: row.nama_pemesan,
     noWa: row.no_wa_pemesan,
     tanggalKunjungan:
-      row.tanggal_kunjungan instanceof Date
-        ? row.tanggal_kunjungan.toISOString().slice(0, 10)
-        : String(row.tanggal_kunjungan).slice(0, 10),
+      typeof row.tanggal_kunjungan === 'string'
+        ? row.tanggal_kunjungan.slice(0, 10)
+        : row.tanggal_kunjungan instanceof Date
+          ? `${row.tanggal_kunjungan.getFullYear()}-${String(row.tanggal_kunjungan.getMonth() + 1).padStart(2, '0')}-${String(row.tanggal_kunjungan.getDate()).padStart(2, '0')}`
+          : String(row.tanggal_kunjungan).slice(0, 10),
     jumlahOrang: Number(row.jumlah_orang),
     paketId: row.kode_paket,
     namaPaket: row.nama_paket,
@@ -179,9 +181,10 @@ async function createBooking(payload, sessionUser = null) {
 
     let wisatawanId = sessionUser ? sessionUser.id : null;
     if (!wisatawanId) {
-      const [guestRows] = await conn.execute('SELECT wisatawan_id FROM wisatawan WHERE no_wa = ? LIMIT 1', [
-        formattedWa
-      ]);
+      const [guestRows] = await conn.execute(
+        "SELECT wisatawan_id FROM wisatawan WHERE no_wa = ? AND password_hash = 'guest-account' LIMIT 1",
+        [formattedWa]
+      );
       if (guestRows[0]) {
         wisatawanId = guestRows[0].wisatawan_id;
       } else {

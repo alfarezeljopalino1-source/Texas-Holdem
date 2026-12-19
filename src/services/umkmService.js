@@ -134,7 +134,9 @@ async function registerUmkm(payload, sessionUser = null) {
 
   const diskonNum = Math.min(50, Math.max(5, parseInt(String(diskonKupon || '15').replace(/[^0-9]/g, ''), 10) || 15));
   const promoCode = `${String(nama).replace(/[^a-zA-Z]/g, '').slice(0, 5).toUpperCase() || 'MITRA'}${diskonNum}`;
-  const imgUrl = gambar && String(gambar).trim() ? String(gambar).trim() : FALLBACK_IMAGES[kategori];
+  const rawGambar = gambar && String(gambar).trim() ? String(gambar).trim() : '';
+  const isSafeGambar = rawGambar && (/^https?:\/\//i.test(rawGambar) || rawGambar.startsWith('/assets/'));
+  const imgUrl = isSafeGambar ? rawGambar : FALLBACK_IMAGES[kategori];
   const openHours = jamBuka && String(jamBuka).trim() ? String(jamBuka).trim() : '08.00 - 20.00 WIB';
 
   return withTransaction(async (conn) => {
@@ -147,9 +149,13 @@ async function registerUmkm(payload, sessionUser = null) {
       throw new AppError(404, 'Destinasi wisata rujukan tidak ditemukan.');
     }
 
-    const [countRows] = await conn.execute('SELECT COALESCE(MAX(umkm_id), 0) + 1 AS next_num FROM umkm');
-    const nextNum = Number(countRows[0].next_num);
-    const kodeUmkm = `umkm-${String(nextNum).padStart(2, '0')}`;
+    const [countRows] = await conn.execute('SELECT COALESCE(MAX(umkm_id), 0) + 1 AS next_num FROM umkm FOR UPDATE');
+    let nextNum = Number(countRows[0].next_num);
+    let kodeUmkm = `umkm-${String(nextNum).padStart(2, '0')}`;
+    const [dupCheck] = await conn.execute('SELECT umkm_id FROM umkm WHERE kode_umkm = ? LIMIT 1', [kodeUmkm]);
+    if (dupCheck.length > 0) {
+      kodeUmkm = `umkm-${String(nextNum).padStart(2, '0')}-${Math.floor(10 + Math.random() * 89)}`;
+    }
     const [lat, lng] = getOffsetCoords(parentWisata.latitude, parentWisata.longitude);
     const jarakMeter = Math.round(250 + Math.random() * 550);
 
@@ -157,7 +163,7 @@ async function registerUmkm(payload, sessionUser = null) {
       `INSERT INTO umkm
         (kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan,
          harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, gambar_url, status_mitra, pemilik_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'verified', ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
       [
         kodeUmkm,
         String(nama).trim(),
@@ -206,7 +212,7 @@ async function registerUmkm(payload, sessionUser = null) {
       noWa: formattedWa,
       gambar: imgUrl,
       googleMapsUrl: String(googleMapsUrl).trim(),
-      status: 'verified'
+      status: 'pending'
     };
   });
 }
@@ -229,9 +235,10 @@ async function listUmkmByOwner(ownerId) {
 }
 
 async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
-  const rows = await query('SELECT umkm_id, kode_umkm, pemilik_id, nama_usaha FROM umkm WHERE kode_umkm = ? LIMIT 1', [
-    kodeUmkm
-  ]);
+  const rows = await query(
+    'SELECT umkm_id, kode_umkm, pemilik_id, nama_usaha, status_mitra FROM umkm WHERE kode_umkm = ? LIMIT 1',
+    [kodeUmkm]
+  );
   const existing = rows[0];
   if (!existing) {
     throw new AppError(404, 'Gerai UMKM tidak ditemukan.');
@@ -268,10 +275,12 @@ async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
   const diskonNum = Math.min(50, Math.max(5, parseInt(String(diskonKupon || '15').replace(/[^0-9]/g, ''), 10) || 15));
   const promoCode = `${String(nama).replace(/[^a-zA-Z]/g, '').slice(0, 5).toUpperCase() || 'MITRA'}${diskonNum}`;
 
+  const nextStatus = existing.status_mitra === 'rejected' && !isAdmin ? 'pending' : existing.status_mitra;
+
   await query(
     `UPDATE umkm
      SET nama_usaha = ?, jenis_usaha = ?, alamat = ?, menu_unggulan = ?,
-         harga_rata_rata = ?, diskon_persen = ?, kode_promo = ?, jam_buka = ?, no_wa = ?, tautan_maps = ?
+         harga_rata_rata = ?, diskon_persen = ?, kode_promo = ?, jam_buka = ?, no_wa = ?, tautan_maps = ?, status_mitra = ?
      WHERE kode_umkm = ?`,
     [
       String(nama).trim(),
@@ -284,17 +293,30 @@ async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
       jamBuka && String(jamBuka).trim() ? String(jamBuka).trim() : '08.00 - 20.00 WIB',
       formattedWa,
       googleMapsUrl && /^https?:\/\//i.test(String(googleMapsUrl).trim()) ? String(googleMapsUrl).trim() : null,
+      nextStatus,
       kodeUmkm
     ]
   );
 
-  const [updated] = await listUmkm({ includePending: true }).then((list) => list.filter((u) => u.id === kodeUmkm));
-  return updated;
+  const updatedRows = await query(
+    `SELECT u.*,
+            MIN(wus.jarak_meter) AS jarak_meter,
+            MIN(dw.kode_wisata) AS kode_wisata,
+            MIN(dw.nama_wisata) AS nama_wisata
+     FROM umkm u
+     LEFT JOIN wisata_umkm_sekitar wus ON u.umkm_id = wus.umkm_id
+     LEFT JOIN destinasi_wisata dw ON wus.destinasi_id = dw.destinasi_id
+     WHERE u.kode_umkm = ?
+     GROUP BY u.umkm_id
+     LIMIT 1`,
+    [kodeUmkm]
+  );
+  return updatedRows[0] ? mapUmkmRow(updatedRows[0]) : null;
 }
 
 async function updateUmkmStatus(kodeUmkm, nextStatus) {
-  if (!['pending', 'verified'].includes(nextStatus)) {
-    throw new AppError(400, 'Status mitra harus pending atau verified.');
+  if (!['pending', 'verified', 'rejected'].includes(nextStatus)) {
+    throw new AppError(400, 'Status mitra harus pending, verified, atau rejected.');
   }
 
   const res = await query('UPDATE umkm SET status_mitra = ? WHERE kode_umkm = ?', [nextStatus, kodeUmkm]);

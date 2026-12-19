@@ -1,5 +1,5 @@
 -- Data Awal Texas Holdem Tour (Laragon MySQL 8.4)
--- 52 Destinasi Wisata di 5 Kabupaten DIY · 56 UMKM Ring-1 · 6 Paket Koridor Satu Arah · 6 Tour Guide
+-- 75 Destinasi Wisata di 5 Kabupaten DIY · 69 UMKM Ring-1 · 14 Paket Koridor · 6 Tour Guide
 USE texas_holdem_tour;
 
 -- 1. Kategori Wisata
@@ -441,3 +441,163 @@ INSERT INTO tour_guide (guide_id, kode_guide, nama, wilayah_tugas, kabupaten, ko
 INSERT INTO booking_paket (kode_booking, kode_kupon, wisatawan_id, paket_id, guide_id, nama_pemesan, no_wa_pemesan, tanggal_kunjungan, jumlah_orang, total_bayar, status_booking, catatan_khusus) VALUES
   ('RES-890101', 'TH-MATARAM-8901', 1, 1, 1, 'Rinda Aditia', '6281234567890', '2026-12-18', 2, 170000, 'confirmed', 'Minta rute jalan kaki santai pagi hari'),
   ('RES-890102', 'TH-MENOREH-4412', 4, 6, 6, 'Naufal Hakim', '6281234567891', '2026-12-20', 3, 435000, 'confirmed', 'Tertarik cicipi kopi robusta Menoreh');
+
+-- 12. Ekspansi Destinasi Ikonik Yogyakarta (wisata-58 s.d. wisata-75: 75 Total)
+INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, kabupaten, koridor, jam_terbaik, vibe, alamat, latitude, longitude, harga_tiket, jam_buka, ringkas, deskripsi, highlight_editorial, gambar_url, featured, kategori_id) VALUES
+  (58, 'wisata-58', 'Titik Nol Kilometer Yogyakarta', 'Gondomanan, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Malam', 'Budaya', 'Jl. Pangurakan, Ngupasan, Gondomanan, Kota Yogyakarta', -7.801264, 110.364785, 0, '00.00 - 24.00 WIB', 'Persimpangan bersejarah yang dikelilingi bangunan kolonial megah seperti Gedung Agung, Kantor Pos Besar, dan Bank BNI 1946.', 'Menjadi ruang publik paling ikonik di ujung selatan Malioboro, Titik Nol Kilometer memadukan arsitektur Indische dengan suasana malam hangat serta akses jalan kaki singkat menuju Keraton dan Benteng Vredeburg.', 'Datang selepas pukul 19.00 WIB ketika fasad Kantor Pos Besar dan Gedung BNI disinari lampu kuning klasik.', '/assets/images/wisata-titiknol.jpg', 1, 2),
+  (59, 'wisata-59', 'Gembira Loka Zoo', 'Kotagede, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Pagi/Sunrise', 'Alam', 'Jl. Kebun Raya No. 2, Rejowinangun, Kotagede, Kota Yogyakarta', -7.804169, 110.398216, 85000, '08.00 - 16.00 WIB', 'Kebun binatang dan taman botani legendaris seluas 20 hektare dengan danau buatan, jembatan kayu, dan zona satwa edukatif.', 'Berdiri sejak 1953 di tepi aliran Sungai Gajah Wong, Gembira Loka Zoo menjadi destinasi keluarga favorit yang berdekatan langsung dengan koridor kuliner Kotagede dan sentra perak.', 'Masuki gerbang barat pukul 08.00 WIB saat udara taman masih teduh dan satwa paling aktif.', '/assets/images/wisata-gembiraloka.jpg', 1, 5),
+  (60, 'wisata-60', 'Kampung Wisata Prawirotaman', 'Mergangsan, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Sunset', 'Kuliner', 'Jl. Prawirotaman I & II, Brontokusuman, Mergangsan, Kota Yogyakarta', -7.818612, 110.37124, 0, '08.00 - 23.00 WIB', 'Kawasan kampung batik dan butik hotel bergaya bohemian yang dipenuhi kedai kopi artisan, gelato, dan restoran lokal.', 'Berawal dari sentra juragan batik sejak abad ke-19, Prawirotaman kini menjadi magnet pelancong mancanegara sekaligus rumah bagi puluhan kafe independen dan penginapan hangat khas Jogja.', 'Susuri gang Prawirotaman I menjelang senja sambil menikmati gelato lokal dan kopi tubruk.', '/assets/images/wisata-prawirotaman.jpg', 1, 7),
+  (61, 'wisata-61', 'The Lost World Castle', 'Cangkringan, Sleman', 'Sleman', 'Merapi & Kaliurang', 'Pagi/Sunrise', 'Alam', 'Jl. Petung Merapi, Petung, Kepuharjo, Cangkringan, Sleman', -7.604178, 110.451092, 35000, '07.00 - 18.00 WIB', 'Benteng batu vulkanik artistik di lereng selatan Merapi yang menghadap langsung kerucut kawah dan perbukitan hijau.', 'Dibangun menggunakan material batu andesit erupsi Merapi, The Lost World Castle menjadi spot panorama dramatis yang menyambung mulus dengan jalur Bunker Kaliadem dan kedai kopi lereng.', 'Tiba sebelum pukul 08.30 WIB untuk latar puncak Merapi bersih tanpa kabut.', '/assets/images/wisata-lostworld.jpg', 1, 5),
+  (62, 'wisata-62', 'Museum Affandi', 'Depok, Sleman', 'Sleman', 'Prambanan & Obelix Hills', 'Siang', 'Budaya', 'Jl. Laksda Adisucipto No. 167, Caturtunggal, Depok, Sleman', -7.782834, 110.396191, 50000, '09.00 - 16.00 WIB', 'Museum seni ekspresionisme karya maestro Affandi berarsitektur atap daun pisang yang dikelilingi taman rindang tepi Sungai Gajah Wong.', 'Menyimpan ratusan lukisan asli, sketsa, dan mobil klasik sang maestro di dalam kompleks rumah tinggalnya, Museum Affandi adalah ruang kontemplasi seni paling autentik di Yogyakarta.', 'Luangkan waktu singgah di kafe taman tepi sungai sembari menikmati koleksi tiga galeri utama.', '/assets/images/wisata-affandi.jpg', 1, 1),
+  (63, 'wisata-63', 'Monumen Jogja Kembali (Monjali)', 'Ngaglik, Sleman', 'Sleman', 'Merapi & Kaliurang', 'Sunset', 'Budaya', 'Jl. Ring Road Utara, Jongkang, Sariharjo, Ngaglik, Sleman', -7.74959, 110.369606, 15000, '08.00 - 16.00 WIB', 'Monumen berbentuk kerucut putih setinggi 31,8 meter di atas kolam reflektif yang mengenang perjuangan kemerdekaan di Yogyakarta.', 'Dirancang dengan 40 panel relief sejarah serta museum diorama peristiwa Serangan Umum 1 Maret 1949, kawasan Monjali juga ramai sebagai taman lampion di malam hari.', 'Ambil foto siluet kerucut putih memantul di kolam sisi selatan menjelang matahari terbenam.', '/assets/images/wisata-monjali.jpg', 0, 2),
+  (64, 'wisata-64', 'Bukit Panguk Kediwung', 'Dlingo, Bantul', 'Bantul', 'Mangunan & Parangtritis', 'Pagi/Sunrise', 'Alam', 'Kediwung, Mangunan, Dlingo, Bantul', -7.958384, 110.440892, 10000, '05.00 - 17.00 WIB', 'Gardu pandang kayu di tepi ngarai kapur Dlingo yang menghadirkan hamparan lautan awan fajar di atas lembah Sungai Oyo.', 'Hanya 15 menit dari Hutan Pinus Mangunan, Bukit Panguk menjadi titik berburu sunrise terbaik di Bantul selatan lengkap dengan warung tiwul hangat dan kopi jahe milik warga.', 'Tiba pukul 05.10 WIB saat kabut putih masih mengisi seluruh lekukan Sungai Oyo.', '/assets/images/wisata-panguk.jpg', 1, 5),
+  (65, 'wisata-65', 'Hutan Pinus Pengger', 'Dlingo, Bantul', 'Bantul', 'Mangunan & Parangtritis', 'Malam', 'Alam', 'Sendangsari, Terong, Dlingo, Bantul', -7.875861, 110.459378, 10000, '08.00 - 21.00 WIB', 'Hutan pinus perbukitan di tepi timur Bantul dengan instalasi seni bambu dan panorama hamparan lampu Kota Yogyakarta saat malam.', 'Dikelola kreatif oleh warga Terong, Pinus Pengger menawarkan suasana sejuk berbeda dari Mangunan karena buka hingga malam dengan spot pandang cakrawala kota.', 'Kunjungi pukul 17.30 WIB agar sempat menikmati senja sekaligus gemerlap lampu Yogyakarta.', '/assets/images/wisata-pinuspengger.jpg', 0, 5),
+  (66, 'wisata-66', 'Pantai Goa Cemara', 'Sanden, Bantul', 'Bantul', 'Mangunan & Parangtritis', 'Sunset', 'Alam', 'Patihan, Gadingsari, Sanden, Bantul', -7.997942, 110.248511, 10000, '06.00 - 18.30 WIB', 'Pantai pasir hitam rindang yang dipayungi ribuan pohon cemara udang membentuk terowongan hijau alami menuju bibir samudra.', 'Udara teduh cemara laut menjadikan pantai ini favorit keluarga untuk piknik santai, berkemah, serta menikmati seafood segar olahan warung pesisir Sanden.', 'Berjalan di bawah lorong cemara udang menuju pantai pukul 16.30 WIB untuk cahaya senja hangat.', '/assets/images/wisata-goacemara.jpg', 0, 6),
+  (67, 'wisata-67', 'Pantai Jungwok & Blue Ocean', 'Girisubo, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Sunset', 'Alam', 'Jepitu, Girisubo, Gunungkidul', -8.19816, 110.713825, 15000, '06.00 - 20.00 WIB', 'Teluk pasir putih asri di ujung timur Gunungkidul lengkap dengan kawasan tebing santai bergaya Mediterania Jungwok Blue Ocean.', 'Terletak bertetangga dengan Pantai Wediombo, kawasan Jungwok memadukan teluk tenang berlatar bukit hijau dengan kuliner laut segar dan area bersantai modern menghadap samudra.', 'Lanjutkan dari snorkeling pagi Wediombo menuju sunset santai di tebing Jungwok.', '/assets/images/wisata-jungwok.jpg', 1, 6),
+  (68, 'wisata-68', 'Pantai Pok Tunggal', 'Tepus, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Sunset', 'Alam', 'Tepus, Kec. Tepus, Gunungkidul', -8.155382, 110.621931, 10000, '06.00 - 18.00 WIB', 'Pantai pasir putih eksotis yang dijaga pohon Duras ikonik tunggal dan diapit dua dinding tebing karst tinggi.', 'Dikelola rapi oleh komunitas warga Tepus, Pok Tunggal dikenal bersih dengan garis pasir lembut, payung warna-warni, serta mata air tawar alami di tepi pantai.', 'Naiki tebing barat pukul 16.45 WIB untuk memotret garis pantai dan pohon Duras dari atas.', '/assets/images/wisata-poktunggal.jpg', 0, 6),
+  (69, 'wisata-69', 'Pantai Wediombo', 'Girisubo, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Sunset', 'Hidden Gem', 'Jepitu, Girisubo, Gunungkidul', -8.18691, 110.708632, 10000, '00.00 - 24.00 WIB', 'Teluk luas berombak ideal untuk belajar selancar yang memiliki kolam laguna alami berair jernih di sela batu karang.', 'Menawarkan nuansa tenang jauh dari keramaian pantai tengah, Wediombo menjadi favorit peselancar pemula serta pencinta sunset barat di timur Gunungkidul.', 'Cek jam surut air agar dapat berendam nyaman di kolam laguna batu karang alami.', '/assets/images/wisata-wediombo.jpg', 0, 6),
+  (70, 'wisata-70', 'Pantai Ngobaran', 'Saptosari, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Sunset', 'Budaya', 'Kanigoro, Saptosari, Gunungkidul', -8.118595, 110.503048, 10000, '06.00 - 18.00 WIB', 'Pantai tebing karang unik dengan pura, arca budaya, dan kolam terumbu karang yang menjadi lokasi tradisi kuliner landak laut.', 'Memadukan lanskap karang dramatis dengan toleransi rumah ibadah tradisi di atas tebing, Ngobaran menawarkan pesona budaya pesisir yang berbeda dari pantai lainnya.', 'Datang saat air surut untuk menyaksikan hamparan rumput laut hijau di sela karang.', '/assets/images/wisata-ngobaran.jpg', 0, 6),
+  (71, 'wisata-71', 'Hutan Mangrove Wanatirta Kulon Progo', 'Temon, Kulon Progo', 'Kulon Progo', 'Perbukitan Menoreh', 'Pagi/Sunrise', 'Alam', 'Pasir Mendit, Jangkaran, Temon, Kulon Progo', -7.896215, 110.025812, 10000, '06.00 - 17.30 WIB', 'Ekowisata hutan bakau pesisir barat Kulon Progo dengan jembatan bambu panjang, menara pandang, dan perahu muara Bogowonto.', 'Berjarak 12 menit dari Bandara YIA dan Pantai Glagah, kawasan mangrove ini menjadi benteng alami abrasi sekaligus pemberdayaan nelayan kepiting bakau dan olahan pesisir warga.', 'Susuri jembatan bambu pagi hari pukul 07.00 WIB sambil menghirup udara muara yang tenang.', '/assets/images/wisata-mangrove.jpg', 0, 5),
+  (72, 'wisata-72', 'Candi Sewu', 'Prambanan, Sleman', 'Sleman', 'Prambanan & Obelix Hills', 'Pagi/Sunrise', 'Budaya', 'Jl. Raya Solo - Yogyakarta Km 16, Tlogo, Prambanan, Sleman', -7.743898, 110.492885, 50000, '06.30 - 17.00 WIB', 'Kompleks candi Buddha terbesar kedua di Jawa setelah Borobudur dengan 249 struktur candi perwara dan arca Dwarapala kembar.', 'Terletak satu kawasan hijau dengan Candi Prambanan di sisi utara, Candi Sewu menyuguhkan suasana meditatif yang jauh lebih lengang dengan koridor batu andesit menawan.', 'Berjalan atau bersepeda dari Prambanan ke Candi Sewu sekitar pukul 07.30 WIB.', '/assets/images/wisata-sewu.jpg', 0, 3),
+  (73, 'wisata-73', 'Pantai Nglambor', 'Tepus, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Siang', 'Alam', 'Purwodadi, Tepus, Gunungkidul', -8.18116, 110.67895, 10000, '07.00 - 17.00 WIB', 'Laguna laut dangkal terlindung dua bukit karang kembar yang menjadikan airnya tenang seperti kolam snorkeling alami.', 'Terapit di antara Pantai Jogan dan Siung, terumbu karang Nglambor menjadi rumah ikan tropis warna-warni yang aman dijelajahi oleh wisatawan pemula.', 'Datang antara pukul 09.00–12.00 WIB ketika air laut sedang jernih dan tenang.', '/assets/images/wisata-nglambor.jpg', 0, 6),
+  (74, 'wisata-74', 'Pantai Kukup', 'Tanjungsari, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Sunset', 'Alam', 'Kemadang, Tanjungsari, Gunungkidul', -8.13379, 110.55489, 10000, '00.00 - 24.00 WIB', 'Pantai berpasir putih dengan jembatan karang menuju pulau kecil Pulau Jumino lengkap dengan gardu pandang di atas ombak.', 'Salah satu pantai klasik paling ramah keluarga di Gunungkidul dengan pilihan kuliner seafood melimpah serta pasar suvenir kerang laut warga Kemadang.', 'Seberangi jembatan kayu menuju gardu Pulau Jumino menjelang pukul 16.30 WIB.', '/assets/images/wisata-kukup.jpg', 0, 6),
+  (75, 'wisata-75', 'Candi Kalasan', 'Kalasan, Sleman', 'Sleman', 'Prambanan & Obelix Hills', 'Pagi/Sunrise', 'Budaya', 'Tirtomartani, Kalasan, Sleman', -7.767291, 110.472434, 10000, '07.00 - 16.30 WIB', 'Candi Buddha tertua di dataran Prambanan (778 M) dengan pahatan relung vajralepa yang halus dan taman hijau tenang.', 'Berjarak hanya 2 km barat Prambanan, Candi Kalasan menjadi pembuka historis yang tepat sebelum melanjutkan rute ke Candi Sewu dan Plaosan.', 'Perhatikan detail lapisan vajralepa berkilau lembut di sisi selatan bangunan induk.', '/assets/images/wisata-kalasan.jpg', 0, 3);
+
+-- 13. Tambahan Mitra UMKM Ring-1 (umkm-60 s.d. umkm-69: 69 Total)
+INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan, harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, gambar_url, status_mitra, pemilik_id) VALUES
+  (60, 'umkm-60', 'Tempo Gelato & Kopi Prawirotaman', 'Kuliner', 'Kota Yogyakarta', 'Jl. Prawirotaman No. 38B, Brontokusuman, Mergangsan, Yogyakarta', -7.81892, 110.37145, 'Gelato Rempah Kemangi, Cokelat Jogja & Espresso', 32000, 10, 'GELATO10', '09.00 - 22.00 WIB', '6281227001160', 'https://www.google.com/maps/search/?api=1&query=-7.818920,110.371450', '/assets/images/umkm-kopi.jpg', 'verified', NULL),
+  (61, 'umkm-61', 'Bakmi Jawa & Sego Godog Prawirotaman', 'Kuliner', 'Kota Yogyakarta', 'Jl. Prawirotaman II No. 62, Mergangsan, Yogyakarta', -7.81945, 110.37282, 'Bakmi Godog Arang, Sego Mawut & Wedang Uwuh', 24000, 15, 'PRAWIRO15', '17.00 - 23.30 WIB', '6281227001161', 'https://www.google.com/maps/search/?api=1&query=-7.819450,110.372820', '/assets/images/umkm-wedang.jpg', 'verified', NULL),
+  (62, 'umkm-62', 'Kopi Kaki Merapi Petung', 'Kuliner', 'Sleman', 'Dusun Petung, Kepuharjo, Cangkringan, Sleman', -7.60382, 110.45141, 'Kopi Arabika Merapi, Pisang Goreng Gula Aren & Sego Liwet', 22000, 15, 'PETUNG15', '07.00 - 18.00 WIB', '6281227001162', 'https://www.google.com/maps/search/?api=1&query=-7.603820,110.451410', '/assets/images/umkm-kopi.jpg', 'verified', NULL),
+  (63, 'umkm-63', 'Warung Joglo Monjali Sariharjo', 'Kuliner', 'Sleman', 'Jl. Palagan Tentara Pelajar Km 5,5, Sariharjo, Ngaglik, Sleman', -7.75011, 110.36988, 'Sego Gudeg Basah, Ayam Goreng Kremes & Es Dawet', 26000, 15, 'MONJALI15', '09.00 - 21.00 WIB', '6281227001163', 'https://www.google.com/maps/search/?api=1&query=-7.750110,110.369880', '/assets/images/umkm-gudeg.jpg', 'verified', NULL),
+  (64, 'umkm-64', 'Gudeg & Kopi Gajah Wong Affandi', 'Kuliner', 'Sleman', 'Jl. Laksda Adisucipto No. 163, Depok, Sleman', -7.78312, 110.39652, 'Nasi Gudeg Areh Krecek, Wedang Secang & Kue Lapis', 25000, 15, 'AFFANDI15', '07.00 - 20.00 WIB', '6281227001164', 'https://www.google.com/maps/search/?api=1&query=-7.783120,110.396520', '/assets/images/umkm-gudeg.jpg', 'verified', NULL),
+  (65, 'umkm-65', 'Warung Tiwul & Kopi Panguk Kediwung', 'Kuliner', 'Bantul', 'Kediwung, Mangunan, Dlingo, Bantul', -7.95812, 110.44042, 'Tiwul Ayu Gula Jawa, Mendoan Hangat & Kopi Jahe', 16000, 15, 'PANGUK15', '05.00 - 16.00 WIB', '6281227001165', 'https://www.google.com/maps/search/?api=1&query=-7.958120,110.440420', '/assets/images/umkm-geplak.jpg', 'verified', NULL),
+  (66, 'umkm-66', 'Wedang Uwuh & Mendoan Pinus Pengger', 'Kuliner', 'Bantul', 'Sendangsari, Terong, Dlingo, Bantul', -7.87562, 110.45901, 'Wedang Uwuh Rempah, Mendoan Jumbo & Pisang Bakar', 18000, 15, 'PENGGER15', '08.30 - 21.00 WIB', '6281227001166', 'https://www.google.com/maps/search/?api=1&query=-7.875620,110.459010', '/assets/images/umkm-wedang.jpg', 'verified', NULL),
+  (67, 'umkm-67', 'RM Seafood Cemara Asri Sanden', 'Kuliner', 'Bantul', 'Area Pantai Goa Cemara, Gadingsari, Sanden, Bantul', -7.99741, 110.24912, 'Kakap Bakar Kecap, Udang Asam Manis & Es Kelapa Muda', 38000, 15, 'CEMARA15', '08.30 - 19.00 WIB', '6281227001167', 'https://www.google.com/maps/search/?api=1&query=-7.997410,110.249120', '/assets/images/umkm-sate.jpg', 'verified', NULL),
+  (68, 'umkm-68', 'Warung Seafood Karang Kukup', 'Kuliner', 'Gunungkidul', 'Kemadang, Tanjungsari, Gunungkidul', -8.13332, 110.55412, 'Ikan Bakar Baronang, Cumi Crispy & Sayur Lombok Ijo', 36000, 15, 'KUKUP15', '08.00 - 20.00 WIB', '6281227001168', 'https://www.google.com/maps/search/?api=1&query=-8.133320,110.554120', '/assets/images/umkm-brongkos.jpg', 'verified', NULL),
+  (69, 'umkm-69', 'Warung Lobster Wediombo–Jungwok', 'Kuliner', 'Gunungkidul', 'Jepitu, Girisubo, Gunungkidul', -8.18745, 110.70912, 'Lobster Saus Padang, Udang Bakar Madu & Kelapa Muda', 58000, 15, 'JUNGWOK15', '08.30 - 19.30 WIB', '6281227001169', 'https://www.google.com/maps/search/?api=1&query=-8.187450,110.709120', '/assets/images/umkm-sate.jpg', 'verified', NULL);
+
+-- 14. Relasi Ring-1 untuk 18 Destinasi Baru (Minimal 3 UMKM terverifikasi per destinasi)
+INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catatan) VALUES
+  (58, 14, 240, 'Jalan kaki 3 menit ke utara menuju Pasar Beringharjo'),
+  (58, 15, 480, 'Menyusuri pedestrian Malioboro ke utara'),
+  (58, 2, 390, 'Menuju Alun-Alun Utara sisi selatan Titik Nol'),
+  (59, 12, 820, 'Turun ke selatan menuju koridor kuliner Kotagede'),
+  (59, 10, 910, 'Oleh-oleh khas kue kipo & yangko Kotagede'),
+  (59, 11, 960, 'Galeri kerajinan perak filigree Kotagede'),
+  (60, 60, 80, 'Di koridor utama Jalan Prawirotaman I'),
+  (60, 61, 160, 'Di gang kuliner Prawirotaman II'),
+  (60, 4, 880, 'Menuju utara arah Plengkung Gading & Brongkos Handayani'),
+  (61, 62, 120, 'Tepat di depan jalur parkir Petung Merapi'),
+  (61, 24, 540, 'Turun ke timur menuju Kepuharjo'),
+  (61, 23, 980, 'Oleh-oleh jadah tempe khas lereng Kaliurang'),
+  (62, 64, 90, 'Di sisi timur jembatan Sungai Gajah Wong'),
+  (62, 12, 950, 'Menuju selatan arah Kotagede'),
+  (62, 1, 990, 'Jalur kuliner gudeg legendaris pusat kota'),
+  (63, 63, 140, 'Di Jl. Palagan dekat pintu masuk selatan Monjali'),
+  (63, 25, 980, 'Arah utara menuju jalur kuliner Jl. Kaliurang'),
+  (63, 16, 990, 'Arah selatan menuju kedai kopi Kranggan'),
+  (64, 65, 110, 'Di area pandang utama Kediwung'),
+  (64, 29, 780, 'Menyusuri perbukitan ke arah Hutan Pinus Mangunan'),
+  (64, 31, 960, 'Oleh-oleh racikan wedang uwuh asli Pajimatan'),
+  (65, 66, 90, 'Di dalam area kuliner pintu masuk Pinus Pengger'),
+  (65, 30, 860, 'Arah selatan ke Puncak Becici'),
+  (65, 32, 950, 'Sentra batik tulis Giriloyo sisi barat daya'),
+  (66, 67, 130, 'Warung seafood di bawah naungan cemara udang'),
+  (66, 36, 940, 'Menyusuri pesisir selatan ke timur arah Pantai Depok'),
+  (66, 35, 990, 'Oleh-oleh geplak Bantul perjalanan pulang'),
+  (67, 69, 420, 'Jalur pantai timur menuju sentra lobster Wediombo-Jungwok'),
+  (67, 45, 950, 'Jalur pesisir barat menuju Indrayanti Resto'),
+  (67, 43, 990, 'Oleh-oleh tiwul & gatot khas Gunungkidul'),
+  (68, 45, 680, 'Jalur pesisir ke barat menuju Indrayanti'),
+  (68, 47, 890, 'Kerajinan kerang & batik pesisir Tepus'),
+  (68, 69, 980, 'Jalur pesisir ke timur menuju sentra lobster Girisubo'),
+  (69, 69, 150, 'Tepat di deretan warung tebing pantai Wediombo'),
+  (69, 45, 940, 'Resto pesisir jalur pulang arah Tepus'),
+  (69, 43, 990, 'Pusat oleh-oleh khas Gunungkidul'),
+  (70, 68, 720, 'Jalur timur menuju Pantai Kukup'),
+  (70, 46, 860, 'Kafe tepi karang jalur Pantai Drini'),
+  (70, 57, 940, 'Arah barat menuju Taman Watu Girikarto'),
+  (71, 55, 680, 'Menuju timur 10 menit ke Laguna Glagah'),
+  (71, 54, 960, 'Sentra batik tulis Geblek Renteng Lendah'),
+  (71, 49, 990, 'Oleh-oleh kopi robusta & gula semut Menoreh'),
+  (72, 8, 220, 'Jalan kaki 3 menit di sepanjang Jl. Candi Sewu'),
+  (72, 9, 410, 'Seberang timur jalur Bugisan'),
+  (72, 7, 790, 'Turun ke barat daya arah Kali Opak'),
+  (73, 69, 490, 'Arah timur menuju sentra kuliner laut Girisubo'),
+  (73, 47, 760, 'Kerajinan kerang jalur Tepus'),
+  (73, 45, 890, 'Arah barat menuju Pantai Indrayanti'),
+  (74, 68, 120, 'Deretan warung seafood segar tepat di belakang pantai'),
+  (74, 46, 520, 'Arah timur menuju Pantai Drini'),
+  (74, 47, 640, 'Sentra kerajinan kerang Baron–Tepus'),
+  (75, 22, 460, 'Sarapan soto bathok & tempe garit khas Kalasan'),
+  (75, 7, 680, 'Menuju timur arah Kali Opak Resto Prambanan'),
+  (75, 9, 920, 'Kuliner sore Wedang Kopi Prambanan');
+
+-- 15. Tambahan Paket Wisata Terkurasi (pkt-09 s.d. pkt-14: 14 Total)
+INSERT INTO paket_wisata (paket_id, kode_paket, nama_paket, koridor, kabupaten, kategori_paket, tier_budget, durasi_tipe, harga_paket, estimasi_makan, rata_diskon_persen, durasi, diskon_label, kupon_prefix, ringkasan, termasuk_info, tidak_termasuk_info, gambar_url, destinasi_id) VALUES
+  (9, 'pkt-09', 'Paket Ikonik Kota: Gembira Loka, Prawirotaman & Titik Nol', 'Keraton & Malioboro', 'Kota Yogyakarta', 'Keluarga & Kuliner Malam', 'menengah', 'half-day', 95000, 48000, 15, 'Setengah Hari (13.00 - 20.30)', 'Kupon Gelato & Bakmi 15%', 'KOTA', 'Rute sore hingga malam yang seru: menyapa satwa di Gembira Loka Zoo, ngopi & gelato di Prawirotaman, lalu menutup malam di Titik Nol Kilometer.', 'Tiket Gembira Loka Zoo & E-Kupon Tempo Gelato Prawirotaman, Bakmi Jawa Prawirotaman & Lumpia Samijaya.', 'Transportasi lokal & jajan pribadi.', '/assets/images/wisata-prawirotaman.jpg', 60),
+  (10, 'pkt-10', 'Paket Seni & Sejarah: Lost World Castle, Monjali & Affandi', 'Merapi & Kaliurang', 'Sleman', 'Budaya & Panorama Merapi', 'menengah', 'full-day', 145000, 52000, 15, '1 Hari Penuh (07.00 - 17.30)', 'Kupon Lereng & Joglo 15%', 'SENI', 'Menyusuri sisi artistik dan historis Sleman mulai dari panorama vulkanik Lost World Castle, Monumen Jogja Kembali, hingga karya maestro di Museum Affandi.', 'Tiket Lost World Castle, Monjali, Museum Affandi & E-Kupon Kopi Kaki Merapi, Warung Joglo Monjali & Gudeg Affandi.', 'Transportasi antar-titik & makan pribadi.', '/assets/images/wisata-lostworld.jpg', 61),
+  (11, 'pkt-11', 'Paket Negeri Awan: Bukit Panguk, Pinus Pengger & Goa Cemara', 'Mangunan & Parangtritis', 'Bantul', 'Sunrise & Pantai Cemara', 'hemat', 'full-day', 75000, 42000, 15, '1 Hari Penuh (05.00 - 18.00)', 'Kupon Tiwul & Seafood 15%', 'AWAN', 'Perjalanan alam Bantul paling lengkap dari lautan kabut fajar Bukit Panguk Kediwung, udara sejuk Pinus Pengger, sampai teduhnya Pantai Goa Cemara.', 'Tiket Bukit Panguk, Pinus Pengger, Pantai Goa Cemara & E-Kupon Tiwul Panguk, Wedang Pengger & Seafood Cemara Asri.', 'Transportasi & pembelian oleh-oleh pribadi.', '/assets/images/wisata-panguk.jpg', 64),
+  (12, 'pkt-12', 'Paket Laguna Timur: Ngobaran, Kukup, Nglambor & Jungwok', 'Pantai Gunungkidul & HeHa', 'Gunungkidul', 'Snorkeling & Tebing Laut', 'eksklusif', 'full-day', 185000, 75000, 15, '1 Hari Penuh (07.00 - 19.30)', 'Kupon Lobster & Seafood 15%', 'LAGUNA', 'Eksplorasi pesisir timur Gunungkidul dari pura tebing Ngobaran, jembatan karang Kukup, snorkeling laguna Nglambor, hingga Jungwok Blue Ocean.', 'Tiket Ngobaran, Kukup, Nglambor, Jungwok Blue Ocean & E-Kupon Seafood Karang Kukup, Warung Lobster Jungwok & Indrayanti Resto.', 'Sewa alat snorkeling opsional & transportasi.', '/assets/images/wisata-jungwok.jpg', 67),
+  (13, 'pkt-13', 'Paket Candi Kuno: Kalasan, Sewu & Plaosan (Half-Day)', 'Prambanan & Obelix Hills', 'Sleman', 'Sejarah & Arsitektur', 'hemat', 'half-day', 85000, 38000, 15, 'Setengah Hari (07.00 - 12.00)', 'Kupon Soto & Kopi 15%', 'SEWU', 'Rute pagi tenang menelusuri tiga candi Buddha–Hindu abad ke-8 hingga ke-9 di dataran Prambanan tanpa padatnya antrean siang.', 'Tiket Candi Kalasan, Candi Sewu, Candi Plaosan & E-Kupon Soto Bathok Kalasan, Kali Opak Resto & Wedang Kopi Prambanan.', 'Transportasi & makan pribadi.', '/assets/images/wisata-sewu.jpg', 72),
+  (14, 'pkt-14', 'Paket Mangrove Wanatirta & Laguna Glagah (Half-Day)', 'Perbukitan Menoreh', 'Kulon Progo', 'Ekowisata Pesisir', 'hemat', 'half-day', 55000, 36000, 15, 'Setengah Hari (07.00 - 11.30)', 'Kupon Seafood Glagah 15%', 'PESISIR', 'Rute segar dekat Bandara YIA: menyusuri jembatan bambu Hutan Mangrove Wanatirta pagi hari lalu bersantai di dermaga tetrapod Pantai Glagah.', 'Tiket Mangrove Wanatirta & Pantai Glagah plus E-Kupon RM Seafood Yu Gun & Batik Geblek Renteng.', 'Transportasi & makan pribadi.', '/assets/images/wisata-mangrove.jpg', 71);
+
+INSERT INTO paket_rute_stop (paket_id, urutan, waktu_slot, jam_label, destinasi_id, catatan_rute) VALUES
+  (9, 1, 'Siang', '13.00 WIB', 59, 'Jelajahi taman botani dan danau Gembira Loka Zoo sebelum cuaca terik turun.'),
+  (9, 2, 'Sore', '16.15 WIB', 60, 'Jalan santai di koridor Prawirotaman sambil mencicipi gelato dan bakmi jawa arang.'),
+  (9, 3, 'Sunset', '19.00 WIB', 58, 'Tutup malam di Titik Nol Kilometer menikmati cahaya bangunan kolonial & lumpia hangat.'),
+  (10, 1, 'Pagi', '07.00 WIB', 61, 'Tiba di The Lost World Castle saat puncak Merapi terbuka cerah dan ngopi di Petung.'),
+  (10, 2, 'Siang', '11.00 WIB', 63, 'Menyimak diorama sejarah kemerdekaan di Monjali lalu makan siang di Warung Joglo.'),
+  (10, 3, 'Sore', '14.00 WIB', 62, 'Mengagumi karya ekspresionisme di Museum Affandi ditemani kopi taman Gajah Wong.'),
+  (10, 4, 'Sunset', '16.15 WIB', 75, 'Singgah tenang di Candi Kalasan menjelang senja sebelum kembali ke pusat kota.'),
+  (11, 1, 'Pagi', '05.10 WIB', 64, 'Sambut lautan awan fajar di Bukit Panguk Kediwung bersama tiwul hangat.'),
+  (11, 2, 'Siang', '10.30 WIB', 65, 'Hirup sejuknya hutan pinus Pengger dan nikmati mendoan panas warga Terong.'),
+  (11, 3, 'Sunset', '16.00 WIB', 66, 'Berjalan di bawah lorong cemara udang Pantai Goa Cemara sembari menunggu sunset.'),
+  (12, 1, 'Pagi', '07.30 WIB', 70, 'Jelajahi keunikan tebing karang dan pura budaya di Pantai Ngobaran.'),
+  (12, 2, 'Siang', '10.30 WIB', 74, 'Seberangi jembatan Pulau Jumino Pantai Kukup lalu makan siang seafood segar.'),
+  (12, 3, 'Sore', '13.30 WIB', 73, 'Snorkeling santai di kolam laguna jernih Pantai Nglambor.'),
+  (12, 4, 'Sunset', '16.30 WIB', 67, 'Menutup hari dengan panorama tebing biru di Pantai Jungwok & Blue Ocean.'),
+  (13, 1, 'Pagi', '07.00 WIB', 75, 'Mulai rute pagi tenang di Candi Kalasan lalu sarapan soto bathok kelapa.'),
+  (13, 2, 'Siang', '09.00 WIB', 72, 'Telusuri koridor candi Buddha megah di Candi Sewu tanpa antrean panjang.'),
+  (13, 3, 'Siang', '10.45 WIB', 16, 'Akhiri di hamparan sawah Candi Plaosan sambil menyeruput Wedang Kopi Prambanan.'),
+  (14, 1, 'Pagi', '07.00 WIB', 71, 'Menyusuri jembatan bambu Hutan Mangrove Wanatirta saat udara muara masih sejuk.'),
+  (14, 2, 'Siang', '09.30 WIB', 49, 'Lanjut 10 menit ke Laguna Pantai Glagah untuk santap seafood segar di Yu Gun.');
+
+INSERT INTO paket_fasilitas (paket_id, urutan, deskripsi) VALUES
+  (9, 1, 'Tiket masuk Gembira Loka Zoo & peta jalan kaki Prawirotaman–Titik Nol'),
+  (9, 2, 'Kupon Diskon 10% Tempo Gelato & Kopi Prawirotaman'),
+  (9, 3, 'Kupon Diskon 15% Bakmi Jawa Prawirotaman & Lumpia Samijaya'),
+  (10, 1, 'Tiket The Lost World Castle, Monjali, Museum Affandi & Candi Kalasan'),
+  (10, 2, 'Kupon Diskon 15% Kopi Kaki Merapi Petung & Warung Joglo Monjali'),
+  (10, 3, 'Kupon Diskon 15% Gudeg & Kopi Gajah Wong Affandi'),
+  (11, 1, 'Tiket Bukit Panguk Kediwung, Hutan Pinus Pengger & Pantai Goa Cemara'),
+  (11, 2, 'Kupon Diskon 15% Warung Tiwul Panguk & Wedang Uwuh Pengger'),
+  (11, 3, 'Kupon Diskon 15% RM Seafood Cemara Asri Sanden'),
+  (12, 1, 'Tiket Pantai Ngobaran, Kukup, Nglambor & Jungwok Blue Ocean'),
+  (12, 2, 'Kupon Diskon 15% Warung Seafood Karang Kukup & Indrayanti Resto'),
+  (12, 3, 'Kupon Diskon 15% Warung Lobster Wediombo–Jungwok'),
+  (13, 1, 'Tiket terusan Candi Kalasan, Candi Sewu & Candi Plaosan'),
+  (13, 2, 'Kupon Diskon 15% Soto Bathok Kalasan & Kali Opak Resto'),
+  (13, 3, 'Kupon Diskon 20% Wedang Kopi Prambanan'),
+  (14, 1, 'Tiket Hutan Mangrove Wanatirta & Laguna Pantai Glagah'),
+  (14, 2, 'Kupon Diskon 15% RM Seafood Yu Gun Laguna Glagah'),
+  (14, 3, 'Kupon Diskon 10% Batik Geblek Renteng Sembung Lendah');
+
+INSERT INTO paket_kupon_umkm (paket_id, umkm_id, kode_kupon, diskon_persen) VALUES
+  (9, 60, 'KOTA-GLT10', 10),
+  (9, 61, 'KOTA-BKM15', 15),
+  (9, 15, 'KOTA-LMP15', 15),
+  (10, 62, 'SENI-PTG15', 15),
+  (10, 63, 'SENI-MNJ15', 15),
+  (10, 64, 'SENI-AFF15', 15),
+  (11, 65, 'AWAN-PGK15', 15),
+  (11, 66, 'AWAN-PNG15', 15),
+  (11, 67, 'AWAN-CMR15', 15),
+  (12, 68, 'LAGUNA-KKP15', 15),
+  (12, 69, 'LAGUNA-JGW15', 15),
+  (12, 45, 'LAGUNA-IND15', 15),
+  (13, 22, 'SEWU-KLS15', 15),
+  (13, 7, 'SEWU-OPK15', 15),
+  (13, 9, 'SEWU-PRB20', 20),
+  (14, 55, 'PESISIR-YGN15', 15),
+  (14, 54, 'PESISIR-BTK10', 10);

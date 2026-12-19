@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
   topBg: {
     type: String,
     default: 'var(--bg-ivory)'
@@ -8,82 +10,72 @@ defineProps({
     type: String,
     default: 'var(--bg-ivory)'
   },
-  waveColor: {
+  label: {
     type: String,
-    default: '#D96B20'
+    default: ''
+  },
+  darkBottom: {
+    type: Boolean,
+    default: false
   },
   flip: {
     type: Boolean,
     default: false
   }
 });
+
+const isSurfaceChange = computed(() => props.topBg !== props.bottomBg);
+const isDarkTransition = computed(
+  () => props.darkBottom || String(props.bottomBg).includes('slate')
+);
 </script>
 
 <template>
   <div
-    class="wave-divider"
-    :class="{ 'is-flipped': flip }"
-    :style="{ backgroundColor: topBg }"
+    class="atlas-divider"
+    :class="{
+      'atlas-divider--split': isSurfaceChange,
+      'atlas-divider--dark': isDarkTransition,
+      'is-flipped': flip
+    }"
+    :style="{
+      '--divider-top': topBg,
+      '--divider-bottom': bottomBg
+    }"
+    v-reveal
     aria-hidden="true"
   >
-    <!-- Left & right viewport gutters stay flush with the container brush tips -->
-    <svg
-      v-if="topBg !== bottomBg"
-      class="wave-divider__wing"
-      viewBox="0 0 100 44"
-      preserveAspectRatio="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M0 24.5 L100 24.5 L100 44 L0 44 Z" :fill="bottomBg" />
-    </svg>
+    <!-- Soft layered architectural paper transition when background color shifts -->
+    <div v-if="isSurfaceChange" class="atlas-divider__band">
+      <div class="atlas-divider__ledge atlas-divider__ledge--back"></div>
+      <div class="atlas-divider__ledge atlas-divider__ledge--front"></div>
+    </div>
 
-    <!-- Tapered container-aligned brush stroke + exact centerline surface split -->
-    <svg
-      class="wave-divider__svg"
-      viewBox="0 0 1320 44"
-      preserveAspectRatio="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        v-if="topBg !== bottomBg"
-        d="M0 24.5 C210 32.5 390 16.5 620 21.5 C830 26.5 1030 18 1320 23 L1320 44 L0 44 Z"
-        :fill="bottomBg"
-      />
+    <!-- Centered editorial hairline rule + cartographic compass-diamond emblem -->
+    <div class="container atlas-divider__inner">
+      <span class="atlas-divider__line atlas-divider__line--left"></span>
 
-      <!-- Subtle secondary brush wisps above main crest -->
-      <path
-        d="M110 19 C300 10 470 11 650 18 C470 14 300 13 110 20 Z"
-        :fill="waveColor"
-        opacity="0.72"
-      />
-      <path
-        d="M785 24 C955 16 1115 17 1240 23 C1115 19 955 19 785 25 Z"
-        :fill="waveColor"
-        opacity="0.72"
-      />
+      <div class="atlas-divider__emblem">
+        <span class="atlas-divider__pip"></span>
+        <span v-if="label" class="atlas-divider__label mono">{{ label }}</span>
+        <svg
+          class="atlas-divider__compass"
+          viewBox="0 0 28 28"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M14 2L16.8 11.2L26 14L16.8 16.8L14 26L11.2 16.8L2 14L11.2 11.2L14 2Z"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linejoin="round"
+          />
+          <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+        </svg>
+        <span class="atlas-divider__pip"></span>
+      </div>
 
-      <!-- Primary organic brush stroke tapering to crisp pointed ends -->
-      <path
-        d="M0 24 C210 31 390 13 620 18 C830 23 1030 14 1320 23 C1030 22 830 30 620 25 C390 20 210 34 0 25 Z"
-        :fill="waveColor"
-      />
-
-      <!-- Fine light highlight streak inside brush stroke -->
-      <path
-        d="M360 19 C490 16 590 17 700 21 C590 19 490 18 360 20 Z"
-        fill="#FFFFFF"
-        opacity="0.52"
-      />
-    </svg>
-
-    <svg
-      v-if="topBg !== bottomBg"
-      class="wave-divider__wing"
-      viewBox="0 0 100 44"
-      preserveAspectRatio="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M0 23 L100 23 L100 44 L0 44 Z" :fill="bottomBg" />
-    </svg>
+      <span class="atlas-divider__line atlas-divider__line--right"></span>
+    </div>
   </div>
 </template>

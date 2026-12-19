@@ -14,16 +14,16 @@ import PackageBookingModal from '../components/PackageBookingModal.vue';
 const { t, isEn, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
 const meta = ref({
-  totalDestinasi: 57,
-  totalUmkm: 59,
-  totalKoridor: 8,
+  totalDestinasi: 75,
+  totalUmkm: 68,
+  totalKoridor: 14,
   totalGuide: 6,
   kabupaten: [
-    { nama: 'Kota Yogyakarta', totalDestinasi: 13 },
-    { nama: 'Sleman', totalDestinasi: 13 },
-    { nama: 'Bantul', totalDestinasi: 10 },
-    { nama: 'Gunungkidul', totalDestinasi: 12 },
-    { nama: 'Kulon Progo', totalDestinasi: 9 }
+    { nama: 'Kota Yogyakarta', totalDestinasi: 14 },
+    { nama: 'Sleman', totalDestinasi: 20 },
+    { nama: 'Bantul', totalDestinasi: 13 },
+    { nama: 'Gunungkidul', totalDestinasi: 18 },
+    { nama: 'Kulon Progo', totalDestinasi: 10 }
   ]
 });
 const featuredDestinasi = ref([]);
@@ -116,15 +116,15 @@ async function loadHomeData() {
     ]);
     meta.value = metaRes;
     const priorityOrder = [
+      'wisata-61', // The Lost World Castle
+      'wisata-64', // Bukit Panguk Kediwung
+      'wisata-60', // Kampung Wisata Prawirotaman
       'wisata-53', // Obelix Hills
       'wisata-54', // Obelix Sea View
-      'wisata-19', // Bunker Kaliadem & Lereng Merapi
+      'wisata-62', // Museum Affandi
       'wisata-03', // Kompleks Candi Prambanan
-      'wisata-24', // Hutan Pinus Mangunan
-      'wisata-56', // Obelix Village
-      'wisata-43', // HeHa Ocean View
-      'wisata-01', // Keraton Ngayogyakarta Hadiningrat
-      'wisata-34'  // Gunung Api Purba Nglanggeran
+      'wisata-58', // Titik Nol Kilometer Yogyakarta
+      'wisata-67'  // Pantai Jungwok & Blue Ocean
     ];
     const sortedFeatured = [...wisataRes].sort((a, b) => {
       const ia = priorityOrder.indexOf(a.id);
@@ -168,8 +168,8 @@ onMounted(loadHomeData);
     <!-- Seamless Giant Typography Editorial Statement -->
     <EditorialStatement />
 
-    <!-- Tapered Brush Divider (Statement -> Featured Destinations) -->
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" />
+    <!-- Cartographic Editorial Divider (Statement -> Featured Destinations) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" label="DESTINASI" />
 
     <!-- Curated Featured Destinations Across 5 Kabupaten DIY -->
     <section class="section-pad--tight">
@@ -202,8 +202,8 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- Tapered Brush Divider (Featured Destinations -> Tour Packages Linen) -->
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory-deep)" />
+    <!-- Cartographic Editorial Divider (Featured Destinations -> Tour Packages Linen) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory-deep)" label="KORIDOR" />
 
     <!-- Photo-Driven Tour Package Cards Showcase (Polaroid Collage + Torn Paper Label) -->
     <section id="paket-wisata" class="section-pad section-surface-linen paket-showcase-section">
@@ -332,8 +332,8 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- Tapered Brush Divider (Tour Packages Linen -> UMKM Ivory) -->
-    <WaveDivider top-bg="var(--bg-ivory-deep)" bottom-bg="var(--bg-ivory)" :flip="true" />
+    <!-- Cartographic Editorial Divider (Tour Packages Linen -> UMKM Ivory) -->
+    <WaveDivider top-bg="var(--bg-ivory-deep)" bottom-bg="var(--bg-ivory)" label="E-KUPON" />
 
     <!-- How Corridor Packages & On-Site E-Coupons Work -->
     <section class="section-pad">
@@ -387,8 +387,8 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- Tapered Brush Divider (UMKM -> Local Guides) -->
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" :flip="true" />
+    <!-- Cartographic Editorial Divider (UMKM -> Local Guides) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" label="PEMANDU" />
 
     <!-- Local Tour Guides Editorial Section -->
     <section class="section-pad--tight">
