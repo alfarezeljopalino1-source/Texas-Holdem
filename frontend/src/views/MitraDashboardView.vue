@@ -183,7 +183,7 @@ onMounted(loadData);
   <div class="ws-shell ws-shell--mitra">
     <aside class="ws-sidebar ws-sidebar--teal no-print">
       <div class="ws-sidebar__head">
-        <RouterLink to="/" class="brand">
+        <div class="brand brand--static">
           <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
           <div class="brand__text">
             <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
@@ -191,7 +191,7 @@ onMounted(loadData);
               {{ 'Portal Mitra UMKM' }}
             </span>
           </div>
-        </RouterLink>
+        </div>
       </div>
 
       <div v-if="user" class="ws-user-card ws-user-card--dark">

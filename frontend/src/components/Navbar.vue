@@ -59,13 +59,13 @@ onUnmounted(() => {
 <template>
   <header class="site-nav no-print" :class="isTransparent ? 'site-nav--transparent' : 'site-nav--solid'">
     <div class="container site-nav__inner">
-      <RouterLink to="/" class="brand" aria-label="Texas Holdem Tour Beranda" @click="closeMenu">
+      <div class="brand brand--static">
         <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
         <span class="brand__text">
           <span class="brand__name">Texas Holdem Tour</span>
           <span class="brand__sub">{{ t('nav.brandSub') }}</span>
         </span>
-      </RouterLink>
+      </div>
 
       <nav aria-label="Navigasi utama">
         <ul class="nav-links" :class="{ 'is-open': mobileMenuOpen }">

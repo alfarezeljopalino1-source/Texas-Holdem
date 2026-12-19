@@ -138,13 +138,13 @@ onMounted(async () => {
   <div class="ws-shell ws-shell--traveler">
     <aside class="ws-sidebar ws-sidebar--ivory no-print">
       <div class="ws-sidebar__head">
-        <RouterLink to="/" class="brand">
+        <div class="brand brand--static">
           <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
           <div class="brand__text">
             <span class="brand__name">Texas Holdem Tour</span>
             <span class="brand__sub">{{ 'Portal Wisatawan' }}</span>
           </div>
-        </RouterLink>
+        </div>
       </div>
 
       <div v-if="user" class="ws-user-card">

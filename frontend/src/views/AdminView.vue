@@ -125,7 +125,7 @@ onMounted(loadOverview);
   <div class="ws-shell ws-shell--admin">
     <aside class="ws-sidebar ws-sidebar--slate no-print">
       <div class="ws-sidebar__head">
-        <RouterLink to="/" class="brand">
+        <div class="brand brand--static">
           <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
           <div class="brand__text">
             <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
@@ -133,7 +133,7 @@ onMounted(loadOverview);
               {{ 'Konsol Pengelola' }}
             </span>
           </div>
-        </RouterLink>
+        </div>
       </div>
 
       <div v-if="user" class="ws-user-card ws-user-card--dark">

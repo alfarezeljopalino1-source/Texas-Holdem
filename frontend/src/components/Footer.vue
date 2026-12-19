@@ -14,7 +14,7 @@ const { isAuthenticated, dashboardPath } = useAuth();
     <div class="container site-footer__inner">
       <div class="footer-grid">
         <div class="footer-col">
-          <div class="brand">
+          <div class="brand brand--static">
             <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
             <div class="brand__text">
               <span class="brand__name">Texas Holdem Tour</span>

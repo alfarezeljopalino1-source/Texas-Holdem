@@ -129,7 +129,7 @@ async function quickLogin(acc) {
         </div>
 
         <div class="auth-portal__copy">
-          <div class="brand" style="margin-bottom: 1.5rem;">
+          <div class="brand brand--static" style="margin-bottom: 1.5rem;">
             <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
             <div class="brand__text">
               <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
