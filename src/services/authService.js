@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { query } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
+const { formatWaNumber } = require('../utils/helpers');
 
 const sessions = new Map();
 let sessionTableReady = false;
@@ -148,8 +149,7 @@ async function register({ nama, email, password, noWa, role, peran, kotaAsal }) 
   const allowedRoles = ['Wisatawan', 'Mitra UMKM'];
   const requestedRole = role || peran;
   const assignedRole = allowedRoles.includes(requestedRole) ? requestedRole : 'Wisatawan';
-  const cleanWa = String(noWa).replace(/[^0-9]/g, '');
-  const formattedWa = cleanWa.startsWith('0') ? `62${cleanWa.slice(1)}` : cleanWa;
+  const formattedWa = formatWaNumber(noWa, false);
 
   const result = await query(
     `INSERT INTO wisatawan (nama, email, password_hash, peran, no_wa, kota_asal)

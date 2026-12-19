@@ -19,7 +19,7 @@ import { apiRequest } from '../services/api';
 import { useAuth } from '../composables/useAuth';
 import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
-import { formatRupiahStrict } from '../utils/format';
+import { formatRupiahStrict, UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
 import UmkmCard from '../components/UmkmCard.vue';
 
 const router = useRouter();
@@ -63,20 +63,7 @@ const newForm = ref({
   googleMapsUrl: ''
 });
 
-const FALLBACK_IMAGES = {
-  Kuliner: '/assets/images/umkm-gudeg.jpg',
-  Kerajinan: '/assets/images/umkm-batik.jpg',
-  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg'
-};
-
-const groupedWisata = computed(() => {
-  const groups = new Map();
-  for (const w of wisataList.value) {
-    if (!groups.has(w.kabupaten)) groups.set(w.kabupaten, []);
-    groups.get(w.kabupaten).push(w);
-  }
-  return Array.from(groups.entries()).map(([kabupaten, items]) => ({ kabupaten, items }));
-});
+const groupedWisata = computed(() => groupWisataByKabupaten(wisataList.value));
 
 const selectedWisata = computed(
   () => wisataList.value.find((w) => w.id === newForm.value.wisataId) || wisataList.value[0] || null
@@ -101,7 +88,7 @@ const previewNewUmkm = computed(() => {
     jamBuka: newForm.value.jamBuka || '08.00 - 20.00 WIB',
     noWa: newForm.value.noWa || user.value?.noWa || '6281227001101',
     googleMapsUrl: newForm.value.googleMapsUrl || 'https://maps.google.com',
-    gambar: FALLBACK_IMAGES[newForm.value.kategori]
+    gambar: UMKM_FALLBACK_IMAGES[newForm.value.kategori]
   };
 });
 
@@ -167,7 +154,7 @@ async function submitNewStore() {
       method: 'POST',
       body: {
         ...newForm.value,
-        gambar: FALLBACK_IMAGES[newForm.value.kategori]
+        gambar: UMKM_FALLBACK_IMAGES[newForm.value.kategori]
       }
     });
     showToast(

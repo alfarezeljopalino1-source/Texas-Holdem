@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { Clock, ArrowRight, LayoutDashboard, ShieldCheck, FileCheck2, MapPin } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
+import { UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
 import { useAuth } from '../composables/useAuth';
 import { useToast } from '../composables/useToast';
 import { useI18n } from '../composables/useI18n';
@@ -31,21 +32,7 @@ const submitting = ref(false);
 const errorMsg = ref('');
 const createdUmkm = ref(null);
 
-const FALLBACK_IMAGES = {
-  Kuliner: '/assets/images/umkm-gudeg.jpg',
-  Kerajinan: '/assets/images/umkm-batik.jpg',
-  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg'
-};
-
-const groupedWisata = computed(() => {
-  const order = ['Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo'];
-  return order
-    .map((kab) => ({
-      kabupaten: kab,
-      items: wisataList.value.filter((w) => w.kabupaten === kab)
-    }))
-    .filter((g) => g.items.length > 0);
-});
+const groupedWisata = computed(() => groupWisataByKabupaten(wisataList.value));
 
 const selectedWisata = computed(
   () => wisataList.value.find((w) => w.id === form.value.wisataId) || null
@@ -67,7 +54,7 @@ const previewUmkm = computed(() => ({
   kodePromo: `${(form.value.nama || 'MITRA').replace(/[^a-zA-Z]/g, '').slice(0, 5).toUpperCase() || 'MITRA'}${Number(form.value.diskonKupon) || 15}`,
   jamBuka: form.value.jamBuka || '08.00 - 20.00 WIB',
   noWa: form.value.noWa || '6281227001101',
-  gambar: FALLBACK_IMAGES[form.value.kategori] || FALLBACK_IMAGES.Kuliner,
+  gambar: UMKM_FALLBACK_IMAGES[form.value.kategori] || UMKM_FALLBACK_IMAGES.Kuliner,
   googleMapsUrl: form.value.googleMapsUrl || 'https://maps.google.com/?q=-7.8052,110.3642',
   status: 'pending'
 }));

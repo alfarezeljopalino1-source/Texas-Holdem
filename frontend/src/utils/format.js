@@ -1,3 +1,21 @@
+// Gambar default per kategori UMKM (dipakai di halaman daftar & dashboard mitra)
+export const UMKM_FALLBACK_IMAGES = {
+  Kuliner: '/assets/images/umkm-gudeg.jpg',
+  Kerajinan: '/assets/images/umkm-batik.jpg',
+  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg'
+};
+
+// Kelompokkan daftar wisata berdasarkan urutan 5 kabupaten DIY
+export function groupWisataByKabupaten(list = []) {
+  const urutan = ['Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo'];
+  return urutan
+    .map((kab) => ({
+      kabupaten: kab,
+      items: list.filter((w) => w.kabupaten === kab)
+    }))
+    .filter((grup) => grup.items.length > 0);
+}
+
 export function formatRupiah(amount, isEn = false) {
   const num = Number(amount || 0);
   if (num === 0) return isEn ? 'Free' : 'Gratis';

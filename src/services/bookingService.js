@@ -1,5 +1,6 @@
 const { query, withTransaction } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
+const { formatWaNumber, toDateOnly } = require('../utils/helpers');
 
 function mapBookingRow(row) {
   return {
@@ -9,12 +10,7 @@ function mapBookingRow(row) {
     kodeKupon: row.kode_kupon,
     namaPemesan: row.nama_pemesan,
     noWa: row.no_wa_pemesan,
-    tanggalKunjungan:
-      typeof row.tanggal_kunjungan === 'string'
-        ? row.tanggal_kunjungan.slice(0, 10)
-        : row.tanggal_kunjungan instanceof Date
-          ? `${row.tanggal_kunjungan.getFullYear()}-${String(row.tanggal_kunjungan.getMonth() + 1).padStart(2, '0')}-${String(row.tanggal_kunjungan.getDate()).padStart(2, '0')}`
-          : String(row.tanggal_kunjungan).slice(0, 10),
+    tanggalKunjungan: toDateOnly(row.tanggal_kunjungan),
     jumlahOrang: Number(row.jumlah_orang),
     paketId: row.kode_paket,
     namaPaket: row.nama_paket,
@@ -131,11 +127,7 @@ async function createBooking(payload, sessionUser = null) {
     throw new AppError(400, 'Lengkapi nama, nomor WhatsApp, tanggal kunjungan, jumlah peserta, dan paket wisata.');
   }
 
-  const normalizedWa = String(noWa).replace(/[^0-9]/g, '');
-  if (normalizedWa.length < 10 || normalizedWa.length > 15) {
-    throw new AppError(400, 'Nomor WhatsApp harus terdiri dari 10 hingga 15 digit angka.');
-  }
-  const formattedWa = normalizedWa.startsWith('0') ? `62${normalizedWa.slice(1)}` : normalizedWa;
+  const formattedWa = formatWaNumber(noWa, true);
 
   return withTransaction(async (conn) => {
     const [paketRows] = await conn.execute(
@@ -229,40 +221,35 @@ async function createBooking(payload, sessionUser = null) {
       ]
     );
 
-    return {
-      bookingId,
-      userId: wisatawanId,
-      kodeKupon,
-      namaPemesan: String(namaPemesan).trim(),
-      noWa: formattedWa,
-      tanggalKunjungan,
-      jumlahOrang: qty,
-      paketId: selectedPaket.kode_paket,
-      namaPaket: selectedPaket.nama_paket,
+    return mapBookingRow({
+      kode_booking: bookingId,
+      kode_kupon: kodeKupon,
+      wisatawan_id: wisatawanId,
+      nama_pemesan: String(namaPemesan).trim(),
+      no_wa_pemesan: formattedWa,
+      tanggal_kunjungan: tanggalKunjungan,
+      jumlah_orang: qty,
+      kode_paket: selectedPaket.kode_paket,
+      nama_paket: selectedPaket.nama_paket,
       koridor: selectedPaket.koridor,
       kabupaten: selectedPaket.kabupaten,
       durasi: selectedPaket.durasi,
-      diskonLabel: selectedPaket.diskon_label,
-      estimasiMakan: Number(selectedPaket.estimasi_makan || 45000),
-      rataDiskonPersen: Number(selectedPaket.rata_diskon_persen || 15),
-      wisataUtama: selectedPaket.nama_wisata,
-      hargaSatuan: Number(selectedPaket.harga_paket),
-      includeGuide: withGuide,
-      guideFee,
-      totalEstimasi,
-      status: 'confirmed',
-      fasilitasKupon: fasilitas,
-      stops,
-      guide: assignedGuide
-        ? {
-            nama: assignedGuide.nama,
-            noWa: assignedGuide.no_wa,
-            koridor: assignedGuide.koridor,
-            tarifPerSesi: Number(assignedGuide.tarif_per_sesi || 0)
-          }
-        : null,
-      catatan: catatan && String(catatan).trim() ? String(catatan).trim() : '-'
-    };
+      diskon_label: selectedPaket.diskon_label,
+      estimasi_makan: selectedPaket.estimasi_makan,
+      rata_diskon_persen: selectedPaket.rata_diskon_persen,
+      nama_wisata: selectedPaket.nama_wisata,
+      harga_paket: selectedPaket.harga_paket,
+      termasuk_guide: withGuide,
+      biaya_guide: guideFee,
+      total_bayar: totalEstimasi,
+      status_booking: 'confirmed',
+      catatan_khusus: catatan && String(catatan).trim() ? String(catatan).trim() : null,
+      guide_nama: assignedGuide?.nama || null,
+      guide_wa: assignedGuide?.no_wa || null,
+      guide_tarif: assignedGuide?.tarif_per_sesi || 0,
+      fasilitas,
+      stops
+    });
   });
 }
 
