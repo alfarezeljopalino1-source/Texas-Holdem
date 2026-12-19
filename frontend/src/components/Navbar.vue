@@ -42,7 +42,7 @@ function closeMenu() {
 async function handleLogout() {
   await logout();
   closeMenu();
-  showToast(locale.value === 'en' ? 'Signed out successfully.' : 'Anda telah keluar dari sesi.', 'info');
+  showToast('Anda telah keluar dari sesi.', 'info');
   router.push('/');
 }
 

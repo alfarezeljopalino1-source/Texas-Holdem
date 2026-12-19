@@ -44,7 +44,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['select-wisata', 'select-umkm']);
-const { locale, localizeSlot, localizeVibe, localizeUmkmCategory, localizeDestination, localizeUmkm, localizeRegion } = useI18n();
+const { localizeSlot, localizeVibe, localizeUmkmCategory, localizeDestination, localizeUmkm, localizeRegion } = useI18n();
 
 const mapEl = ref(null);
 let map = null;
@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => [props.wisataList, props.umkmList, props.corridorStops, props.ringCenter, locale.value],
+  () => [props.wisataList, props.umkmList, props.corridorStops, props.ringCenter],
   () => renderLayers(),
   { deep: true }
 );
