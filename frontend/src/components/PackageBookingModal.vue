@@ -323,12 +323,14 @@ onUnmounted(() => {
                     <strong>{{ activePaket.durasi }}</strong>
                   </div>
                   <div class="pkt-fact">
-                    <span>{{ isEn ? 'Meals Est.' : 'Estimasi Kuliner' }}</span>
-                    <strong class="mono">{{ formatRupiahStrict(activePaket.estimasiMakan) }}/{{ isEn ? 'pax' : 'org' }}</strong>
+                    <span>{{ isEn ? 'Route Stops' : 'Titik Wisata' }}</span>
+                    <strong class="mono">{{ activePaket.stops?.length || 0 }} {{ isEn ? 'stops' : 'destinasi' }}</strong>
                   </div>
                   <div class="pkt-fact">
-                    <span>{{ isEn ? 'UMKM Discount' : 'Potongan E-Kupon' }}</span>
-                    <strong style="color: var(--accent-teal);">-{{ activePaket.rataDiskonPersen }}% Ring-1</strong>
+                    <span>{{ isEn ? 'Included Dining Coupons' : 'Kupon Makan Sekitar' }}</span>
+                    <strong style="color: var(--accent-teal);">
+                      {{ activePaket.coupons?.length || 0 }} {{ isEn ? 'stalls' : 'warung' }} (-{{ activePaket.rataDiskonPersen }}%)
+                    </strong>
                   </div>
                 </div>
               </section>
@@ -525,20 +527,19 @@ onUnmounted(() => {
                     <span>{{ t('paket.ticketCoord') }} ({{ breakdown.pax }} × {{ formatRupiahStrict(breakdown.tiketPaketPerOrang) }})</span>
                     <span class="mono">{{ formatRupiahStrict(breakdown.tiketPaketTotal) }}</span>
                   </div>
-                  <div class="calc-row">
-                    <span>{{ t('paket.foodEst') }}</span>
-                    <span class="mono">{{ formatRupiahStrict(breakdown.estimasiMakanTotal) }}</span>
-                  </div>
                   <div v-if="breakdown.guideFee > 0" class="calc-row">
                     <span>{{ t('paket.guideFee') }}</span>
                     <span class="mono">{{ formatRupiahStrict(breakdown.guideFee) }}</span>
                   </div>
                   <div class="calc-row calc-row--discount">
-                    <span>{{ t('paket.couponSave') }} (~{{ breakdown.diskonPersen }}%)</span>
-                    <span class="mono">-{{ formatRupiahStrict(breakdown.hematKuponTotal) }}</span>
+                    <span>
+                      {{ isEn ? 'Nearby Dining E-Coupons' : 'Kupon Makan Sekitar Wisata' }}
+                      ({{ breakdown.jumlahKupon > 0 ? `${breakdown.jumlahKupon} ${isEn ? 'stalls' : 'warung'} · ` : '' }}~{{ breakdown.diskonPersen }}%)
+                    </span>
+                    <span class="mono">{{ isEn ? 'Included' : 'Sudah Termasuk' }}</span>
                   </div>
                   <div class="calc-row calc-row--total">
-                    <span>{{ t('paket.totalEst') }}</span>
+                    <span>{{ isEn ? 'Package Total' : 'Total Paket' }}</span>
                     <span class="mono">{{ formatRupiahStrict(breakdown.grandTotal) }}</span>
                   </div>
                   <div class="mono" style="font-size: 0.75rem; color: var(--ink-muted); text-align: right;">

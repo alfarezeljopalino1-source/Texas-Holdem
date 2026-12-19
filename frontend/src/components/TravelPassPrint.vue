@@ -144,20 +144,16 @@ const confirmWaHref = computed(() => {
           <span>{{ t('paket.ticketCoord') }} ({{ budgetSummary.pax }} {{ isEn ? 'pax' : 'org' }})</span>
           <span class="mono">{{ formatRupiahStrict(budgetSummary.tiketPaketTotal) }}</span>
         </div>
-        <div class="calc-row">
-          <span>{{ t('paket.foodEst') }}</span>
-          <span class="mono">{{ formatRupiahStrict(budgetSummary.estimasiMakanTotal) }}</span>
-        </div>
         <div v-if="budgetSummary.guideFee > 0" class="calc-row">
           <span>{{ t('paket.guideFee') }} ({{ budgetSummary.guideName }})</span>
           <span class="mono">{{ formatRupiahStrict(budgetSummary.guideFee) }}</span>
         </div>
         <div class="calc-row calc-row--discount">
-          <span>{{ t('paket.couponSave') }} ({{ budgetSummary.diskonPersen }}%)</span>
-          <span class="mono">-{{ formatRupiahStrict(budgetSummary.hematKuponTotal) }}</span>
+          <span>{{ isEn ? 'Nearby Dining E-Coupons' : 'Kupon Makan Sekitar Wisata' }} (~{{ budgetSummary.diskonPersen }}%)</span>
+          <span class="mono">{{ isEn ? 'Included' : 'Sudah Termasuk' }}</span>
         </div>
         <div class="calc-row calc-row--total">
-          <span>{{ t('paket.totalEst') }}</span>
+          <span>{{ isEn ? 'Package Total' : 'Total Paket' }}</span>
           <span class="mono">{{ formatRupiahStrict(budgetSummary.grandTotal) }}</span>
         </div>
       </div>

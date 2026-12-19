@@ -708,20 +708,19 @@ onMounted(loadData);
             <span>{{ t('paket.ticketCoord') }} ({{ breakdown.pax }} × {{ formatRupiahStrict(breakdown.tiketPaketPerOrang) }})</span>
             <span class="mono">{{ formatRupiahStrict(breakdown.tiketPaketTotal) }}</span>
           </div>
-          <div class="calc-row">
-            <span>{{ t('paket.foodEst') }} ({{ breakdown.pax }} × {{ formatRupiahStrict(breakdown.estimasiMakanPerOrang) }})</span>
-            <span class="mono">{{ formatRupiahStrict(breakdown.estimasiMakanTotal) }}</span>
-          </div>
           <div v-if="breakdown.guideFee > 0" class="calc-row">
             <span>{{ t('paket.guideFee') }} ({{ breakdown.guideName }})</span>
             <span class="mono">{{ formatRupiahStrict(breakdown.guideFee) }}</span>
           </div>
           <div class="calc-row calc-row--discount">
-            <span>{{ t('paket.couponSave') }} (~{{ breakdown.diskonPersen }}%)</span>
-            <span class="mono">-{{ formatRupiahStrict(breakdown.hematKuponTotal) }}</span>
+            <span>
+              {{ isEn ? 'Nearby Dining E-Coupons' : 'Kupon Makan Sekitar Wisata' }}
+              ({{ breakdown.jumlahKupon > 0 ? `${breakdown.jumlahKupon} ${isEn ? 'stalls' : 'warung'} · ` : '' }}~{{ breakdown.diskonPersen }}%)
+            </span>
+            <span class="mono">{{ isEn ? 'Included' : 'Sudah Termasuk' }}</span>
           </div>
           <div class="calc-row calc-row--total">
-            <span>{{ t('paket.totalEst') }}</span>
+            <span>{{ isEn ? 'Package Total' : 'Total Paket' }}</span>
             <span class="mono">{{ formatRupiahStrict(breakdown.grandTotal) }}</span>
           </div>
           <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted); text-align: right;">

@@ -1,8 +1,9 @@
 import { computed } from 'vue';
 
 /**
- * Kalkulator Estimasi Budget Trip Real-Time
- * Menghitung biaya tiket & koordinasi paket + estimasi makan UMKM + opsi pemandu lokal - diskon e-kupon
+ * Kalkulator Biaya Paket Wisata Real-Time
+ * Menghitung biaya tiket & koordinasi paket + opsi pemandu lokal.
+ * Kupon diskon makan UMKM di sekitar wisata sudah termasuk otomatis di dalam paket (tanpa paket makan terpisah).
  */
 export function useTripCalculator(selectedPaketRef, paxRef, includeGuideRef = null, guideRef = null) {
   const breakdown = computed(() => {
@@ -14,13 +15,11 @@ export function useTripCalculator(selectedPaketRef, paxRef, includeGuideRef = nu
         pax,
         tiketPaketPerOrang: 0,
         tiketPaketTotal: 0,
-        estimasiMakanPerOrang: 0,
-        estimasiMakanTotal: 0,
         includeGuide: false,
         guideFee: 0,
         guideName: '',
         diskonPersen: 0,
-        hematKuponTotal: 0,
+        jumlahKupon: 0,
         grandTotal: 0,
         perOrangNet: 0
       };
@@ -29,30 +28,25 @@ export function useTripCalculator(selectedPaketRef, paxRef, includeGuideRef = nu
     const tiketPaketPerOrang = Number(paket.harga || 0);
     const tiketPaketTotal = tiketPaketPerOrang * pax;
 
-    const estimasiMakanPerOrang = Number(paket.estimasiMakan || 45000);
-    const estimasiMakanTotal = estimasiMakanPerOrang * pax;
-
     const activeGuide = guideRef?.value || paket.guide || null;
     const includeGuide = Boolean(includeGuideRef?.value && activeGuide);
     const guideFee = includeGuide ? Number(activeGuide.tarifPerSesi || 0) : 0;
 
     const diskonPersen = Number(paket.rataDiskonPersen || 15);
-    const hematKuponTotal = Math.round((estimasiMakanTotal * diskonPersen) / 100);
+    const jumlahKupon = Array.isArray(paket.coupons) ? paket.coupons.length : 0;
 
-    const grandTotal = Math.max(0, tiketPaketTotal + estimasiMakanTotal + guideFee - hematKuponTotal);
+    const grandTotal = Math.max(0, tiketPaketTotal + guideFee);
     const perOrangNet = Math.round(grandTotal / pax);
 
     return {
       pax,
       tiketPaketPerOrang,
       tiketPaketTotal,
-      estimasiMakanPerOrang,
-      estimasiMakanTotal,
       includeGuide,
       guideFee,
       guideName: activeGuide?.nama || '',
       diskonPersen,
-      hematKuponTotal,
+      jumlahKupon,
       grandTotal,
       perOrangNet
     };
