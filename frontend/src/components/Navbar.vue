@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Bookmark, Menu, X, LayoutDashboard, Globe, Ticket } from 'lucide-vue-next';
+import { Bookmark, Menu, X, LayoutDashboard, Ticket } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 import { useWishlist } from '../composables/useWishlist';
 import { useGuestTickets } from '../composables/useGuestTickets';
@@ -13,7 +13,7 @@ const router = useRouter();
 const { isAuthenticated, isAdmin, isMitra, dashboardPath, logout } = useAuth();
 const { count: wishlistCount, openDrawer } = useWishlist();
 const { count: ticketCount, openDrawer: openTicketDrawer } = useGuestTickets();
-const { locale, toggleLocale, t } = useI18n();
+const { t } = useI18n();
 const { showToast } = useToast();
 
 const scrolled = ref(false);
@@ -98,17 +98,6 @@ onUnmounted(() => {
       </nav>
 
       <div class="nav-actions">
-        <button
-          type="button"
-          class="nav-lang-btn"
-          :title="locale === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'"
-          :aria-label="locale === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'"
-          @click="toggleLocale"
-        >
-          <Globe :size="14" />
-          <span>{{ locale.toUpperCase() }}</span>
-        </button>
-
         <button
           type="button"
           class="nav-icon-btn"

@@ -6,7 +6,6 @@ import {
   PlusCircle,
   Tag,
   LogOut,
-  Globe,
   ExternalLink,
   Edit3,
   CheckCircle2,
@@ -24,7 +23,7 @@ import UmkmCard from '../components/UmkmCard.vue';
 
 const router = useRouter();
 const { user, isMitra, isAdmin, refreshAuth, logout } = useAuth();
-const { locale, toggleLocale, isEn, localizeUmkmCategory, localizeBookingStatus } = useI18n();
+const { isEn, localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('stores'); // 'stores' | 'add' | 'activity'
@@ -258,13 +257,9 @@ onMounted(loadData);
       </div>
 
       <div class="ws-sidebar__foot">
-        <button type="button" class="nav-lang-btn nav-lang-btn--light" @click="toggleLocale">
-          <Globe :size="14" />
-          <span>{{ locale.toUpperCase() }}</span>
-        </button>
         <button type="button" class="btn btn--ghost-light btn--sm" @click="handleLogout">
           <LogOut :size="15" />
-          {{ isEn ? 'Sign Out' : 'Keluar' }}
+          Keluar
         </button>
       </div>
     </aside>

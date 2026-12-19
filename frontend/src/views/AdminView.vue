@@ -12,7 +12,6 @@ import {
   Ticket,
   Search,
   LogOut,
-  Globe,
   ExternalLink
 } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
@@ -23,7 +22,7 @@ import { formatRupiahStrict } from '../utils/format';
 
 const router = useRouter();
 const { user, isAdmin, refreshAuth, logout } = useAuth();
-const { locale, toggleLocale, isEn, localizeUmkmCategory, localizeBookingStatus } = useI18n();
+const { isEn, localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeSection = ref('overview'); // 'overview' | 'umkm' | 'bookings'
@@ -197,13 +196,9 @@ onMounted(loadOverview);
       </div>
 
       <div class="ws-sidebar__foot">
-        <button type="button" class="nav-lang-btn nav-lang-btn--light" @click="toggleLocale">
-          <Globe :size="14" />
-          <span>{{ locale.toUpperCase() }}</span>
-        </button>
         <button type="button" class="btn btn--ghost-light btn--sm" @click="handleLogout">
           <LogOut :size="15" />
-          {{ isEn ? 'Sign Out' : 'Keluar' }}
+          Keluar
         </button>
       </div>
     </aside>

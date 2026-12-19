@@ -8,7 +8,6 @@ import {
   MapPin,
   Printer,
   LogOut,
-  Globe,
   ExternalLink,
   Trash2,
   Calendar,
@@ -30,7 +29,7 @@ const route = useRoute();
 const router = useRouter();
 const { user, bookings, isAdmin, isMitra, refreshAuth, logout } = useAuth();
 const { items: wishlistItems, removeWishlist } = useWishlist();
-const { locale, toggleLocale, isEn, localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
+const { isEn, localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('overview'); // 'overview' | 'packages' | 'passes' | 'wishlist'
@@ -231,13 +230,9 @@ onMounted(async () => {
       </div>
 
       <div class="ws-sidebar__foot">
-        <button type="button" class="nav-lang-btn" @click="toggleLocale">
-          <Globe :size="14" />
-          <span>{{ locale.toUpperCase() }}</span>
-        </button>
         <button type="button" class="btn btn--outline btn--sm" @click="handleLogout">
           <LogOut :size="15" />
-          {{ isEn ? 'Sign Out' : 'Keluar' }}
+          Keluar
         </button>
       </div>
     </aside>

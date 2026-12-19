@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   LogIn,
   UserPlus,
-  Globe,
   CheckCircle2,
   MapPin,
   Ticket
@@ -21,7 +20,7 @@ import { onImgError } from '../utils/format';
 const route = useRoute();
 const router = useRouter();
 const { dashboardPath, login, register } = useAuth();
-const { locale, toggleLocale, isEn } = useI18n();
+const { isEn } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('login');
@@ -127,17 +126,8 @@ async function quickLogin(acc) {
         <div class="auth-portal__top">
           <RouterLink to="/" class="btn btn--ghost-light btn--sm">
             <ArrowLeft :size="15" />
-            {{ isEn ? 'Back to Atlas' : 'Kembali ke Beranda' }}
+            Kembali ke Beranda
           </RouterLink>
-
-          <button
-            type="button"
-            class="nav-lang-btn nav-lang-btn--light"
-            @click="toggleLocale"
-          >
-            <Globe :size="14" />
-            <span>{{ locale.toUpperCase() }}</span>
-          </button>
         </div>
 
         <div class="auth-portal__copy">
@@ -192,12 +182,8 @@ async function quickLogin(acc) {
         <div class="auth-portal__mobile-bar">
           <RouterLink to="/" class="btn btn--outline btn--sm">
             <ArrowLeft :size="15" />
-            {{ isEn ? 'Home' : 'Beranda' }}
+            Beranda
           </RouterLink>
-          <button type="button" class="nav-lang-btn" @click="toggleLocale">
-            <Globe :size="14" />
-            <span>{{ locale.toUpperCase() }}</span>
-          </button>
         </div>
 
         <div class="auth-tabs" role="tablist">
