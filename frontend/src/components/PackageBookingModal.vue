@@ -45,7 +45,7 @@ const emit = defineEmits(['update:modelValue', 'booked']);
 const router = useRouter();
 const { user, refreshAuth } = useAuth();
 const { recordBooking } = useGuestTickets();
-const { t, isEn, localizeTier, localizeDurationType, localizePaket, localizeGuide, localizeBooking } = useI18n();
+const { t, localizeTier, localizeDurationType, localizePaket, localizeGuide, localizeBooking } = useI18n();
 const { showToast } = useToast();
 
 const modalScrollRef = ref(null);
@@ -136,7 +136,7 @@ async function submitReservation() {
     });
     createdBooking.value = res.data;
     recordBooking(res.data);
-    showToast(isEn.value ? 'Travel Pass & E-Coupon issued!' : 'Travel Pass & E-Kupon berhasil diterbitkan!');
+    showToast('Travel Pass & E-Kupon berhasil diterbitkan!');
     await refreshAuth(true);
     emit('booked', res.data);
     if (modalScrollRef.value) {
@@ -144,7 +144,7 @@ async function submitReservation() {
     }
   } catch (err) {
     errorMsg.value =
-      err.message || (isEn.value ? 'Could not process reservation.' : 'Reservasi gagal diproses.');
+      err.message || ('Reservasi gagal diproses.');
   } finally {
     submitting.value = false;
   }
@@ -227,7 +227,7 @@ onUnmounted(() => {
             <h2 class="pkt-modal__title">{{ activePaket.nama }}</h2>
             <p class="pkt-modal__subtitle">
               {{ activePaket.koridor }} · {{ activePaket.durasi }} · {{ activePaket.stops?.length || 0 }}
-              {{ isEn ? 'curated stops' : 'titik perjalanan terarah' }}
+              {{ 'titik perjalanan terarah' }}
             </p>
           </div>
 
@@ -237,13 +237,13 @@ onUnmounted(() => {
               class="btn btn--outline btn--sm"
               @click="navigateFromModal({ path: '/paket', query: { id: activePaket.id } })"
             >
-              <span>{{ isEn ? 'Compare Map & Routes' : 'Bandingkan di Peta' }}</span>
+              <span>{{ 'Bandingkan di Peta' }}</span>
               <ArrowUpRight :size="14" />
             </button>
             <button
               type="button"
               class="nav-icon-btn pkt-modal__close"
-              :aria-label="isEn ? 'Close modal' : 'Tutup rincian paket'"
+              :aria-label="'Tutup rincian paket'"
               @click="closeModal"
             >
               <X :size="19" />
@@ -259,26 +259,22 @@ onUnmounted(() => {
               <div>
                 <strong>
                   {{
-                    isEn
-                      ? `Reservation ${localizedCreatedBooking.bookingId} Confirmed!`
-                      : `Reservasi ${localizedCreatedBooking.bookingId} Terkonfirmasi!`
+                    `Reservasi ${localizedCreatedBooking.bookingId} Terkonfirmasi!`
                   }}
                 </strong>
                 <div style="font-size: 0.85rem; margin-top: 0.2rem;">
                   {{
-                    isEn
-                      ? 'Your E-Coupon & Travel Pass are saved in My Tickets on this browser—no account required.'
-                      : 'Travel Pass & E-Kupon otomatis tersimpan di menu Tiket Saya pada browser ini tanpa perlu login.'
+                    'Travel Pass & E-Kupon otomatis tersimpan di menu Tiket Saya pada browser ini tanpa perlu login.'
                   }}
                 </div>
               </div>
               <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
                 <button type="button" class="btn btn--outline btn--sm" @click="resetReservationView">
                   <RotateCcw :size="14" />
-                  {{ isEn ? 'Book Another' : 'Ubah / Pesan Lagi' }}
+                  {{ 'Ubah / Pesan Lagi' }}
                 </button>
                 <button type="button" class="btn btn--primary btn--sm" @click="closeModal">
-                  {{ isEn ? 'Done' : 'Selesai' }}
+                  {{ 'Selesai' }}
                 </button>
               </div>
             </div>
@@ -304,7 +300,7 @@ onUnmounted(() => {
                     {{ activePaket.kategori }}
                   </span>
                   <span class="mono" style="font-size: 0.78rem; color: #F8F6F1; background: rgba(17,28,36,0.72); padding: 0.28rem 0.65rem; border-radius: 999px;">
-                    {{ formatRupiahStrict(activePaket.harga) }} / {{ isEn ? 'pax' : 'org' }}
+                    {{ formatRupiahStrict(activePaket.harga) }} / {{ 'org' }}
                   </span>
                 </div>
               </div>
@@ -313,23 +309,23 @@ onUnmounted(() => {
               <section class="pkt-modal__section">
                 <div class="eyebrow">
                   <Compass :size="13" />
-                  <span>{{ isEn ? 'About This Tour & Journey' : 'Tentang Wisata & Konsep Perjalanan' }}</span>
+                  <span>{{ 'Tentang Wisata & Konsep Perjalanan' }}</span>
                 </div>
                 <p class="pkt-modal__lead-text">{{ activePaket.ringkasan }}</p>
 
                 <div class="pkt-modal__quickfacts">
                   <div class="pkt-fact">
-                    <span>{{ isEn ? 'Duration' : 'Durasi Trip' }}</span>
+                    <span>{{ 'Durasi Trip' }}</span>
                     <strong>{{ activePaket.durasi }}</strong>
                   </div>
                   <div class="pkt-fact">
-                    <span>{{ isEn ? 'Route Stops' : 'Titik Wisata' }}</span>
-                    <strong class="mono">{{ activePaket.stops?.length || 0 }} {{ isEn ? 'stops' : 'destinasi' }}</strong>
+                    <span>{{ 'Titik Wisata' }}</span>
+                    <strong class="mono">{{ activePaket.stops?.length || 0 }} {{ 'destinasi' }}</strong>
                   </div>
                   <div class="pkt-fact">
-                    <span>{{ isEn ? 'Included Dining Coupons' : 'Kupon Makan Sekitar' }}</span>
+                    <span>{{ 'Kupon Makan Sekitar' }}</span>
                     <strong style="color: var(--accent-teal);">
-                      {{ activePaket.coupons?.length || 0 }} {{ isEn ? 'stalls' : 'warung' }} (-{{ activePaket.rataDiskonPersen }}%)
+                      {{ activePaket.coupons?.length || 0 }} {{ 'warung' }} (-{{ activePaket.rataDiskonPersen }}%)
                     </strong>
                   </div>
                 </div>
@@ -339,13 +335,11 @@ onUnmounted(() => {
               <section v-if="activePaket.stops?.length" class="pkt-modal__section">
                 <div class="eyebrow">
                   <Clock :size="13" />
-                  <span>{{ isEn ? 'Sequential Journey Timeline' : 'Rangkaian Perjalanan Searah' }}</span>
+                  <span>{{ 'Rangkaian Perjalanan Searah' }}</span>
                 </div>
                 <p class="pkt-modal__subdesc">
                   {{
-                    isEn
-                      ? 'Ordered cleanly from start to finish so you enjoy each landmark without backtracking across regions.'
-                      : 'Rute disusun searah dari awal hingga akhir agar waktu liburan maksimal tanpa bolak-balik lintas wilayah.'
+                    'Rute disusun searah dari awal hingga akhir agar waktu liburan maksimal tanpa bolak-balik lintas wilayah.'
                   }}
                 </p>
 
@@ -366,7 +360,7 @@ onUnmounted(() => {
                             {{ stop.waktuSlot }} · {{ stop.jamLabel }}
                           </span>
                           <span class="mono pkt-timeline__ticket">
-                            {{ stop.hargaTiket > 0 ? formatRupiah(stop.hargaTiket, isEn) : (isEn ? 'Free Entry' : 'Tiket Gratis') }}
+                            {{ stop.hargaTiket > 0 ? formatRupiah(stop.hargaTiket) : 'Tiket Gratis' }}
                           </span>
                         </div>
                         <div class="pkt-timeline__title-row">
@@ -376,7 +370,7 @@ onUnmounted(() => {
                             class="pkt-timeline__link"
                             @click="navigateFromModal(`/destinasi/${stop.wisataId}`)"
                           >
-                            {{ isEn ? 'Spot Info' : 'Detail Titik' }}
+                            {{ 'Detail Titik' }}
                             <ArrowUpRight :size="12" />
                           </button>
                         </div>
@@ -393,7 +387,7 @@ onUnmounted(() => {
               <section class="pkt-modal__section">
                 <div class="eyebrow eyebrow--teal">
                   <Sparkles :size="13" />
-                  <span>{{ isEn ? 'What Travelers Receive' : 'Apa Saja yang Didapat Wisatawan' }}</span>
+                  <span>{{ 'Apa Saja yang Didapat Wisatawan' }}</span>
                 </div>
 
                 <!-- Facilities Checklist -->
@@ -449,7 +443,7 @@ onUnmounted(() => {
                     </div>
                     <div>
                       <div style="font-size: 0.72rem; color: var(--accent-teal); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
-                        {{ isEn ? 'Corridor Local Guide Option' : 'Opsi Pemandu Spesialis Koridor' }}
+                        {{ 'Opsi Pemandu Spesialis Koridor' }}
                       </div>
                       <strong>{{ recommendedGuide.nama }}</strong>
                       <div style="font-size: 0.8rem; color: var(--ink-secondary);">
@@ -477,9 +471,9 @@ onUnmounted(() => {
                   <div>
                     <div class="eyebrow">
                       <Ticket :size="13" />
-                      <span>{{ isEn ? 'Instant Booking · No Login' : 'Pesan Langsung · Tanpa Login' }}</span>
+                      <span>{{ 'Pesan Langsung · Tanpa Login' }}</span>
                     </div>
-                    <h3>{{ isEn ? 'Estimate & Reserve' : 'Hitung Budget & Pesan' }}</h3>
+                    <h3>{{ 'Hitung Budget & Pesan' }}</h3>
                   </div>
                 </div>
 
@@ -492,7 +486,7 @@ onUnmounted(() => {
                         type="button"
                         class="btn btn--outline btn--sm"
                         style="padding: 0.2rem 0.65rem;"
-                        :aria-label="isEn ? 'Decrease travelers' : 'Kurangi peserta'"
+                        :aria-label="'Kurangi peserta'"
                         @click="form.jumlahOrang = Math.max(1, Number(form.jumlahOrang) - 1)"
                       >
                         −
@@ -502,7 +496,7 @@ onUnmounted(() => {
                         type="button"
                         class="btn btn--outline btn--sm"
                         style="padding: 0.2rem 0.65rem;"
-                        :aria-label="isEn ? 'Increase travelers' : 'Tambah peserta'"
+                        :aria-label="'Tambah peserta'"
                         @click="form.jumlahOrang = Math.min(50, Number(form.jumlahOrang) + 1)"
                       >
                         +
@@ -533,13 +527,13 @@ onUnmounted(() => {
                   </div>
                   <div class="calc-row calc-row--discount">
                     <span>
-                      {{ isEn ? 'Nearby Dining E-Coupons' : 'Kupon Makan Sekitar Wisata' }}
-                      ({{ breakdown.jumlahKupon > 0 ? `${breakdown.jumlahKupon} ${isEn ? 'stalls' : 'warung'} · ` : '' }}~{{ breakdown.diskonPersen }}%)
+                      {{ 'Kupon Makan Sekitar Wisata' }}
+                      ({{ breakdown.jumlahKupon > 0 ? `${breakdown.jumlahKupon} ${'warung'} · ` : '' }}~{{ breakdown.diskonPersen }}%)
                     </span>
-                    <span class="mono">{{ isEn ? 'Included' : 'Sudah Termasuk' }}</span>
+                    <span class="mono">{{ 'Sudah Termasuk' }}</span>
                   </div>
                   <div class="calc-row calc-row--total">
-                    <span>{{ isEn ? 'Package Total' : 'Total Paket' }}</span>
+                    <span>{{ 'Total Paket' }}</span>
                     <span class="mono">{{ formatRupiahStrict(breakdown.grandTotal) }}</span>
                   </div>
                   <div class="mono" style="font-size: 0.75rem; color: var(--ink-muted); text-align: right;">
@@ -589,14 +583,14 @@ onUnmounted(() => {
 
                   <div class="field">
                     <label class="field__label" for="modal-bk-catatan">
-                      {{ isEn ? 'Special Notes (optional)' : 'Catatan Khusus (opsional)' }}
+                      {{ 'Catatan Khusus (opsional)' }}
                     </label>
                     <input
                       id="modal-bk-catatan"
                       v-model="form.catatan"
                       type="text"
                       class="field__input"
-                      :placeholder="isEn ? 'E.g. family trip, local culinary focus' : 'Misal: rombongan keluarga, fokus kuliner'"
+                      :placeholder="'Misal: rombongan keluarga, fokus kuliner'"
                     />
                   </div>
 

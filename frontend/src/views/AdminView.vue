@@ -22,7 +22,7 @@ import { formatRupiahStrict } from '../utils/format';
 
 const router = useRouter();
 const { user, isAdmin, refreshAuth, logout } = useAuth();
-const { isEn, localizeUmkmCategory, localizeBookingStatus } = useI18n();
+const { localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeSection = ref('overview'); // 'overview' | 'umkm' | 'bookings'
@@ -85,9 +85,11 @@ async function setUmkmStatus(u, nextStatus) {
       method: 'PATCH',
       body: { status: nextStatus }
     });
-    const labelMap = isEn.value
-      ? { verified: 'approved & published', pending: 'moved to pending review', rejected: 'rejected' }
-      : { verified: 'disetujui & ditayangkan', pending: 'ditandai menunggu tinjauan', rejected: 'ditolak' };
+    const labelMap = {
+      verified: 'disetujui & ditayangkan',
+      pending: 'ditandai menunggu tinjauan',
+      rejected: 'ditolak'
+    };
     showToast(`Gerai "${u.nama}" ${labelMap[nextStatus] || nextStatus}.`);
     await loadOverview();
   } catch (err) {
@@ -102,9 +104,7 @@ async function changeBookingStatus(bk, nextStatus) {
       body: { status: nextStatus }
     });
     showToast(
-      isEn.value
-        ? `Reservation ${bk.bookingId} changed to ${nextStatus}.`
-        : `Status reservasi ${bk.bookingId} diubah ke ${nextStatus}.`
+      `Status reservasi ${bk.bookingId} diubah ke ${nextStatus}.`
     );
     await loadOverview();
   } catch (err) {
@@ -114,7 +114,7 @@ async function changeBookingStatus(bk, nextStatus) {
 
 async function handleLogout() {
   await logout();
-  showToast(isEn.value ? 'Signed out.' : 'Anda telah keluar dari sesi.', 'info');
+  showToast('Anda telah keluar dari sesi.', 'info');
   router.push('/');
 }
 
@@ -131,7 +131,7 @@ onMounted(loadOverview);
           <div class="brand__text">
             <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
             <span class="brand__sub" style="color: #f6cfa9;">
-              {{ isEn ? 'Admin Operations' : 'Konsol Pengelola' }}
+              {{ 'Konsol Pengelola' }}
             </span>
           </div>
         </RouterLink>
@@ -155,7 +155,7 @@ onMounted(loadOverview);
           @click="activeSection = 'overview'"
         >
           <LayoutDashboard :size="17" />
-          <span>{{ isEn ? 'Ecosystem Overview' : 'Ringkasan Ekosistem' }}</span>
+          <span>{{ 'Ringkasan Ekosistem' }}</span>
         </button>
 
         <button
@@ -165,7 +165,7 @@ onMounted(loadOverview);
           @click="activeSection = 'umkm'"
         >
           <Store :size="17" />
-          <span>{{ isEn ? 'UMKM Moderation' : 'Moderasi Mitra UMKM' }}</span>
+          <span>{{ 'Moderasi Mitra UMKM' }}</span>
           <span v-if="overview?.stats?.pendingUmkm > 0" class="ws-nav__badge ws-nav__badge--warn">
             {{ overview.stats.pendingUmkm }}
           </span>
@@ -178,7 +178,7 @@ onMounted(loadOverview);
           @click="activeSection = 'bookings'"
         >
           <Ticket :size="17" />
-          <span>{{ isEn ? 'Reservations & Passes' : 'Reservasi & E-Kupon' }}</span>
+          <span>{{ 'Reservasi & E-Kupon' }}</span>
           <span v-if="overview?.stats?.totalBookings" class="ws-nav__badge">
             {{ overview.stats.totalBookings }}
           </span>
@@ -186,12 +186,12 @@ onMounted(loadOverview);
       </nav>
 
       <div class="ws-sidebar__section-label ws-sidebar__section-label--dark">
-        {{ isEn ? 'Shortcuts' : 'Pintasan' }}
+        {{ 'Pintasan' }}
       </div>
       <div class="ws-nav">
         <RouterLink to="/" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />
-          <span>{{ isEn ? 'View Public Atlas' : 'Lihat Situs Publik' }}</span>
+          <span>{{ 'Lihat Situs Publik' }}</span>
         </RouterLink>
       </div>
 
@@ -210,17 +210,15 @@ onMounted(loadOverview);
           <h1 class="ws-topbar__title">
             {{
               activeSection === 'overview'
-                ? isEn ? 'Operations Command Center' : 'Pusat Operasional & Moderasi'
+                ? 'Pusat Operasional & Moderasi'
                 : activeSection === 'umkm'
-                  ? isEn ? 'UMKM Partner Verification' : 'Moderasi & Verifikasi Mitra UMKM'
-                  : isEn ? 'Reservations & Travel Pass Queue' : 'Manajemen Reservasi & E-Kupon'
+                  ? 'Moderasi & Verifikasi Mitra UMKM'
+                  : 'Manajemen Reservasi & E-Kupon'
             }}
           </h1>
           <p class="ws-topbar__sub">
             {{
-              isEn
-                ? 'Review merchant submissions, oversee corridor reservations, and monitor coverage across 5 DIY regencies.'
-                : 'Tinjau pendaftar mitra UMKM, pantau reservasi koridor, dan jaga kualitas sebaran destinasi 5 kabupaten.'
+              'Tinjau pendaftar mitra UMKM, pantau reservasi koridor, dan jaga kualitas sebaran destinasi 5 kabupaten.'
             }}
           </p>
         </div>
@@ -228,7 +226,7 @@ onMounted(loadOverview);
         <div class="ws-topbar__actions">
           <button v-if="isAdmin" type="button" class="btn btn--outline btn--sm" @click="loadOverview">
             <RefreshCw :size="14" />
-            {{ isEn ? 'Refresh Data' : 'Muat Ulang Data' }}
+            {{ 'Muat Ulang Data' }}
           </button>
         </div>
       </header>
@@ -239,12 +237,12 @@ onMounted(loadOverview);
         </div>
 
         <div v-else-if="!isAdmin" class="form-card" style="max-width: 560px;">
-          <h2>{{ isEn ? 'Restricted Admin Access' : 'Akses Terbatas Khusus Pengelola' }}</h2>
+          <h2>{{ 'Akses Terbatas Khusus Pengelola' }}</h2>
           <p style="color: var(--ink-secondary); margin-top: 0.5rem;">
-            {{ isEn ? 'Sign in with an Admin account to access moderation tools.' : 'Silakan masuk menggunakan akun Admin untuk mengelola verifikasi mitra dan reservasi.' }}
+            {{ 'Silakan masuk menggunakan akun Admin untuk mengelola verifikasi mitra dan reservasi.' }}
           </p>
           <RouterLink to="/login" class="btn btn--primary" style="margin-top: 1.25rem;">
-            {{ isEn ? 'Sign In as Admin' : 'Masuk Akun Admin' }}
+            {{ 'Masuk Akun Admin' }}
           </RouterLink>
         </div>
 
@@ -254,24 +252,24 @@ onMounted(loadOverview);
           <!-- KPI Cards (Always visible at top or in overview) -->
           <div class="stat-grid">
             <div class="stat-card">
-              <div class="stat-card__label">{{ isEn ? 'DIY Destinations' : 'Destinasi 5 DIY' }}</div>
+              <div class="stat-card__label">{{ 'Destinasi 5 DIY' }}</div>
               <div class="stat-card__value">{{ overview.stats.totalWisata }}</div>
-              <div class="stat-card__sub">{{ overview.stats.totalPaket }} {{ isEn ? 'curated packages' : 'paket wisata aktif' }}</div>
+              <div class="stat-card__sub">{{ overview.stats.totalPaket }} {{ 'paket wisata aktif' }}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card__label">{{ isEn ? 'Verified UMKM' : 'UMKM Terverifikasi' }}</div>
+              <div class="stat-card__label">{{ 'UMKM Terverifikasi' }}</div>
               <div class="stat-card__value" style="color: var(--accent-teal);">{{ overview.stats.verifiedUmkm }}</div>
-              <div class="stat-card__sub">{{ isEn ? 'of' : 'dari' }} {{ overview.stats.totalUmkm }} {{ isEn ? 'total outlets' : 'total gerai' }}</div>
+              <div class="stat-card__sub">{{ 'dari' }} {{ overview.stats.totalUmkm }} {{ 'total gerai' }}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card__label">{{ isEn ? 'Pending Moderation' : 'Menunggu Verifikasi' }}</div>
+              <div class="stat-card__label">{{ 'Menunggu Verifikasi' }}</div>
               <div class="stat-card__value" style="color: var(--accent-terracotta);">{{ overview.stats.pendingUmkm }}</div>
-              <div class="stat-card__sub">{{ isEn ? 'requires review' : 'perlu tinjauan admin' }}</div>
+              <div class="stat-card__sub">{{ 'perlu tinjauan admin' }}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-card__label">{{ isEn ? 'Active Reservations' : 'Total Reservasi' }}</div>
+              <div class="stat-card__label">{{ 'Total Reservasi' }}</div>
               <div class="stat-card__value">{{ overview.stats.totalBookings }}</div>
-              <div class="stat-card__sub">{{ isEn ? 'Travel Passes issued' : 'E-Kupon terbit aktif' }}</div>
+              <div class="stat-card__sub">{{ 'E-Kupon terbit aktif' }}</div>
             </div>
           </div>
 
@@ -279,11 +277,11 @@ onMounted(loadOverview);
           <template v-if="activeSection === 'overview'">
             <div v-if="overview.stats.byKabupaten" class="form-card" style="padding: 1.25rem 1.5rem;">
               <h2 style="font-size: 1.15rem; margin-bottom: 0.85rem;">
-                {{ isEn ? 'Destination Coverage Across 5 Regencies' : 'Sebaran Destinasi per Kabupaten/Kota' }}
+                {{ 'Sebaran Destinasi per Kabupaten/Kota' }}
               </h2>
               <div class="chip-bar" style="margin-top: 0;">
                 <span v-for="(cnt, kab) in overview.stats.byKabupaten" :key="kab" class="badge badge--vibe mono">
-                  {{ kab }}: {{ cnt }} {{ isEn ? 'places' : 'destinasi' }}
+                  {{ kab }}: {{ cnt }} {{ 'destinasi' }}
                 </span>
               </div>
             </div>
@@ -291,14 +289,14 @@ onMounted(loadOverview);
             <div class="ws-two-col">
               <div class="form-card">
                 <div class="ws-card-head">
-                  <h2>{{ isEn ? 'Pending UMKM Queue' : 'Antrean Verifikasi UMKM' }}</h2>
+                  <h2>{{ 'Antrean Verifikasi UMKM' }}</h2>
                   <button type="button" class="btn btn--outline btn--sm" @click="activeSection = 'umkm'; umkmFilter = 'pending'">
-                    {{ isEn ? 'Open All' : 'Kelola Semua' }}
+                    {{ 'Kelola Semua' }}
                   </button>
                 </div>
                 <div v-if="pendingUmkmList.length === 0" class="ws-empty">
                   <CheckCircle2 :size="30" style="color: var(--accent-teal); margin-inline: auto;" />
-                  <p>{{ isEn ? 'All merchant outlets are verified!' : 'Semua gerai mitra sudah terverifikasi.' }}</p>
+                  <p>{{ 'Semua gerai mitra sudah terverifikasi.' }}</p>
                 </div>
                 <div v-else class="ws-list">
                   <div v-for="u in pendingUmkmList" :key="u.id" class="ws-booking-row">
@@ -309,11 +307,11 @@ onMounted(loadOverview);
                     <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
                       <button type="button" class="btn btn--teal btn--sm" @click="setUmkmStatus(u, 'verified')">
                         <CheckCircle2 :size="14" />
-                        {{ isEn ? 'Approve' : 'Setujui' }}
+                        {{ 'Setujui' }}
                       </button>
                       <button type="button" class="btn btn--outline btn--sm" @click="setUmkmStatus(u, 'rejected')">
                         <XCircle :size="14" />
-                        {{ isEn ? 'Reject' : 'Tolak' }}
+                        {{ 'Tolak' }}
                       </button>
                     </div>
                   </div>
@@ -322,9 +320,9 @@ onMounted(loadOverview);
 
               <div class="form-card">
                 <div class="ws-card-head">
-                  <h2>{{ isEn ? 'Latest Reservations' : 'Reservasi Terbaru' }}</h2>
+                  <h2>{{ 'Reservasi Terbaru' }}</h2>
                   <button type="button" class="btn btn--outline btn--sm" @click="activeSection = 'bookings'">
-                    {{ isEn ? 'Open Table' : 'Lihat Tabel' }}
+                    {{ 'Lihat Tabel' }}
                   </button>
                 </div>
                 <div class="ws-list">
@@ -353,17 +351,17 @@ onMounted(loadOverview);
                   type="search"
                   class="field__input"
                   style="padding-left: 2.4rem;"
-                  :placeholder="isEn ? 'Search outlet name, regency, or promo...' : 'Cari nama gerai, kabupaten, atau kode promo...'"
+                  :placeholder="'Cari nama gerai, kabupaten, atau kode promo...'"
                 />
               </div>
 
               <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
                 <button
                   v-for="tab in [
-                    { id: 'all', label: isEn ? 'All' : 'Semua' },
+                    { id: 'all', label: 'Semua' },
                     { id: 'pending', label: `Pending (${overview.stats.pendingUmkm || 0})` },
                     { id: 'verified', label: `Verified (${overview.stats.verifiedUmkm || 0})` },
-                    { id: 'rejected', label: `${isEn ? 'Rejected' : 'Ditolak'} (${overview.stats.rejectedUmkm || 0})` }
+                    { id: 'rejected', label: `${'Ditolak'} (${overview.stats.rejectedUmkm || 0})` }
                   ]"
                   :key="tab.id"
                   type="button"
@@ -380,19 +378,19 @@ onMounted(loadOverview);
               <table class="editorial-table">
                 <thead>
                   <tr>
-                    <th>{{ isEn ? 'Code' : 'Kode' }}</th>
-                    <th>{{ isEn ? 'Outlet & Signature' : 'Nama Usaha & Menu' }}</th>
-                    <th>{{ isEn ? 'Regency' : 'Kabupaten' }}</th>
-                    <th>{{ isEn ? 'Category' : 'Kategori' }}</th>
+                    <th>{{ 'Kode' }}</th>
+                    <th>{{ 'Nama Usaha & Menu' }}</th>
+                    <th>{{ 'Kabupaten' }}</th>
+                    <th>{{ 'Kategori' }}</th>
                     <th>Promo</th>
                     <th>Status</th>
-                    <th>{{ isEn ? 'Action' : 'Aksi' }}</th>
+                    <th>{{ 'Aksi' }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="filteredUmkm.length === 0">
                     <td colspan="7" style="text-align: center; padding: 2rem; color: var(--ink-muted);">
-                      {{ isEn ? 'No outlets match your search.' : 'Tidak ada gerai yang cocok dengan pencarian.' }}
+                      {{ 'Tidak ada gerai yang cocok dengan pencarian.' }}
                     </td>
                   </tr>
                   <tr v-for="u in filteredUmkm" :key="u.id">
@@ -417,10 +415,10 @@ onMounted(loadOverview);
                       >
                         {{
                           u.status === 'verified'
-                            ? isEn ? 'Approved' : 'Disetujui'
+                            ? 'Disetujui'
                             : u.status === 'rejected'
-                              ? isEn ? 'Rejected' : 'Ditolak'
-                              : isEn ? 'Pending' : 'Menunggu'
+                              ? 'Ditolak'
+                              : 'Menunggu'
                         }}
                       </span>
                     </td>
@@ -433,7 +431,7 @@ onMounted(loadOverview);
                           @click="setUmkmStatus(u, 'verified')"
                         >
                           <CheckCircle2 :size="14" />
-                          {{ isEn ? 'Approve' : 'Setujui' }}
+                          {{ 'Setujui' }}
                         </button>
                         <button
                           v-if="u.status === 'pending'"
@@ -442,7 +440,7 @@ onMounted(loadOverview);
                           @click="setUmkmStatus(u, 'rejected')"
                         >
                           <XCircle :size="14" />
-                          {{ isEn ? 'Reject' : 'Tolak' }}
+                          {{ 'Tolak' }}
                         </button>
                         <button
                           v-if="u.status === 'verified'"
@@ -451,7 +449,7 @@ onMounted(loadOverview);
                           @click="setUmkmStatus(u, 'pending')"
                         >
                           <Clock :size="14" />
-                          {{ isEn ? 'Hold' : 'Tahan' }}
+                          {{ 'Tahan' }}
                         </button>
                       </div>
                     </td>
@@ -471,7 +469,7 @@ onMounted(loadOverview);
                   type="search"
                   class="field__input"
                   style="padding-left: 2.4rem;"
-                  :placeholder="isEn ? 'Search coupon, guest name, or package...' : 'Cari kode kupon, pemesan, atau paket...'"
+                  :placeholder="'Cari kode kupon, pemesan, atau paket...'"
                 />
               </div>
 
@@ -484,7 +482,7 @@ onMounted(loadOverview);
                   :class="{ 'is-active': bookingFilter === st }"
                   @click="bookingFilter = st"
                 >
-                  {{ st === 'all' ? (isEn ? 'All' : 'Semua') : localizeBookingStatus(st) }}
+                  {{ st === 'all' ? ('Semua') : localizeBookingStatus(st) }}
                 </button>
               </div>
             </div>
@@ -493,18 +491,18 @@ onMounted(loadOverview);
               <table class="editorial-table">
                 <thead>
                   <tr>
-                    <th>{{ isEn ? 'Booking / Coupon' : 'Booking / Kupon' }}</th>
-                    <th>{{ isEn ? 'Guest' : 'Pemesan' }}</th>
-                    <th>{{ isEn ? 'Package' : 'Paket Wisata' }}</th>
-                    <th>{{ isEn ? 'Date & Group' : 'Tanggal & Pax' }}</th>
-                    <th>{{ isEn ? 'Total' : 'Total Paket' }}</th>
+                    <th>{{ 'Booking / Kupon' }}</th>
+                    <th>{{ 'Pemesan' }}</th>
+                    <th>{{ 'Paket Wisata' }}</th>
+                    <th>{{ 'Tanggal & Pax' }}</th>
+                    <th>{{ 'Total Paket' }}</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="filteredBookings.length === 0">
                     <td colspan="6" style="text-align: center; padding: 2rem; color: var(--ink-muted);">
-                      {{ isEn ? 'No matching reservations.' : 'Belum ada reservasi yang cocok.' }}
+                      {{ 'Belum ada reservasi yang cocok.' }}
                     </td>
                   </tr>
                   <tr v-for="bk in filteredBookings" :key="bk.bookingId">
@@ -523,7 +521,7 @@ onMounted(loadOverview);
                         <span v-if="bk.includeGuide && bk.guide"> · Guide: {{ bk.guide.nama }}</span>
                       </div>
                     </td>
-                    <td class="mono">{{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ isEn ? 'pax' : 'org' }}</td>
+                    <td class="mono">{{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }}</td>
                     <td class="mono">{{ formatRupiahStrict(bk.totalEstimasi) }}</td>
                     <td>
                       <select

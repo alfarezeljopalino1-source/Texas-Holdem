@@ -23,7 +23,7 @@ import UmkmCard from '../components/UmkmCard.vue';
 
 const router = useRouter();
 const { user, isMitra, isAdmin, refreshAuth, logout } = useAuth();
-const { isEn, localizeUmkmCategory, localizeBookingStatus } = useI18n();
+const { localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('stores'); // 'stores' | 'add' | 'activity'
@@ -73,14 +73,14 @@ const previewNewUmkm = computed(() => {
   const disc = Number(newForm.value.diskonKupon || 15);
   return {
     id: 'preview',
-    nama: newForm.value.nama || (isEn.value ? 'Your Outlet Name' : 'Nama Gerai Anda'),
+    nama: newForm.value.nama || ('Nama Gerai Anda'),
     kategori: newForm.value.kategori,
     kabupaten: selectedWisata.value?.kabupaten || 'Kota Yogyakarta',
     namaWisata: selectedWisata.value?.nama || 'Keraton Yogyakarta',
     jarakMeter: 350,
     walkingMinutes: 4,
-    alamat: newForm.value.alamat || (isEn.value ? 'Complete outlet address' : 'Alamat lengkap gerai Anda'),
-    menuAndalan: newForm.value.menuAndalan || (isEn.value ? 'Signature menu or product' : 'Menu atau produk unggulan'),
+    alamat: newForm.value.alamat || ('Alamat lengkap gerai Anda'),
+    menuAndalan: newForm.value.menuAndalan || ('Menu atau produk unggulan'),
     hargaRataRata: Number(newForm.value.hargaRataRata || 25000),
     diskonKupon: `${disc}%`,
     kodePromo: `${cleanPrefix}${disc}`,
@@ -135,7 +135,7 @@ async function saveEdit() {
       method: 'PATCH',
       body: editForm.value
     });
-    showToast(isEn.value ? 'Outlet updated successfully!' : 'Profil gerai berhasil diperbarui!');
+    showToast('Profil gerai berhasil diperbarui!');
     editingUmkm.value = null;
     await loadData();
   } catch (err) {
@@ -157,9 +157,7 @@ async function submitNewStore() {
       }
     });
     showToast(
-      isEn.value
-        ? 'Outlet submitted and awaiting Admin approval!'
-        : 'Pengajuan gerai baru terkirim & menunggu persetujuan Admin!'
+      'Pengajuan gerai baru terkirim & menunggu persetujuan Admin!'
     );
     newForm.value.nama = '';
     newForm.value.alamat = '';
@@ -176,7 +174,7 @@ async function submitNewStore() {
 
 async function handleLogout() {
   await logout();
-  showToast(isEn.value ? 'Signed out.' : 'Anda telah keluar dari sesi.', 'info');
+  showToast('Anda telah keluar dari sesi.', 'info');
   router.push('/');
 }
 
@@ -193,7 +191,7 @@ onMounted(loadData);
           <div class="brand__text">
             <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
             <span class="brand__sub" style="color: rgba(248,246,241,0.75);">
-              {{ isEn ? 'UMKM Partner Hub' : 'Portal Mitra UMKM' }}
+              {{ 'Portal Mitra UMKM' }}
             </span>
           </div>
         </RouterLink>
@@ -217,7 +215,7 @@ onMounted(loadData);
           @click="activeTab = 'stores'"
         >
           <Store :size="17" />
-          <span>{{ isEn ? 'My Outlets' : 'Gerai Saya' }}</span>
+          <span>{{ 'Gerai Saya' }}</span>
           <span v-if="overview.umkm?.length" class="ws-nav__badge">{{ overview.umkm.length }}</span>
         </button>
 
@@ -228,7 +226,7 @@ onMounted(loadData);
           @click="activeTab = 'add'"
         >
           <PlusCircle :size="17" />
-          <span>{{ isEn ? 'Add New Outlet' : 'Tambah Gerai Baru' }}</span>
+          <span>{{ 'Tambah Gerai Baru' }}</span>
         </button>
 
         <button
@@ -238,21 +236,21 @@ onMounted(loadData);
           @click="activeTab = 'activity'"
         >
           <Tag :size="17" />
-          <span>{{ isEn ? 'Promo & Regional Trips' : 'Kupon & Aktivitas Wilayah' }}</span>
+          <span>{{ 'Kupon & Aktivitas Wilayah' }}</span>
         </button>
       </nav>
 
       <div class="ws-sidebar__section-label ws-sidebar__section-label--dark">
-        {{ isEn ? 'Shortcuts' : 'Pintasan' }}
+        {{ 'Pintasan' }}
       </div>
       <div class="ws-nav">
         <RouterLink to="/beranda?tab=umkm" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />
-          <span>{{ isEn ? 'Public UMKM Directory' : 'Lihat Direktori Publik' }}</span>
+          <span>{{ 'Lihat Direktori Publik' }}</span>
         </RouterLink>
         <RouterLink v-if="isAdmin" to="/admin" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />
-          <span>{{ isEn ? 'Admin Console' : 'Konsol Admin' }}</span>
+          <span>{{ 'Konsol Admin' }}</span>
         </RouterLink>
       </div>
 
@@ -269,13 +267,11 @@ onMounted(loadData);
       <header class="ws-topbar no-print">
         <div>
           <h1 class="ws-topbar__title">
-            {{ isEn ? 'UMKM Partner Workspace' : 'Ruang Kerja Mitra UMKM Ring-1' }}
+            {{ 'Ruang Kerja Mitra UMKM Ring-1' }}
           </h1>
           <p class="ws-topbar__sub">
             {{
-              isEn
-                ? 'Manage your store menu, opening hours, E-Coupon promo codes, and visibility around Yogyakarta landmarks.'
-                : 'Kelola profil gerai, menu andalan, jam buka, dan kode promo E-Kupon untuk wisatawan sekitar destinasi.'
+              'Kelola profil gerai, menu andalan, jam buka, dan kode promo E-Kupon untuk wisatawan sekitar destinasi.'
             }}
           </p>
         </div>
@@ -283,23 +279,23 @@ onMounted(loadData);
         <div class="ws-topbar__actions">
           <button type="button" class="btn btn--outline btn--sm" @click="loadData">
             <RefreshCw :size="14" />
-            {{ isEn ? 'Refresh' : 'Muat Ulang' }}
+            {{ 'Muat Ulang' }}
           </button>
           <button type="button" class="btn btn--primary btn--sm" @click="activeTab = 'add'">
             <PlusCircle :size="14" />
-            {{ isEn ? 'Add Outlet' : 'Tambah Gerai' }}
+            {{ 'Tambah Gerai' }}
           </button>
         </div>
       </header>
 
       <div v-if="!isMitra && !isAdmin" class="ws-content">
         <div class="form-card" style="max-width: 560px;">
-          <h2>{{ isEn ? 'Partner Access Required' : 'Akses Khusus Mitra UMKM' }}</h2>
+          <h2>{{ 'Akses Khusus Mitra UMKM' }}</h2>
           <p style="color: var(--ink-secondary); margin-top: 0.5rem;">
-            {{ isEn ? 'Please sign in with a Mitra UMKM account to manage merchant outlets.' : 'Silakan masuk dengan akun Mitra UMKM untuk mengelola gerai usaha Anda.' }}
+            {{ 'Silakan masuk dengan akun Mitra UMKM untuk mengelola gerai usaha Anda.' }}
           </p>
           <RouterLink to="/paspor" class="btn btn--primary" style="margin-top: 1.25rem;">
-            {{ isEn ? 'Go to Traveler Passport' : 'Ke Paspor Wisatawan' }}
+            {{ 'Ke Paspor Wisatawan' }}
           </RouterLink>
         </div>
       </div>
@@ -314,24 +310,24 @@ onMounted(loadData);
         <!-- KPI Cards -->
         <div class="stat-grid">
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Your Outlets' : 'Total Gerai Anda' }}</div>
+            <div class="stat-card__label">{{ 'Total Gerai Anda' }}</div>
             <div class="stat-card__value">{{ overview.stats.totalGerai || 0 }}</div>
-            <div class="stat-card__sub">{{ isEn ? 'registered in Ring-1' : 'terdaftar di lingkar wisata' }}</div>
+            <div class="stat-card__sub">{{ 'terdaftar di lingkar wisata' }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Live & Verified' : 'Aktif Terverifikasi' }}</div>
+            <div class="stat-card__label">{{ 'Aktif Terverifikasi' }}</div>
             <div class="stat-card__value" style="color: var(--accent-teal);">{{ overview.stats.verifiedGerai || 0 }}</div>
-            <div class="stat-card__sub">{{ isEn ? 'visible on map' : 'tayang di peta & katalog' }}</div>
+            <div class="stat-card__sub">{{ 'tayang di peta & katalog' }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Pending Review' : 'Menunggu Verifikasi' }}</div>
+            <div class="stat-card__label">{{ 'Menunggu Verifikasi' }}</div>
             <div class="stat-card__value" style="color: var(--accent-terracotta);">{{ overview.stats.pendingGerai || 0 }}</div>
-            <div class="stat-card__sub">{{ isEn ? 'under moderation' : 'dalam tinjauan admin' }}</div>
+            <div class="stat-card__sub">{{ 'dalam tinjauan admin' }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Avg Coupon Discount' : 'Rata-rata Diskon' }}</div>
+            <div class="stat-card__label">{{ 'Rata-rata Diskon' }}</div>
             <div class="stat-card__value">{{ overview.stats.avgDiskon || 0 }}%</div>
-            <div class="stat-card__sub">{{ overview.stats.relatedBookingsCount || 0 }} {{ isEn ? 'regional bookings' : 'reservasi wilayah' }}</div>
+            <div class="stat-card__sub">{{ overview.stats.relatedBookingsCount || 0 }} {{ 'reservasi wilayah' }}</div>
           </div>
         </div>
 
@@ -342,25 +338,25 @@ onMounted(loadData);
             <div class="ws-card-head">
               <div>
                 <h2 style="font-size: 1.35rem;">
-                  {{ isEn ? 'Edit Outlet' : 'Ubah Profil Gerai' }}: {{ editingUmkm.nama }}
+                  {{ 'Ubah Profil Gerai' }}: {{ editingUmkm.nama }}
                 </h2>
                 <p style="font-size: 0.84rem; color: var(--ink-muted);">
-                  {{ isEn ? 'Promo code updates automatically when you change the discount or outlet name.' : 'Kode promo akan diperbarui otomatis sesuai nama gerai dan persentase diskon.' }}
+                  {{ 'Kode promo akan diperbarui otomatis sesuai nama gerai dan persentase diskon.' }}
                 </p>
               </div>
               <button type="button" class="btn btn--outline btn--sm" @click="editingUmkm = null">
-                {{ isEn ? 'Cancel' : 'Batal' }}
+                {{ 'Batal' }}
               </button>
             </div>
 
             <form @submit.prevent="saveEdit" style="display: grid; gap: 1rem; margin-top: 1rem;">
               <div class="form-grid-2">
                 <div class="field">
-                  <label class="field__label">{{ isEn ? 'Outlet Name' : 'Nama Usaha' }}</label>
+                  <label class="field__label">{{ 'Nama Usaha' }}</label>
                   <input v-model="editForm.nama" type="text" required class="field__input" />
                 </div>
                 <div class="field">
-                  <label class="field__label">{{ isEn ? 'Category' : 'Kategori' }}</label>
+                  <label class="field__label">{{ 'Kategori' }}</label>
                   <select v-model="editForm.kategori" class="field__select">
                     <option value="Kuliner">{{ localizeUmkmCategory('Kuliner') }}</option>
                     <option value="Kerajinan">{{ localizeUmkmCategory('Kerajinan') }}</option>
@@ -371,22 +367,22 @@ onMounted(loadData);
 
               <div class="form-grid-2">
                 <div class="field">
-                  <label class="field__label">{{ isEn ? 'Signature Item / Menu' : 'Menu / Produk Andalan' }}</label>
+                  <label class="field__label">{{ 'Menu / Produk Andalan' }}</label>
                   <input v-model="editForm.menuAndalan" type="text" required class="field__input" />
                 </div>
                 <div class="field">
-                  <label class="field__label">{{ isEn ? 'Opening Hours' : 'Jam Operasional' }}</label>
+                  <label class="field__label">{{ 'Jam Operasional' }}</label>
                   <input v-model="editForm.jamBuka" type="text" required class="field__input" />
                 </div>
               </div>
 
               <div class="form-grid-3">
                 <div class="field">
-                  <label class="field__label">{{ isEn ? 'Avg Price (IDR)' : 'Harga Rata-Rata (Rp)' }}</label>
+                  <label class="field__label">{{ 'Harga Rata-Rata (Rp)' }}</label>
                   <input v-model.number="editForm.hargaRataRata" type="number" min="5000" step="1000" class="field__input" />
                 </div>
                 <div class="field">
-                  <label class="field__label">{{ isEn ? 'E-Coupon Discount (%)' : 'Diskon E-Kupon (%)' }}</label>
+                  <label class="field__label">{{ 'Diskon E-Kupon (%)' }}</label>
                   <input v-model.number="editForm.diskonKupon" type="number" min="5" max="50" class="field__input" />
                 </div>
                 <div class="field">
@@ -396,13 +392,13 @@ onMounted(loadData);
               </div>
 
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Address' : 'Alamat Gerai' }}</label>
+                <label class="field__label">{{ 'Alamat Gerai' }}</label>
                 <input v-model="editForm.alamat" type="text" required class="field__input" />
               </div>
 
               <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
                 <button type="submit" class="btn btn--teal" :disabled="editSaving">
-                  {{ editSaving ? (isEn ? 'Saving...' : 'Menyimpan...') : isEn ? 'Save Changes' : 'Simpan Perubahan' }}
+                  {{ editSaving ? ('Menyimpan...') : 'Simpan Perubahan' }}
                 </button>
               </div>
             </form>
@@ -410,10 +406,10 @@ onMounted(loadData);
 
           <div v-if="!overview.umkm || overview.umkm.length === 0" class="form-card ws-empty">
             <Store :size="36" style="opacity: 0.4; margin-inline: auto;" />
-            <h3>{{ isEn ? 'No Outlets Registered Yet' : 'Belum Ada Gerai Terdaftar' }}</h3>
-            <p>{{ isEn ? 'Register your culinary stall, craft workshop, or souvenir shop to reach travelers.' : 'Daftarkan warung kuliner, studio kerajinan, atau toko oleh-oleh Anda agar muncul di peta wisata.' }}</p>
+            <h3>{{ 'Belum Ada Gerai Terdaftar' }}</h3>
+            <p>{{ 'Daftarkan warung kuliner, studio kerajinan, atau toko oleh-oleh Anda agar muncul di peta wisata.' }}</p>
             <button type="button" class="btn btn--primary" @click="activeTab = 'add'">
-              {{ isEn ? 'Add First Outlet' : 'Daftarkan Gerai Pertama' }}
+              {{ 'Daftarkan Gerai Pertama' }}
             </button>
           </div>
 
@@ -435,16 +431,16 @@ onMounted(loadData);
                   <Clock v-else :size="12" />
                   {{
                     u.status === 'verified'
-                      ? isEn ? 'Verified & Live' : 'Disetujui & Tayang'
+                      ? 'Disetujui & Tayang'
                       : u.status === 'rejected'
-                        ? isEn ? 'Rejected — Edit to Resubmit' : 'Ditolak (Ubah untuk Ajukan Ulang)'
-                        : isEn ? 'Pending Admin Approval' : 'Menunggu Persetujuan Admin'
+                        ? 'Ditolak (Ubah untuk Ajukan Ulang)'
+                        : 'Menunggu Persetujuan Admin'
                   }}
                 </span>
 
                 <button type="button" class="btn btn--outline btn--sm" @click="startEdit(u)">
                   <Edit3 :size="13" />
-                  {{ isEn ? 'Edit' : 'Ubah' }}
+                  {{ 'Ubah' }}
                 </button>
               </div>
               <UmkmCard :umkm="u" />
@@ -455,16 +451,16 @@ onMounted(loadData);
         <!-- TAB 2: Add New Outlet -->
         <div v-else-if="activeTab === 'add'" class="mitra-layout">
           <form class="form-card" @submit.prevent="submitNewStore" style="display: grid; gap: 1rem;">
-            <h2 style="font-size: 1.45rem;">{{ isEn ? 'Register New Ring-1 Outlet' : 'Daftarkan Gerai UMKM Baru' }}</h2>
+            <h2 style="font-size: 1.45rem;">{{ 'Daftarkan Gerai UMKM Baru' }}</h2>
             <div v-if="addError" class="alert alert--error">{{ addError }}</div>
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Outlet Name *' : 'Nama Gerai / Usaha *' }}</label>
+                <label class="field__label">{{ 'Nama Gerai / Usaha *' }}</label>
                 <input v-model="newForm.nama" type="text" required class="field__input" placeholder="Contoh: Kopi Merapi Mbah Karto" />
               </div>
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Category *' : 'Kategori Usaha *' }}</label>
+                <label class="field__label">{{ 'Kategori Usaha *' }}</label>
                 <select v-model="newForm.kategori" class="field__select">
                   <option value="Kuliner">{{ localizeUmkmCategory('Kuliner') }}</option>
                   <option value="Kerajinan">{{ localizeUmkmCategory('Kerajinan') }}</option>
@@ -474,7 +470,7 @@ onMounted(loadData);
             </div>
 
             <div class="field">
-              <label class="field__label">{{ isEn ? 'Nearest Landmark *' : 'Destinasi Wisata Rujukan *' }}</label>
+              <label class="field__label">{{ 'Destinasi Wisata Rujukan *' }}</label>
               <select v-model="newForm.wisataId" class="field__select">
                 <optgroup v-for="group in groupedWisata" :key="group.kabupaten" :label="`${group.kabupaten} (${group.items.length})`">
                   <option v-for="w in group.items" :key="w.id" :value="w.id">{{ w.nama }} — {{ w.koridor }}</option>
@@ -483,39 +479,39 @@ onMounted(loadData);
             </div>
 
             <div class="field">
-              <label class="field__label">{{ isEn ? 'Full Address *' : 'Alamat Lengkap Gerai *' }}</label>
+              <label class="field__label">{{ 'Alamat Lengkap Gerai *' }}</label>
               <input v-model="newForm.alamat" type="text" required class="field__input" placeholder="Jl. Wijilan No. 18, Kraton, Yogyakarta" />
             </div>
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Signature Menu / Product *' : 'Menu / Produk Andalan *' }}</label>
+                <label class="field__label">{{ 'Menu / Produk Andalan *' }}</label>
                 <input v-model="newForm.menuAndalan" type="text" required class="field__input" placeholder="Contoh: Gudeg Kendil" />
               </div>
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Opening Hours' : 'Jam Operasional' }}</label>
+                <label class="field__label">{{ 'Jam Operasional' }}</label>
                 <input v-model="newForm.jamBuka" type="text" class="field__input" placeholder="08.00 - 20.00 WIB" />
               </div>
             </div>
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Avg Price (IDR)' : 'Harga Rata-Rata (Rp)' }}</label>
+                <label class="field__label">{{ 'Harga Rata-Rata (Rp)' }}</label>
                 <input v-model.number="newForm.hargaRataRata" type="number" min="5000" step="1000" class="field__input" />
               </div>
               <div class="field">
-                <label class="field__label">{{ isEn ? 'E-Coupon Discount (%)' : 'Diskon E-Kupon (%)' }}</label>
+                <label class="field__label">{{ 'Diskon E-Kupon (%)' }}</label>
                 <input v-model.number="newForm.diskonKupon" type="number" min="5" max="50" class="field__input" />
               </div>
             </div>
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label">{{ isEn ? 'WhatsApp (10–15 digits) *' : 'Nomor WhatsApp (10–15 digit) *' }}</label>
+                <label class="field__label">{{ 'Nomor WhatsApp (10–15 digit) *' }}</label>
                 <input v-model="newForm.noWa" type="tel" required class="field__input" placeholder="081234567890" />
               </div>
               <div class="field">
-                <label class="field__label">{{ isEn ? 'Google Maps Link *' : 'Tautan Google Maps *' }}</label>
+                <label class="field__label">{{ 'Tautan Google Maps *' }}</label>
                 <input v-model="newForm.googleMapsUrl" type="url" required class="field__input" placeholder="https://maps.google.com/?q=-7.8052,110.3642" />
               </div>
             </div>
@@ -523,14 +519,14 @@ onMounted(loadData);
             <button type="submit" class="btn btn--primary btn--full" :disabled="addSubmitting">
               {{
                 addSubmitting
-                  ? isEn ? 'Submitting for review...' : 'Mengirim pengajuan...'
-                  : isEn ? 'Submit Outlet for Admin Approval' : 'Ajukan Gerai (Menunggu Persetujuan Admin)'
+                  ? 'Mengirim pengajuan...'
+                  : 'Ajukan Gerai (Menunggu Persetujuan Admin)'
               }}
             </button>
           </form>
 
           <aside style="display: grid; gap: 1rem;">
-            <h3 style="font-size: 1.25rem;">{{ isEn ? 'Live Store Card Preview' : 'Pratinjau Kartu Gerai' }}</h3>
+            <h3 style="font-size: 1.25rem;">{{ 'Pratinjau Kartu Gerai' }}</h3>
             <UmkmCard :umkm="previewNewUmkm" :context-destination="selectedWisata?.nama || 'Yogyakarta'" />
           </aside>
         </div>
@@ -538,20 +534,20 @@ onMounted(loadData);
         <!-- TAB 3: Promo & Regional Trips -->
         <div v-else class="form-card">
           <h2 style="font-size: 1.4rem; margin-bottom: 1rem;">
-            {{ isEn ? 'Active Travel Passes in Your Regency' : 'Reservasi Wisatawan di Wilayah Gerai Anda' }}
+            {{ 'Reservasi Wisatawan di Wilayah Gerai Anda' }}
           </h2>
           <div v-if="!overview.relatedBookings || overview.relatedBookings.length === 0" class="ws-empty">
             <Ticket :size="32" style="opacity: 0.4; margin-inline: auto;" />
-            <p>{{ isEn ? 'No bookings in your regency yet.' : 'Belum ada reservasi aktif di kabupaten gerai Anda.' }}</p>
+            <p>{{ 'Belum ada reservasi aktif di kabupaten gerai Anda.' }}</p>
           </div>
           <div v-else class="table-wrap">
             <table class="editorial-table">
               <thead>
                 <tr>
-                  <th>{{ isEn ? 'Coupon' : 'Kupon' }}</th>
-                  <th>{{ isEn ? 'Package' : 'Paket Wisata' }}</th>
-                  <th>{{ isEn ? 'Date & Group' : 'Tanggal & Pax' }}</th>
-                  <th>{{ isEn ? 'Region' : 'Kabupaten' }}</th>
+                  <th>{{ 'Kupon' }}</th>
+                  <th>{{ 'Paket Wisata' }}</th>
+                  <th>{{ 'Tanggal & Pax' }}</th>
+                  <th>{{ 'Kabupaten' }}</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -559,7 +555,7 @@ onMounted(loadData);
                 <tr v-for="bk in overview.relatedBookings" :key="bk.bookingId">
                   <td class="mono" style="font-weight: 700; color: var(--accent-terracotta);">{{ bk.kodeKupon }}</td>
                   <td>{{ bk.namaPaket }}</td>
-                  <td class="mono">{{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ isEn ? 'pax' : 'org' }}</td>
+                  <td class="mono">{{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }}</td>
                   <td>{{ bk.kabupaten }}</td>
                   <td><span class="badge badge--teal">{{ localizeBookingStatus(bk.status) }}</span></td>
                 </tr>

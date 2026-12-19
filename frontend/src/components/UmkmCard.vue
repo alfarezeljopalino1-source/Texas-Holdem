@@ -21,10 +21,10 @@ const props = defineProps({
   }
 });
 
-const { t, isEn, localizeUmkmCategory, localizeUmkm } = useI18n();
+const { t, localizeUmkmCategory, localizeUmkm } = useI18n();
 
 const displayUmkm = computed(() => localizeUmkm(props.umkm));
-const openStatus = computed(() => getOpenStatus(props.umkm.jamBuka, isEn.value));
+const openStatus = computed(() => getOpenStatus(props.umkm.jamBuka));
 const walkMinutes = computed(() =>
   getWalkingMinutes(props.umkm.jarakKm, props.umkm.jarakMeter, props.umkm.walkingMinutes)
 );

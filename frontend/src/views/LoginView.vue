@@ -13,14 +13,13 @@ import {
   Ticket
 } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
-import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
 import { onImgError } from '../utils/format';
 
 const route = useRoute();
 const router = useRouter();
 const { dashboardPath, login, register } = useAuth();
-const { isEn } = useI18n();
+
 const { showToast } = useToast();
 
 const activeTab = ref('login');
@@ -80,10 +79,10 @@ async function handleLogin() {
   submitting.value = true;
   try {
     const res = await login(loginForm.value);
-    showToast(isEn.value ? `Welcome back, ${res.user?.nama || ''}!` : `Selamat datang, ${res.user?.nama || ''}!`);
+    showToast(`Selamat datang, ${res.user?.nama || ''}!`);
     router.replace(resolvePostLoginDestination());
   } catch (err) {
-    errorMsg.value = err.message || (isEn.value ? 'Sign in failed.' : 'Gagal masuk ke akun.');
+    errorMsg.value = err.message || ('Gagal masuk ke akun.');
   } finally {
     submitting.value = false;
   }
@@ -94,10 +93,10 @@ async function handleRegister() {
   submitting.value = true;
   try {
     const res = await register(regForm.value);
-    showToast(isEn.value ? 'Account created! Redirecting to your workspace.' : 'Akun berhasil dibuat!');
+    showToast('Akun berhasil dibuat!');
     router.replace(res?.user ? dashboardPath.value : '/paspor');
   } catch (err) {
-    errorMsg.value = err.message || (isEn.value ? 'Registration failed.' : 'Pendaftaran gagal.');
+    errorMsg.value = err.message || ('Pendaftaran gagal.');
   } finally {
     submitting.value = false;
   }
@@ -136,41 +135,39 @@ async function quickLogin(acc) {
             <div class="brand__text">
               <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
               <span class="brand__sub" style="color: rgba(248, 246, 241, 0.72);">
-                {{ isEn ? 'Yogyakarta Travel Atlas' : 'Atlas Wisata Yogyakarta' }}
+                {{ 'Atlas Wisata Yogyakarta' }}
               </span>
             </div>
           </div>
 
           <h1 class="auth-portal__headline">
-            {{ isEn ? 'One workspace for travelers, local merchants, and curators.' : 'Satu ruang kerja untuk wisatawan, mitra UMKM, dan pengelola.' }}
+            {{ 'Satu ruang kerja untuk wisatawan, mitra UMKM, dan pengelola.' }}
           </h1>
           <p class="auth-portal__lead">
             {{
-              isEn
-                ? 'Sign in to access your dedicated Travel Pass, manage your Ring-1 merchant profile, or oversee corridor reservations across all 5 regencies.'
-                : 'Masuk sesuai peran Anda untuk mengakses Paspor Travel Pass, mengelola profil gerai UMKM, atau memoderasi perjalanan lintas 5 kabupaten DIY.'
+              'Masuk sesuai peran Anda untuk mengakses Paspor Travel Pass, mengelola profil gerai UMKM, atau memoderasi perjalanan lintas 5 kabupaten DIY.'
             }}
           </p>
 
           <ul class="auth-portal__pillars">
             <li>
               <Ticket :size="16" />
-              <span>{{ isEn ? 'QR Travel Pass & E-Coupon history ready to print' : 'Travel Pass QR & riwayat E-Kupon siap cetak PDF' }}</span>
+              <span>{{ 'Travel Pass QR & riwayat E-Kupon siap cetak PDF' }}</span>
             </li>
             <li>
               <Store :size="16" />
-              <span>{{ isEn ? 'Direct UMKM outlet & discount code management' : 'Kelola gerai UMKM, menu andalan, dan kode diskon mandiri' }}</span>
+              <span>{{ 'Kelola gerai UMKM, menu andalan, dan kode diskon mandiri' }}</span>
             </li>
             <li>
               <MapPin :size="16" />
-              <span>{{ isEn ? 'Real-time corridor & Ring-1 verification console' : 'Konsol verifikasi mitra dan koordinasi reservasi terpadu' }}</span>
+              <span>{{ 'Konsol verifikasi mitra dan koordinasi reservasi terpadu' }}</span>
             </li>
           </ul>
         </div>
 
         <div class="auth-portal__foot">
           <span>
-            {{ isEn ? '© 2026 Texas Holdem Tour · Special Region of Yogyakarta' : '© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta' }}
+            {{ '© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta' }}
           </span>
         </div>
       </div>
@@ -196,7 +193,7 @@ async function quickLogin(acc) {
             @click="activeTab = 'login'; errorMsg = ''"
           >
             <LogIn :size="15" />
-            {{ isEn ? 'Sign In' : 'Masuk Akun' }}
+            {{ 'Masuk Akun' }}
           </button>
           <button
             type="button"
@@ -207,30 +204,22 @@ async function quickLogin(acc) {
             @click="activeTab = 'register'; errorMsg = ''"
           >
             <UserPlus :size="15" />
-            {{ isEn ? 'Create Account' : 'Daftar Baru' }}
+            {{ 'Daftar Baru' }}
           </button>
         </div>
 
         <h2 class="auth-portal__title">
           {{
             activeTab === 'login'
-              ? isEn
-                ? 'Welcome back'
-                : 'Masuk ke Ruang Kerja'
-              : isEn
-                ? 'Create your account'
-                : 'Buat Akun Baru'
+              ? 'Masuk ke Ruang Kerja'
+              : 'Buat Akun Baru'
           }}
         </h2>
         <p class="auth-portal__subtitle">
           {{
             activeTab === 'login'
-              ? isEn
-                ? 'You will be redirected to your role workspace automatically.'
-                : 'Anda akan diarahkan otomatis ke halaman dashboard sesuai peran akun.'
-              : isEn
-                ? 'Choose Traveler or UMKM Partner role to get started.'
-                : 'Pilih peran Wisatawan atau Mitra UMKM untuk mulai menggunakan fitur.'
+              ? 'Anda akan diarahkan otomatis ke halaman dashboard sesuai peran akun.'
+              : 'Pilih peran Wisatawan atau Mitra UMKM untuk mulai menggunakan fitur.'
           }}
         </p>
 
@@ -251,7 +240,7 @@ async function quickLogin(acc) {
           </div>
 
           <div class="field">
-            <label class="field__label" for="login-pass">{{ isEn ? 'Password' : 'Kata Sandi' }}</label>
+            <label class="field__label" for="login-pass">{{ 'Kata Sandi' }}</label>
             <input
               id="login-pass"
               v-model="loginForm.password"
@@ -265,13 +254,13 @@ async function quickLogin(acc) {
 
           <button type="submit" class="btn btn--primary btn--full" :disabled="submitting">
             <LogIn :size="16" />
-            {{ submitting ? (isEn ? 'Signing in...' : 'Memproses...') : isEn ? 'Sign In to Workspace' : 'Masuk Sekarang' }}
+            {{ submitting ? ('Memproses...') : 'Masuk Sekarang' }}
           </button>
         </form>
 
         <form v-else @submit.prevent="handleRegister" class="auth-form">
           <div class="field">
-            <label class="field__label" for="reg-nama">{{ isEn ? 'Full Name' : 'Nama Lengkap' }}</label>
+            <label class="field__label" for="reg-nama">{{ 'Nama Lengkap' }}</label>
             <input
               id="reg-nama"
               v-model="regForm.nama"
@@ -310,15 +299,15 @@ async function quickLogin(acc) {
 
           <div class="form-grid-2">
             <div class="field">
-              <label class="field__label" for="reg-role">{{ isEn ? 'Account Role' : 'Peran Akun' }}</label>
+              <label class="field__label" for="reg-role">{{ 'Peran Akun' }}</label>
               <select id="reg-role" v-model="regForm.role" class="field__select">
-                <option value="Wisatawan">{{ isEn ? 'Traveler (Wisatawan)' : 'Wisatawan' }}</option>
-                <option value="Mitra UMKM">{{ isEn ? 'UMKM Partner' : 'Mitra UMKM' }}</option>
+                <option value="Wisatawan">{{ 'Wisatawan' }}</option>
+                <option value="Mitra UMKM">{{ 'Mitra UMKM' }}</option>
               </select>
             </div>
 
             <div class="field">
-              <label class="field__label" for="reg-kota">{{ isEn ? 'City of Origin' : 'Kota Asal' }}</label>
+              <label class="field__label" for="reg-kota">{{ 'Kota Asal' }}</label>
               <input
                 id="reg-kota"
                 v-model="regForm.kotaAsal"
@@ -330,7 +319,7 @@ async function quickLogin(acc) {
           </div>
 
           <div class="field">
-            <label class="field__label" for="reg-pass">{{ isEn ? 'Password (min. 6 chars)' : 'Kata Sandi (min. 6 karakter)' }}</label>
+            <label class="field__label" for="reg-pass">{{ 'Kata Sandi (min. 6 karakter)' }}</label>
             <input
               id="reg-pass"
               v-model="regForm.password"
@@ -344,14 +333,14 @@ async function quickLogin(acc) {
 
           <button type="submit" class="btn btn--primary btn--full" :disabled="submitting">
             <CheckCircle2 :size="16" />
-            {{ submitting ? (isEn ? 'Creating account...' : 'Mendaftarkan...') : isEn ? 'Register & Enter Workspace' : 'Buat Akun & Masuk' }}
+            {{ submitting ? ('Mendaftarkan...') : 'Buat Akun & Masuk' }}
           </button>
         </form>
 
         <!-- Quick Demo Login Switcher -->
         <div class="auth-demo-box">
           <div class="auth-demo-box__label">
-            {{ isEn ? 'Quick Demo Access (1-Click Sign In)' : 'Akses Demo Cepat (1 Klik Langsung Masuk)' }}
+            {{ 'Akses Demo Cepat (1 Klik Langsung Masuk)' }}
           </div>
           <div class="demo-accounts">
             <button
@@ -370,21 +359,11 @@ async function quickLogin(acc) {
                     {{ acc.label }}
                   </div>
                   <div style="font-size: 0.78rem; color: var(--ink-secondary);">
-                    {{ isEn ? acc.descEn : acc.descId }}
+                    {{ acc.descId }}
                   </div>
                 </div>
               </div>
-              <span class="badge badge--terracotta">
-                {{
-                  isEn
-                    ? acc.role === 'Wisatawan'
-                      ? 'Traveler'
-                      : acc.role === 'Mitra UMKM'
-                        ? 'UMKM Partner'
-                        : 'Admin'
-                    : acc.role
-                }}
-              </span>
+              <span class="badge badge--terracotta">{{ acc.role }}</span>
             </button>
           </div>
         </div>

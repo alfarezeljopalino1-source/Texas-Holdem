@@ -60,7 +60,6 @@ const { user, refreshAuth } = useAuth();
 const { recordBooking } = useGuestTickets();
 const {
   t,
-  isEn,
   localizeTier,
   localizeDurationType,
   localizeRegion,
@@ -187,7 +186,7 @@ async function loadData() {
     prefillFromUser();
   } catch (err) {
     errorMsg.value =
-      err.message || (isEn.value ? 'Failed to load tour packages.' : 'Gagal memuat daftar paket wisata.');
+      err.message || ('Gagal memuat daftar paket wisata.');
   } finally {
     loading.value = false;
   }
@@ -212,7 +211,7 @@ async function submitReservation() {
     });
     createdBooking.value = res.data;
     recordBooking(res.data);
-    showToast(isEn.value ? 'Travel Pass & E-Coupon issued!' : 'Travel Pass & E-Kupon berhasil diterbitkan!');
+    showToast('Travel Pass & E-Kupon berhasil diterbitkan!');
     await refreshAuth(true);
     emit('booked', res.data);
     window.setTimeout(() => {
@@ -221,7 +220,7 @@ async function submitReservation() {
     }, 100);
   } catch (err) {
     errorMsg.value =
-      err.message || (isEn.value ? 'Could not process reservation.' : 'Reservasi gagal diproses.');
+      err.message || ('Reservasi gagal diproses.');
   } finally {
     submitting.value = false;
   }
@@ -265,13 +264,13 @@ onMounted(loadData);
 <template>
   <div class="package-studio">
     <!-- 3-Step Sequential Planning Guide Bar -->
-    <div class="planner-steps no-print" :aria-label="isEn ? 'Package booking steps' : 'Langkah pemesanan paket'">
+    <div class="planner-steps no-print" :aria-label="'Langkah pemesanan paket'">
       <div class="planner-step is-active">
         <span class="planner-step__num mono">1</span>
         <div>
           <div class="planner-step__title">{{ t('paket.step1Title') }}</div>
           <div class="planner-step__meta mono">
-            {{ filteredPaket.length }} {{ isEn ? 'packages ready' : 'paket tersedia' }}
+            {{ filteredPaket.length }} {{ 'paket tersedia' }}
           </div>
         </div>
       </div>
@@ -291,7 +290,7 @@ onMounted(loadData);
         <div>
           <div class="planner-step__title">{{ t('paket.step3Title') }}</div>
           <div class="planner-step__meta mono">
-            {{ formatRupiahStrict(breakdown.grandTotal) }} · {{ breakdown.pax }} {{ isEn ? 'pax' : 'org' }}
+            {{ formatRupiahStrict(breakdown.grandTotal) }} · {{ breakdown.pax }} {{ 'org' }}
           </div>
         </div>
       </div>
@@ -340,14 +339,14 @@ onMounted(loadData);
           <select
             v-model="sortBy"
             class="field__select studio-select"
-            :aria-label="isEn ? 'Sort packages' : 'Urutkan paket'"
+            :aria-label="'Urutkan paket'"
           >
             <option value="curated">{{ t('paket.sortCurated') }}</option>
             <option value="price-asc">{{ t('paket.sortLowest') }}</option>
             <option value="discount-desc">{{ t('paket.sortDiscount') }}</option>
           </select>
 
-          <div class="segmented-switch" role="group" :aria-label="isEn ? 'Package display mode' : 'Mode tampilan paket'">
+          <div class="segmented-switch" role="group" :aria-label="'Mode tampilan paket'">
             <button
               type="button"
               class="segmented-switch__btn"
@@ -410,9 +409,7 @@ onMounted(loadData);
       >
         <span>
           {{
-            isEn
-              ? `Reservation ${localizedCreatedBooking.bookingId} confirmed! E-Coupon ${localizedCreatedBooking.kodeKupon} is ready to print or save.`
-              : `Reservasi ${localizedCreatedBooking.bookingId} terkonfirmasi! E-Kupon ${localizedCreatedBooking.kodeKupon} siap dicetak atau disimpan sebagai PDF.`
+            `Reservasi ${localizedCreatedBooking.bookingId} terkonfirmasi! E-Kupon ${localizedCreatedBooking.kodeKupon} siap dicetak atau disimpan sebagai PDF.`
           }}
         </span>
         <button
@@ -422,7 +419,7 @@ onMounted(loadData);
           @click="emit('open-passes', localizedCreatedBooking)"
         >
           <Ticket :size="14" />
-          {{ isEn ? 'View in My Passes' : 'Buka di Travel Pass Saya' }}
+          {{ 'Buka di Travel Pass Saya' }}
         </button>
       </div>
       <TravelPassPrint :booking="localizedCreatedBooking" :budget-summary="breakdown" />
@@ -547,7 +544,7 @@ onMounted(loadData);
                     <strong class="mono" style="font-size: 1.15rem; color: var(--ink-slate);">
                       {{ formatRupiahStrict(pkt.harga) }}
                     </strong>
-                    <span style="font-size: 0.8rem; color: var(--ink-muted);"> / {{ isEn ? 'person' : 'orang' }} · {{ pkt.durasi }}</span>
+                    <span style="font-size: 0.8rem; color: var(--ink-muted);"> / {{ 'orang' }} · {{ pkt.durasi }}</span>
                   </div>
                   <span class="badge badge--teal">{{ pkt.diskonLabel }}</span>
                 </div>
@@ -670,7 +667,7 @@ onMounted(loadData);
                 type="button"
                 class="btn btn--outline btn--sm"
                 style="padding: 0.2rem 0.65rem;"
-                :aria-label="isEn ? 'Decrease travelers' : 'Kurangi peserta'"
+                :aria-label="'Kurangi peserta'"
                 @click="form.jumlahOrang = Math.max(1, Number(form.jumlahOrang) - 1)"
               >
                 −
@@ -680,7 +677,7 @@ onMounted(loadData);
                 type="button"
                 class="btn btn--outline btn--sm"
                 style="padding: 0.2rem 0.65rem;"
-                :aria-label="isEn ? 'Increase travelers' : 'Tambah peserta'"
+                :aria-label="'Tambah peserta'"
                 @click="form.jumlahOrang = Math.min(50, Number(form.jumlahOrang) + 1)"
               >
                 +
@@ -714,13 +711,13 @@ onMounted(loadData);
           </div>
           <div class="calc-row calc-row--discount">
             <span>
-              {{ isEn ? 'Nearby Dining E-Coupons' : 'Kupon Makan Sekitar Wisata' }}
-              ({{ breakdown.jumlahKupon > 0 ? `${breakdown.jumlahKupon} ${isEn ? 'stalls' : 'warung'} · ` : '' }}~{{ breakdown.diskonPersen }}%)
+              {{ 'Kupon Makan Sekitar Wisata' }}
+              ({{ breakdown.jumlahKupon > 0 ? `${breakdown.jumlahKupon} ${'warung'} · ` : '' }}~{{ breakdown.diskonPersen }}%)
             </span>
-            <span class="mono">{{ isEn ? 'Included' : 'Sudah Termasuk' }}</span>
+            <span class="mono">{{ 'Sudah Termasuk' }}</span>
           </div>
           <div class="calc-row calc-row--total">
-            <span>{{ isEn ? 'Package Total' : 'Total Paket' }}</span>
+            <span>{{ 'Total Paket' }}</span>
             <span class="mono">{{ formatRupiahStrict(breakdown.grandTotal) }}</span>
           </div>
           <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted); text-align: right;">
@@ -770,14 +767,14 @@ onMounted(loadData);
 
           <div class="field">
             <label class="field__label" for="bk-catatan">
-              {{ isEn ? 'Special Notes (optional)' : 'Catatan Khusus (opsional)' }}
+              {{ 'Catatan Khusus (opsional)' }}
             </label>
             <input
               id="bk-catatan"
               v-model="form.catatan"
               type="text"
               class="field__input"
-              :placeholder="isEn ? 'E.g. family trip, focus on local culinary' : 'Misal: rombongan keluarga, fokus kuliner tradisional'"
+              :placeholder="'Misal: rombongan keluarga, fokus kuliner tradisional'"
             />
           </div>
 

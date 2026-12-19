@@ -1,6 +1,5 @@
 import { ref, computed } from 'vue';
 import { useToast } from './useToast';
-import { useI18n } from './useI18n';
 
 const STORAGE_KEY = 'th_wishlist_v1';
 
@@ -27,7 +26,7 @@ function persist() {
 
 export function useWishlist() {
   const { showToast } = useToast();
-  const { isEn } = useI18n();
+  
   const count = computed(() => items.value.length);
 
   function isSaved(id) {
@@ -40,9 +39,7 @@ export function useWishlist() {
     if (idx >= 0) {
       items.value.splice(idx, 1);
       showToast(
-        isEn.value
-          ? `${dest.nama || 'Destination'} removed from saved places.`
-          : `${dest.nama || 'Destinasi'} dihapus dari daftar simpan.`,
+        `${dest.nama || 'Destinasi'} dihapus dari daftar simpan.`,
         'info'
       );
     } else {
@@ -57,9 +54,7 @@ export function useWishlist() {
         gambar: dest.gambar || '/assets/images/wisata-keraton.jpg'
       });
       showToast(
-        isEn.value
-          ? `${dest.nama || 'Destination'} saved to wishlist.`
-          : `${dest.nama || 'Destinasi'} disimpan ke wishlist.`
+        `${dest.nama || 'Destinasi'} disimpan ke wishlist.`
       );
     }
     persist();
@@ -68,13 +63,13 @@ export function useWishlist() {
   function removeWishlist(id) {
     items.value = items.value.filter((i) => i.id !== id);
     persist();
-    showToast(isEn.value ? 'Removed from saved places.' : 'Item dihapus dari daftar simpan.', 'info');
+    showToast('Item dihapus dari daftar simpan.', 'info');
   }
 
   function clearWishlist() {
     items.value = [];
     persist();
-    showToast(isEn.value ? 'Saved places cleared.' : 'Daftar simpan dikosongkan.', 'info');
+    showToast('Daftar simpan dikosongkan.', 'info');
   }
 
   function openDrawer() {

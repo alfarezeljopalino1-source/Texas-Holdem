@@ -18,10 +18,10 @@ const props = defineProps({
 
 const emit = defineEmits(['hover-start', 'hover-end']);
 const { isSaved, toggleWishlist } = useWishlist();
-const { isEn, localizeVibe, localizeBestTime, localizeDestination, localizeRegion } = useI18n();
+const { localizeVibe, localizeBestTime, localizeDestination, localizeRegion } = useI18n();
 
 const displayDest = computed(() => localizeDestination(props.destination));
-const openStatus = computed(() => getOpenStatus(props.destination.jamBuka, isEn.value));
+const openStatus = computed(() => getOpenStatus(props.destination.jamBuka));
 const saved = computed(() => isSaved(props.destination.id));
 </script>
 
@@ -48,12 +48,8 @@ const saved = computed(() => isSaved(props.destination.id));
           :class="{ 'is-saved': saved }"
           :aria-label="
             saved
-              ? isEn
-                ? 'Remove from saved places'
-                : 'Hapus dari daftar simpan'
-              : isEn
-                ? 'Save destination to wishlist'
-                : 'Simpan destinasi ke wishlist'
+              ? 'Hapus dari daftar simpan'
+              : 'Simpan destinasi ke wishlist'
           "
           @click.stop="toggleWishlist(destination)"
         >
@@ -89,14 +85,14 @@ const saved = computed(() => isSaved(props.destination.id));
 
       <div class="dest-card__footer">
         <div>
-          <div class="dest-card__price">{{ formatRupiah(destination.hargaTiket, isEn) }}</div>
+          <div class="dest-card__price">{{ formatRupiah(destination.hargaTiket) }}</div>
           <div class="dest-card__umkm-count">
-            {{ destination.jumlahUmkm || 3 }} {{ isEn ? 'Ring-1 UMKM' : 'UMKM Ring-1' }}
+            {{ destination.jumlahUmkm || 3 }} {{ 'UMKM Ring-1' }}
           </div>
         </div>
 
         <RouterLink :to="`/destinasi/${destination.id}`" class="btn btn--outline btn--sm">
-          {{ isEn ? 'Details & UMKM' : 'Detail & UMKM' }}
+          {{ 'Detail & UMKM' }}
         </RouterLink>
       </div>
     </div>

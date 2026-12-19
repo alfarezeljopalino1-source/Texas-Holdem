@@ -19,14 +19,12 @@ const props = defineProps({
   }
 });
 
-const { t, isEn, localizeGuide } = useI18n();
+const { t, localizeGuide } = useI18n();
 const displayGuide = computed(() => localizeGuide(props.guide));
 
 const waHref = computed(() => {
   const focus = props.contextLabel || displayGuide.value.koridor || displayGuide.value.wilayah;
-  const msg = isEn.value
-    ? `Hello ${displayGuide.value.nama}, I found your local guide match on Texas Holdem Tour for ${focus} (${displayGuide.value.kabupaten}). Are you available for a tour session?`
-    : `Halo Kak ${displayGuide.value.nama}, saya mendapatkan rekomendasi pemandu otomatis dari Texas Holdem Tour untuk area ${focus} (${displayGuide.value.kabupaten}). Apakah Kakak tersedia untuk jadwal pendampingan wisata?`;
+  const msg = `Halo Kak ${displayGuide.value.nama}, saya mendapatkan rekomendasi pemandu otomatis dari Texas Holdem Tour untuk area ${focus} (${displayGuide.value.kabupaten}). Apakah Kakak tersedia untuk jadwal pendampingan wisata?`;
   return buildWhatsAppUrl(displayGuide.value.noWa, msg);
 });
 </script>

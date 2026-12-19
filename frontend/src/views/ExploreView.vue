@@ -10,7 +10,7 @@ import LeafletMap from '../components/LeafletMap.vue';
 
 const route = useRoute();
 const router = useRouter();
-const { t, isEn, localizeTier, localizeDurationType, localizeUmkmCategory, localizeRegion, localizePaket } = useI18n();
+const { t, localizeTier, localizeDurationType, localizeUmkmCategory, localizeRegion, localizePaket } = useI18n();
 
 const activeTab = ref('paket'); // 'paket' | 'umkm'
 const searchQuery = ref('');
@@ -272,7 +272,7 @@ onMounted(() => {
                 <div class="dest-card__meta-row">
                   <span style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--ink-muted);">
                     <Clock :size="13" />
-                    {{ localizeDurationType(pkt.durasiTipe) }} · {{ (pkt.stops || []).length }} {{ isEn ? 'stops' : 'titik rute' }}
+                    {{ localizeDurationType(pkt.durasiTipe) }} · {{ (pkt.stops || []).length }} {{ 'titik rute' }}
                   </span>
                   <span class="badge badge--vibe">
                     <Tag :size="11" />
@@ -297,10 +297,10 @@ onMounted(() => {
                 <div class="dest-card__footer">
                   <span class="dest-card__price mono">
                     {{ formatRupiahStrict(pkt.harga) }}
-                    <span style="font-family: var(--font-sans); font-size: 0.75rem; color: var(--ink-muted); font-weight: 500;">/{{ isEn ? 'pax' : 'org' }}</span>
+                    <span style="font-family: var(--font-sans); font-size: 0.75rem; color: var(--ink-muted); font-weight: 500;">/{{ 'org' }}</span>
                   </span>
                   <button type="button" class="btn btn--primary btn--sm" @click.stop="openPaket(pkt.id)">
-                    {{ isEn ? 'Book Package' : 'Pesan Paket' }}
+                    {{ 'Pesan Paket' }}
                     <ArrowRight :size="14" />
                   </button>
                 </div>
@@ -334,7 +334,7 @@ onMounted(() => {
         </template>
       </div>
 
-      <aside class="split-explorer__map" :aria-label="isEn ? 'Synchronized interactive route map' : 'Peta rute paket tersinkronisasi'">
+      <aside class="split-explorer__map" :aria-label="'Peta rute paket tersinkronisasi'">
         <LeafletMap
           :wisata-list="[]"
           :umkm-list="activeTab === 'umkm' ? umkmList : []"

@@ -29,7 +29,7 @@ const route = useRoute();
 const router = useRouter();
 const { user, bookings, isAdmin, isMitra, refreshAuth, logout } = useAuth();
 const { items: wishlistItems, removeWishlist } = useWishlist();
-const { isEn, localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
+const { localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('overview'); // 'overview' | 'packages' | 'passes' | 'wishlist'
@@ -57,38 +57,28 @@ const activePassesCount = computed(
 
 const topbarTitle = computed(() => {
   if (activeTab.value === 'packages') {
-    return isEn.value ? 'Choose Your Yogyakarta Holiday Package' : 'Pilih Paket Liburan Yogyakarta Anda';
+    return 'Pilih Paket Liburan Yogyakarta Anda';
   }
   if (activeTab.value === 'passes') {
-    return isEn.value ? 'Travel Passes & E-Coupons' : 'Travel Pass & E-Kupon Anda';
+    return 'Travel Pass & E-Kupon Anda';
   }
   if (activeTab.value === 'wishlist') {
-    return isEn.value ? 'Saved Destinations' : 'Destinasi Tersimpan';
+    return 'Destinasi Tersimpan';
   }
-  return isEn.value
-    ? `Welcome back, ${user.value?.nama || 'Traveler'}`
-    : `Selamat datang kembali, ${user.value?.nama || 'Wisatawan'}`;
+  return `Selamat datang kembali, ${user.value?.nama || 'Wisatawan'}`;
 });
 
 const topbarSubtitle = computed(() => {
   if (activeTab.value === 'packages') {
-    return isEn.value
-      ? 'Compare half-day and full-day routes, preview interactive corridor maps, estimate your budget, and issue your Travel Pass directly.'
-      : 'Bandingkan paket setengah hari & 1 hari penuh, lihat peta koridor interaktif, simulasi budget rombongan, dan terbitkan Travel Pass langsung di sini.';
+    return 'Bandingkan paket setengah hari & 1 hari penuh, lihat peta koridor interaktif, simulasi budget rombongan, dan terbitkan Travel Pass langsung di sini.';
   }
   if (activeTab.value === 'passes') {
-    return isEn.value
-      ? 'Show the QR code or print PDF at partner landmarks and UMKM outlets to redeem instant on-site discounts.'
-      : 'Tunjukkan QR Code atau cetak PDF saat berkunjung untuk klaim diskon UMKM langsung di lokasi.';
+    return 'Tunjukkan QR Code atau cetak PDF saat berkunjung untuk klaim diskon UMKM langsung di lokasi.';
   }
   if (activeTab.value === 'wishlist') {
-    return isEn.value
-      ? 'Destinations you bookmarked from the Yogyakarta atlas map.'
-      : 'Destinasi pilihan yang Anda simpan dari peta dan direktori wisata.';
+    return 'Destinasi pilihan yang Anda simpan dari peta dan direktori wisata.';
   }
-  return isEn.value
-    ? 'Manage your Yogyakarta routes, QR E-Coupons, and choose your next holiday package in one workspace.'
-    : 'Pilih paket liburan baru, pantau Travel Pass QR aktif, dan kelola destinasi tersimpan Anda dalam satu portal.';
+  return 'Pilih paket liburan baru, pantau Travel Pass QR aktif, dan kelola destinasi tersimpan Anda dalam satu portal.';
 });
 
 function openPackageChooser(opts = {}) {
@@ -118,7 +108,7 @@ function openPassFromBooking(newBooking) {
 
 async function handleLogout() {
   await logout();
-  showToast(isEn.value ? 'Signed out.' : 'Anda telah keluar dari sesi.', 'info');
+  showToast('Anda telah keluar dari sesi.', 'info');
   router.push('/');
 }
 
@@ -153,7 +143,7 @@ onMounted(async () => {
           <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
           <div class="brand__text">
             <span class="brand__name">Texas Holdem Tour</span>
-            <span class="brand__sub">{{ isEn ? 'Traveler Portal' : 'Portal Wisatawan' }}</span>
+            <span class="brand__sub">{{ 'Portal Wisatawan' }}</span>
           </div>
         </RouterLink>
       </div>
@@ -168,7 +158,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <nav class="ws-nav" :aria-label="isEn ? 'Traveler Portal Menu' : 'Menu Portal Wisatawan'">
+      <nav class="ws-nav" :aria-label="'Menu Portal Wisatawan'">
         <button
           type="button"
           class="ws-nav__item"
@@ -176,7 +166,7 @@ onMounted(async () => {
           @click="activeTab = 'overview'"
         >
           <LayoutDashboard :size="17" />
-          <span>{{ isEn ? 'Trip Overview' : 'Ringkasan Trip' }}</span>
+          <span>{{ 'Ringkasan Trip' }}</span>
         </button>
 
         <button
@@ -186,7 +176,7 @@ onMounted(async () => {
           @click="openPackageChooser()"
         >
           <Calendar :size="17" />
-          <span>{{ isEn ? 'Choose Holiday Package' : 'Pilih Paket Liburan' }}</span>
+          <span>{{ 'Pilih Paket Liburan' }}</span>
           <span class="ws-nav__badge">8</span>
         </button>
 
@@ -197,7 +187,7 @@ onMounted(async () => {
           @click="activeTab = 'passes'"
         >
           <Ticket :size="17" />
-          <span>{{ isEn ? 'Travel Pass & Coupons' : 'Travel Pass & E-Kupon' }}</span>
+          <span>{{ 'Travel Pass & E-Kupon' }}</span>
           <span v-if="bookings.length > 0" class="ws-nav__badge">{{ bookings.length }}</span>
         </button>
 
@@ -208,24 +198,24 @@ onMounted(async () => {
           @click="activeTab = 'wishlist'"
         >
           <Bookmark :size="17" />
-          <span>{{ isEn ? 'Saved Places' : 'Destinasi Tersimpan' }}</span>
+          <span>{{ 'Destinasi Tersimpan' }}</span>
           <span v-if="wishlistItems.length > 0" class="ws-nav__badge">{{ wishlistItems.length }}</span>
         </button>
       </nav>
 
-      <div class="ws-sidebar__section-label">{{ isEn ? 'Explore Atlas' : 'Jelajahi Atlas' }}</div>
+      <div class="ws-sidebar__section-label">{{ 'Jelajahi Atlas' }}</div>
       <div class="ws-nav">
         <RouterLink to="/beranda" class="ws-nav__item">
           <Compass :size="17" />
-          <span>{{ isEn ? 'Interactive Map' : 'Peta & Direktori' }}</span>
+          <span>{{ 'Peta & Direktori' }}</span>
         </RouterLink>
         <RouterLink v-if="isMitra" to="/mitra/dashboard" class="ws-nav__item">
           <ExternalLink :size="17" />
-          <span>{{ isEn ? 'Switch to Partner Hub' : 'Buka Portal Mitra' }}</span>
+          <span>{{ 'Buka Portal Mitra' }}</span>
         </RouterLink>
         <RouterLink v-if="isAdmin" to="/admin" class="ws-nav__item">
           <ExternalLink :size="17" />
-          <span>{{ isEn ? 'Switch to Admin Console' : 'Buka Konsol Admin' }}</span>
+          <span>{{ 'Buka Konsol Admin' }}</span>
         </RouterLink>
       </div>
 
@@ -248,7 +238,7 @@ onMounted(async () => {
         <div class="ws-topbar__actions">
           <RouterLink to="/" class="btn btn--outline btn--sm">
             <ExternalLink :size="14" />
-            {{ isEn ? 'Public Site' : 'Beranda Publik' }}
+            {{ 'Beranda Publik' }}
           </RouterLink>
           <button
             v-if="activeTab !== 'packages'"
@@ -257,7 +247,7 @@ onMounted(async () => {
             @click="openPackageChooser()"
           >
             <Calendar :size="14" />
-            {{ isEn ? 'Choose Holiday Package' : 'Pilih Paket Liburan' }}
+            {{ 'Pilih Paket Liburan' }}
           </button>
         </div>
       </header>
@@ -266,26 +256,26 @@ onMounted(async () => {
       <div v-if="activeTab === 'overview'" class="ws-content">
         <div class="stat-grid">
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Active Travel Passes' : 'Travel Pass Aktif' }}</div>
+            <div class="stat-card__label">{{ 'Travel Pass Aktif' }}</div>
             <div class="stat-card__value">{{ activePassesCount }}</div>
-            <div class="stat-card__sub">{{ isEn ? 'ready for on-site claim' : 'siap digunakan di lokasi' }}</div>
+            <div class="stat-card__sub">{{ 'siap digunakan di lokasi' }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Total Reservations' : 'Total Reservasi' }}</div>
+            <div class="stat-card__label">{{ 'Total Reservasi' }}</div>
             <div class="stat-card__value">{{ bookings.length }}</div>
-            <div class="stat-card__sub">{{ isEn ? 'completed & upcoming' : 'riwayat & mendatang' }}</div>
+            <div class="stat-card__sub">{{ 'riwayat & mendatang' }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Saved Destinations' : 'Destinasi Tersimpan' }}</div>
+            <div class="stat-card__label">{{ 'Destinasi Tersimpan' }}</div>
             <div class="stat-card__value" style="color: var(--accent-teal);">{{ wishlistItems.length }}</div>
-            <div class="stat-card__sub">{{ isEn ? 'in your travel wishlist' : 'di daftar simpan Anda' }}</div>
+            <div class="stat-card__sub">{{ 'di daftar simpan Anda' }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-card__label">{{ isEn ? 'Estimated Trip Plan' : 'Nilai Rencana Trip' }}</div>
+            <div class="stat-card__label">{{ 'Nilai Rencana Trip' }}</div>
             <div class="stat-card__value" style="font-size: 1.65rem; color: var(--accent-terracotta);">
               {{ formatRupiahStrict(totalBookingValue) }}
             </div>
-            <div class="stat-card__sub">{{ isEn ? 'pay directly on-site' : 'pembayaran di lokasi' }}</div>
+            <div class="stat-card__sub">{{ 'pembayaran di lokasi' }}</div>
           </div>
         </div>
 
@@ -293,17 +283,15 @@ onMounted(async () => {
         <div class="form-card portal-finder-card">
           <div class="ws-card-head" style="margin-bottom: 0.75rem;">
             <div>
-              <h2>{{ isEn ? 'Plan Your Next Yogyakarta Holiday' : 'Mulai Pilih Paket Liburan Anda' }}</h2>
+              <h2>{{ 'Mulai Pilih Paket Liburan Anda' }}</h2>
               <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-top: 0.25rem;">
                 {{
-                  isEn
-                    ? 'Pick a trip style below to compare routes, preview Ring-1 UMKM coupons, and calculate group budget immediately.'
-                    : 'Pilih tipe perjalanan yang paling pas—bandingkan rute, kupon UMKM Ring-1, dan kalkulator budget langsung di dalam portal.'
+                  'Pilih tipe perjalanan yang paling pas—bandingkan rute, kupon UMKM Ring-1, dan kalkulator budget langsung di dalam portal.'
                 }}
               </p>
             </div>
             <button type="button" class="btn btn--primary btn--sm" @click="openPackageChooser()">
-              {{ isEn ? 'Compare All 8 Packages' : 'Bandingkan Semua 8 Paket' }}
+              {{ 'Bandingkan Semua 8 Paket' }}
               <ArrowRight :size="14" />
             </button>
           </div>
@@ -319,10 +307,10 @@ onMounted(async () => {
               </div>
               <div>
                 <div class="portal-intent-tile__title">
-                  {{ isEn ? 'Express Half-Day (4–5 hrs)' : 'Setengah Hari Ekspres (4–5 jam)' }}
+                  {{ 'Setengah Hari Ekspres (4–5 jam)' }}
                 </div>
                 <div class="portal-intent-tile__desc">
-                  {{ isEn ? 'Breksi Sunset or Mangunan Dawn from Rp55k/pax' : 'Senja Breksi & Obelix atau Fajar Mangunan mulai Rp55rb/org' }}
+                  {{ 'Senja Breksi & Obelix atau Fajar Mangunan mulai Rp55rb/org' }}
                 </div>
               </div>
               <ArrowRight :size="15" class="portal-intent-tile__arrow" />
@@ -338,10 +326,10 @@ onMounted(async () => {
               </div>
               <div>
                 <div class="portal-intent-tile__title">
-                  {{ isEn ? 'Heritage & Royal Culture' : 'Budaya & Sejarah Mataram' }}
+                  {{ 'Budaya & Sejarah Mataram' }}
                 </div>
                 <div class="portal-intent-tile__desc">
-                  {{ isEn ? 'Keraton, Taman Sari, Prambanan & Malioboro routes' : 'Keraton, Taman Sari, Candi Prambanan hingga Malioboro' }}
+                  {{ 'Keraton, Taman Sari, Candi Prambanan hingga Malioboro' }}
                 </div>
               </div>
               <ArrowRight :size="15" class="portal-intent-tile__arrow" />
@@ -357,10 +345,10 @@ onMounted(async () => {
               </div>
               <div>
                 <div class="portal-intent-tile__title">
-                  {{ isEn ? 'Highlands, Merapi & Coastline' : 'Alam Merapi, Pinus & Pantai Selatan' }}
+                  {{ 'Alam Merapi, Pinus & Pantai Selatan' }}
                 </div>
                 <div class="portal-intent-tile__desc">
-                  {{ isEn ? 'Kaliadem, Obelix Sea View, Gunungkidul & Menoreh' : 'Merapi, Obelix Sea View, Goa Pindul & Perbukitan Menoreh' }}
+                  {{ 'Merapi, Obelix Sea View, Goa Pindul & Perbukitan Menoreh' }}
                 </div>
               </div>
               <ArrowRight :size="15" class="portal-intent-tile__arrow" />
@@ -372,17 +360,17 @@ onMounted(async () => {
           <!-- Recent Reservations Panel -->
           <div class="form-card">
             <div class="ws-card-head">
-              <h2>{{ isEn ? 'Your Recent Trips' : 'Perjalanan Terbaru Anda' }}</h2>
+              <h2>{{ 'Perjalanan Terbaru Anda' }}</h2>
               <button type="button" class="btn btn--outline btn--sm" @click="activeTab = 'passes'">
-                {{ isEn ? 'View All' : 'Lihat Semua' }}
+                {{ 'Lihat Semua' }}
               </button>
             </div>
 
             <div v-if="localizedBookings.length === 0" class="ws-empty">
               <Ticket :size="32" style="opacity: 0.4; margin-inline: auto;" />
-              <p>{{ isEn ? 'No reservations yet.' : 'Belum ada reservasi paket wisata.' }}</p>
+              <p>{{ 'Belum ada reservasi paket wisata.' }}</p>
               <button type="button" class="btn btn--primary btn--sm" @click="openPackageChooser()">
-                {{ isEn ? 'Browse Packages' : 'Pilih Paket Wisata' }}
+                {{ 'Pilih Paket Wisata' }}
               </button>
             </div>
 
@@ -395,12 +383,12 @@ onMounted(async () => {
                   </div>
                   <div style="font-weight: 700; margin-top: 0.25rem;">{{ bk.namaPaket }}</div>
                   <div class="mono" style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.2rem;">
-                    {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ isEn ? 'pax' : 'org' }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
+                    {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
                   </div>
                 </div>
                 <button type="button" class="btn btn--slate btn--sm" @click="openPass(bk)">
                   <Printer :size="14" />
-                  {{ isEn ? 'Open Pass' : 'Buka Pass' }}
+                  {{ 'Buka Pass' }}
                 </button>
               </div>
             </div>
@@ -409,17 +397,17 @@ onMounted(async () => {
           <!-- Saved Wishlist Preview -->
           <div class="form-card">
             <div class="ws-card-head">
-              <h2>{{ isEn ? 'Saved Wishlist' : 'Wishlist Destinasi' }}</h2>
+              <h2>{{ 'Wishlist Destinasi' }}</h2>
               <button type="button" class="btn btn--outline btn--sm" @click="activeTab = 'wishlist'">
-                {{ isEn ? 'Manage' : 'Kelola' }}
+                {{ 'Kelola' }}
               </button>
             </div>
 
             <div v-if="wishlistItems.length === 0" class="ws-empty">
               <Bookmark :size="32" style="opacity: 0.4; margin-inline: auto;" />
-              <p>{{ isEn ? 'No saved places yet.' : 'Belum ada destinasi yang disimpan.' }}</p>
+              <p>{{ 'Belum ada destinasi yang disimpan.' }}</p>
               <RouterLink to="/beranda" class="btn btn--outline btn--sm">
-                {{ isEn ? 'Explore Map' : 'Jelajahi Peta' }}
+                {{ 'Jelajahi Peta' }}
               </RouterLink>
             </div>
 
@@ -439,10 +427,10 @@ onMounted(async () => {
                     {{ item.nama }}
                   </RouterLink>
                   <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">
-                    {{ formatRupiah(item.hargaTiket, isEn) }}
+                    {{ formatRupiah(item.hargaTiket) }}
                   </div>
                 </div>
-                <RouterLink :to="`/destinasi/${item.id}`" class="btn btn--outline btn--sm" :aria-label="isEn ? 'Open details' : 'Buka detail'">
+                <RouterLink :to="`/destinasi/${item.id}`" class="btn btn--outline btn--sm" :aria-label="'Buka detail'">
                   <ArrowRight :size="14" />
                 </RouterLink>
               </div>
@@ -468,10 +456,10 @@ onMounted(async () => {
       <div v-else-if="activeTab === 'passes'" class="ws-content">
         <div v-if="localizedBookings.length === 0" class="form-card ws-empty">
           <Ticket :size="36" style="opacity: 0.4; margin-inline: auto;" />
-          <h3>{{ isEn ? 'No Travel Pass Issued Yet' : 'Belum Ada Travel Pass' }}</h3>
-          <p>{{ isEn ? 'Choose a Yogyakarta corridor package to generate your QR Travel Pass.' : 'Pilih paket wisata untuk menerbitkan Travel Pass dan E-Kupon UMKM.' }}</p>
+          <h3>{{ 'Belum Ada Travel Pass' }}</h3>
+          <p>{{ 'Pilih paket wisata untuk menerbitkan Travel Pass dan E-Kupon UMKM.' }}</p>
           <button type="button" class="btn btn--primary" @click="openPackageChooser()">
-            {{ isEn ? 'Choose Tour Package' : 'Pilih Paket Wisata' }}
+            {{ 'Pilih Paket Wisata' }}
           </button>
         </div>
 
@@ -491,7 +479,7 @@ onMounted(async () => {
               </div>
               <div class="corridor-tab__name">{{ bk.namaPaket }}</div>
               <div class="corridor-tab__meta">
-                {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ isEn ? 'pax' : 'org' }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
+                {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
               </div>
             </button>
           </div>
@@ -506,10 +494,10 @@ onMounted(async () => {
       <div v-else class="ws-content">
         <div v-if="wishlistItems.length === 0" class="form-card ws-empty">
           <MapPin :size="36" style="opacity: 0.4; margin-inline: auto;" />
-          <h3>{{ isEn ? 'Your wishlist is empty' : 'Daftar Simpan Masih Kosong' }}</h3>
-          <p>{{ isEn ? 'Bookmark landmarks from the interactive map to plan your itinerary.' : 'Tandai destinasi favorit dari katalog peta untuk merencanakan kunjungan.' }}</p>
+          <h3>{{ 'Daftar Simpan Masih Kosong' }}</h3>
+          <p>{{ 'Tandai destinasi favorit dari katalog peta untuk merencanakan kunjungan.' }}</p>
           <RouterLink to="/beranda" class="btn btn--primary">
-            {{ isEn ? 'Explore Destinations' : 'Jelajahi Destinasi' }}
+            {{ 'Jelajahi Destinasi' }}
           </RouterLink>
         </div>
 
@@ -534,18 +522,18 @@ onMounted(async () => {
                 <RouterLink :to="`/destinasi/${item.id}`">{{ item.nama }}</RouterLink>
               </h3>
               <div class="dest-card__footer">
-                <div class="dest-card__price">{{ formatRupiah(item.hargaTiket, isEn) }}</div>
+                <div class="dest-card__price">{{ formatRupiah(item.hargaTiket) }}</div>
                 <div style="display: flex; gap: 0.45rem;">
                   <button
                     type="button"
                     class="btn btn--outline btn--sm"
-                    :aria-label="isEn ? 'Remove from wishlist' : 'Hapus dari wishlist'"
+                    :aria-label="'Hapus dari wishlist'"
                     @click="removeWishlist(item.id)"
                   >
                     <Trash2 :size="14" />
                   </button>
                   <RouterLink :to="`/destinasi/${item.id}`" class="btn btn--primary btn--sm">
-                    {{ isEn ? 'Open' : 'Detail' }}
+                    {{ 'Detail' }}
                   </RouterLink>
                 </div>
               </div>

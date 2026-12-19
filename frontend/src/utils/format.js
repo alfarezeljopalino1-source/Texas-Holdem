@@ -16,9 +16,9 @@ export function groupWisataByKabupaten(list = []) {
     .filter((grup) => grup.items.length > 0);
 }
 
-export function formatRupiah(amount, isEn = false) {
+export function formatRupiah(amount) {
   const num = Number(amount || 0);
-  if (num === 0) return isEn ? 'Free' : 'Gratis';
+  if (num === 0) return 'Gratis';
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
@@ -52,27 +52,27 @@ export function getWalkingMinutes(jarakKm, jarakMeter = null, providedMinutes = 
  * berdasarkan string jam_buka (misal '08.30 - 14.30 WIB' atau '00.00 - 24.00 WIB')
  * terhadap waktu lokal WIB (UTC+7).
  */
-export function getOpenStatus(jamBuka = '', isEn = false) {
+export function getOpenStatus(jamBuka = '') {
   const text = String(jamBuka || '').trim();
   if (!text) {
     return {
       isOpen: true,
-      label: isEn ? 'Open Now' : 'Sedang Buka',
-      hoursText: isEn ? 'Flexible hours' : 'Jam fleksibel'
+      label: 'Sedang Buka',
+      hoursText: 'Jam fleksibel'
     };
   }
 
   if (/24\s*jam|00[.:]00\s*[-–]\s*24[.:]00/i.test(text)) {
     return {
       isOpen: true,
-      label: isEn ? 'Open Now' : 'Sedang Buka',
-      hoursText: isEn ? 'Open 24 Hours' : 'Buka 24 Jam'
+      label: 'Sedang Buka',
+      hoursText: 'Buka 24 Jam'
     };
   }
 
   const match = text.match(/(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})/);
   if (!match) {
-    return { isOpen: true, label: isEn ? 'Open Now' : 'Sedang Buka', hoursText: text };
+    return { isOpen: true, label: 'Sedang Buka', hoursText: text };
   }
 
   const startMin = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
@@ -93,7 +93,7 @@ export function getOpenStatus(jamBuka = '', isEn = false) {
 
   return {
     isOpen,
-    label: isOpen ? (isEn ? 'Open Now' : 'Sedang Buka') : (isEn ? 'Closed' : 'Tutup'),
+    label: isOpen ? ('Sedang Buka') : ('Tutup'),
     hoursText: text
   };
 }
@@ -133,20 +133,16 @@ export function estimateDistanceFromCenter(koordinat) {
   return { km: roundedKm, driveMins };
 }
 
-export function downloadBookingIcs(booking, isEn = false) {
+export function downloadBookingIcs(booking) {
   if (!booking?.tanggalKunjungan) return;
   const dateCompact = String(booking.tanggalKunjungan).replace(/-/g, '');
   const uid = `${booking.bookingId || Date.now()}@texasholdemtour.local`;
-  const summary = isEn
-    ? `Yogyakarta Trip: ${booking.namaPaket || 'Tour Package'}`
-    : `Trip Yogyakarta: ${booking.namaPaket || 'Paket Wisata'}`;
+  const summary = `Trip Yogyakarta: ${booking.namaPaket || 'Paket Wisata'}`;
   const description = [
-    isEn ? `E-Coupon Code: ${booking.kodeKupon || '-'}` : `Kode E-Kupon: ${booking.kodeKupon || '-'}`,
-    isEn ? `Travelers: ${booking.jumlahOrang || 1} pax` : `Peserta: ${booking.jumlahOrang || 1} orang`,
-    isEn
-      ? `Total (Pay On-Site): ${formatRupiahStrict(booking.totalEstimasi)}`
-      : `Total (Bayar di Lokasi): ${formatRupiahStrict(booking.totalEstimasi)}`,
-    booking.guide ? `${isEn ? 'Guide' : 'Pemandu'}: ${booking.guide.nama} (${booking.guide.noWa})` : ''
+    `Kode E-Kupon: ${booking.kodeKupon || '-'}`,
+    `Peserta: ${booking.jumlahOrang || 1} orang`,
+    `Total (Bayar di Lokasi): ${formatRupiahStrict(booking.totalEstimasi)}`,
+    booking.guide ? `${'Pemandu'}: ${booking.guide.nama} (${booking.guide.noWa})` : ''
   ]
     .filter(Boolean)
     .join('\\n');

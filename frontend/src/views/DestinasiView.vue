@@ -19,14 +19,14 @@ import GuideCard from '../components/GuideCard.vue';
 
 const route = useRoute();
 const { isSaved, toggleWishlist } = useWishlist();
-const { t, isEn, localizeVibe, localizeBestTime, localizePaket, localizeGuide, localizeDestination, localizeRegion } = useI18n();
+const { t, localizeVibe, localizeBestTime, localizePaket, localizeGuide, localizeDestination, localizeRegion } = useI18n();
 
 const dest = ref(null);
 const loading = ref(true);
 const errorMsg = ref('');
 
 const displayDest = computed(() => (dest.value ? localizeDestination(dest.value) : null));
-const openStatus = computed(() => getOpenStatus(dest.value?.jamBuka || '', isEn.value));
+const openStatus = computed(() => getOpenStatus(dest.value?.jamBuka || ''));
 const saved = computed(() => (dest.value ? isSaved(dest.value.id) : false));
 const distanceInfo = computed(() => (dest.value ? estimateDistanceFromCenter(dest.value.koordinat) : null));
 const relatedPackages = computed(() => (dest.value?.relatedPackages || []).map((p) => localizePaket(p)));
@@ -113,7 +113,7 @@ onMounted(loadDestination);
             <div>
               <div class="travel-pass__label">{{ t('dest.ticketPrice') }}</div>
               <div class="travel-pass__value mono" style="font-size: 1.15rem; color: var(--accent-terracotta);">
-                {{ formatRupiah(dest.hargaTiket, isEn) }}
+                {{ formatRupiah(dest.hargaTiket) }}
               </div>
             </div>
             <div>
@@ -129,7 +129,7 @@ onMounted(loadDestination);
               <div class="travel-pass__value mono">
                 {{
                   distanceInfo
-                    ? `±${distanceInfo.km} km · ~${distanceInfo.driveMins} ${isEn ? 'min' : 'mnt'}`
+                    ? `±${distanceInfo.km} km · ~${distanceInfo.driveMins} ${'mnt'}`
                     : formatCoord(dest.koordinat)
                 }}
               </div>
@@ -153,10 +153,10 @@ onMounted(loadDestination);
 
               <div class="dest-practical-pills">
                 <span class="badge badge--teal">
-                  {{ dest.vibe === 'Hidden Gem' ? (isEn ? '2-Wheel & Car Friendly' : 'Akses Motor & Mobil') : (isEn ? 'Family & Bus Friendly' : 'Ramah Keluarga & Rombongan') }}
+                  {{ dest.vibe === 'Hidden Gem' ? ('Akses Motor & Mobil') : ('Ramah Keluarga & Rombongan') }}
                 </span>
                 <span class="badge badge--vibe mono">
-                  {{ dest.jumlahUmkm || dest.umkmList?.length || 3 }} {{ isEn ? 'Verified Ring-1 UMKM' : 'UMKM Ring-1 Terverifikasi' }}
+                  {{ dest.jumlahUmkm || dest.umkmList?.length || 3 }} {{ 'UMKM Ring-1 Terverifikasi' }}
                 </span>
               </div>
 
@@ -177,7 +177,7 @@ onMounted(loadDestination);
                     <div>
                       <div style="font-weight: 700;">{{ pkt.nama }}</div>
                       <div class="mono" style="font-size: 0.78rem; color: var(--ink-muted);">
-                        {{ pkt.durasi }} · {{ formatRupiahStrict(pkt.harga) }}/{{ isEn ? 'pax' : 'org' }} · {{ pkt.diskonLabel }}
+                        {{ pkt.durasi }} · {{ formatRupiahStrict(pkt.harga) }}/{{ 'org' }} · {{ pkt.diskonLabel }}
                       </div>
                     </div>
                     <RouterLink :to="{ path: '/paket', query: { id: pkt.id } }" class="btn btn--primary btn--sm">

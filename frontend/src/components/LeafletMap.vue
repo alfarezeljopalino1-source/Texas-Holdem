@@ -44,7 +44,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['select-wisata', 'select-umkm']);
-const { locale, isEn, localizeSlot, localizeVibe, localizeUmkmCategory, localizeDestination, localizeUmkm, localizeRegion } = useI18n();
+const { locale, localizeSlot, localizeVibe, localizeUmkmCategory, localizeDestination, localizeUmkm, localizeRegion } = useI18n();
 
 const mapEl = ref(null);
 let map = null;
@@ -111,7 +111,7 @@ function renderLayers() {
         zIndexOffset: isActive ? 500 : 250
       });
 
-      const stopLabel = isEn.value ? 'Stop' : 'Titik';
+      const stopLabel = 'Titik';
       marker.bindPopup(
         `<div style="min-width:190px;font-family:var(--font-sans);">
           <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">${stopLabel} ${stop.urutan || idx + 1} · ${escapeHtml(localizeSlot(stop.waktuSlot))} (${escapeHtml(stop.jamLabel)})</div>
@@ -145,7 +145,7 @@ function renderLayers() {
         <div style="font-size:11px;font-weight:700;color:#0F766E;text-transform:uppercase;">${escapeHtml(localizeRegion(w.kabupaten || w.wilayah))} · ${escapeHtml(localizeVibe(w.vibe || ''))}</div>
         <div style="font-weight:700;font-size:14px;margin:3px 0;color:#111C24;">${escapeHtml(w.nama)}</div>
         <div style="font-size:12px;color:#3D4E5A;margin-bottom:6px;">${escapeHtml(w.ringkas || w.alamat)}</div>
-        <div style="font-size:11px;font-weight:600;color:#C86428;">${w.jumlahUmkm || 3}+ ${isEn.value ? 'Ring-1 UMKM' : 'UMKM Ring-1'}</div>
+        <div style="font-size:11px;font-weight:600;color:#C86428;">${w.jumlahUmkm || 3}+ ${'UMKM Ring-1'}</div>
       </div>`
     );
 
@@ -167,7 +167,7 @@ function renderLayers() {
 
     marker.bindPopup(
       `<div style="min-width:190px;font-family:var(--font-sans);">
-        <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">UMKM ${escapeHtml(localizeUmkmCategory(u.kategori))} · ${isEn.value ? 'Save' : 'Diskon'} ${escapeHtml(u.diskonKupon)}</div>
+        <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">UMKM ${escapeHtml(localizeUmkmCategory(u.kategori))} · ${'Diskon'} ${escapeHtml(u.diskonKupon)}</div>
         <div style="font-weight:700;font-size:14px;margin:3px 0;color:#111C24;">${escapeHtml(u.nama)}</div>
         <div style="font-size:12px;color:#3D4E5A;">${escapeHtml(u.menuAndalan)}</div>
       </div>`
@@ -243,19 +243,19 @@ watch(
 
 <template>
   <div class="map-frame" :style="{ height, minHeight: height === '100%' ? '420px' : height }">
-    <div ref="mapEl" class="map-frame__canvas" role="region" :aria-label="isEn ? 'Interactive Yogyakarta destination and UMKM map' : 'Peta interaktif destinasi dan UMKM Yogyakarta'"></div>
+    <div ref="mapEl" class="map-frame__canvas" role="region" :aria-label="'Peta interaktif destinasi dan UMKM Yogyakarta'"></div>
     <div v-if="showLegend" class="map-legend">
       <span v-if="wisataList.length > 0" class="map-legend__item">
         <span class="map-legend__dot" style="background: #0F766E;"></span>
-        {{ isEn ? 'Tourist Landmarks' : 'Destinasi Wisata' }}
+        {{ 'Destinasi Wisata' }}
       </span>
       <span v-if="umkmList.length > 0" class="map-legend__item">
         <span class="map-legend__dot" style="background: #C86428;"></span>
-        {{ isEn ? 'Ring-1 UMKM' : 'UMKM Ring-1' }}
+        {{ 'UMKM Ring-1' }}
       </span>
       <span v-if="corridorStops.length > 0" class="map-legend__item">
         <span class="map-legend__dot" style="background: #111C24;"></span>
-        {{ isEn ? 'Corridor Route (Morning → Sunset)' : 'Rute Koridor (Pagi → Sunset)' }}
+        {{ 'Rute Koridor (Pagi → Sunset)' }}
       </span>
     </div>
   </div>

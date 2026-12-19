@@ -10,7 +10,7 @@ import GuideCard from '../components/GuideCard.vue';
 import WaveDivider from '../components/WaveDivider.vue';
 import PackageBookingModal from '../components/PackageBookingModal.vue';
 
-const { t, isEn, localizePaket, localizeGuide, localizeRegion } = useI18n();
+const { t, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
 // State utama beranda
 const meta = ref({
@@ -46,9 +46,9 @@ const filteredPaketList = computed(() => {
 });
 
 const paketFilterTabs = computed(() => [
-  { id: 'all', label: `${isEn.value ? 'All Packages' : 'Semua Paket'} (${localizedPaketList.value.length})` },
-  { id: 'full-day', label: isEn.value ? 'Full Day' : '1 Hari Penuh' },
-  { id: 'half-day', label: isEn.value ? 'Half Day' : 'Setengah Hari' },
+  { id: 'all', label: `${'Semua Paket'} (${localizedPaketList.value.length})` },
+  { id: 'full-day', label: '1 Hari Penuh' },
+  { id: 'half-day', label: 'Setengah Hari' },
   ...meta.value.kabupaten.map((k) => ({ id: k.nama, label: localizeRegion(k.nama) }))
 ]);
 
@@ -68,7 +68,7 @@ function openPaketModal(pkt) {
 
 function durationHeadline(pkt) {
   if (pkt.durasiTipe === 'half-day') return 'HALF DAY';
-  return isEn.value ? '1 DAY' : '1 HARI';
+  return '1 HARI';
 }
 
 // Ambil 2 foto kecil (polaroid) yang berbeda dari cover paket
@@ -150,7 +150,7 @@ onMounted(loadHomeData);
             </p>
           </div>
           <RouterLink to="/paket" class="btn btn--outline">
-            {{ isEn ? 'Compare Map & Table' : 'Bandingkan & Peta Paket' }}
+            {{ 'Bandingkan & Peta Paket' }}
             <ArrowRight :size="16" />
           </RouterLink>
         </div>
@@ -203,7 +203,7 @@ onMounted(loadHomeData);
               </span>
 
               <div class="paket-photo-card__hover-cta">
-                <span>{{ isEn ? 'View Details & Book' : 'Lihat Rincian & Pesan' }}</span>
+                <span>{{ 'Lihat Rincian & Pesan' }}</span>
                 <ArrowRight :size="16" />
               </div>
             </div>
@@ -244,10 +244,10 @@ onMounted(loadHomeData);
 
               <!-- Bold Package Banner Typography -->
               <div class="paket-photo-card__label-row">
-                <span class="paket-photo-card__paket-word">{{ isEn ? 'TOUR' : 'PAKET' }}</span>
+                <span class="paket-photo-card__paket-word">{{ 'PAKET' }}</span>
                 <div class="paket-photo-card__duration-stack">
                   <strong>{{ durationHeadline(pkt) }}</strong>
-                  <span>{{ isEn ? 'PACKAGE' : 'WISATA' }}</span>
+                  <span>{{ 'WISATA' }}</span>
                 </div>
               </div>
 
@@ -255,7 +255,7 @@ onMounted(loadHomeData);
 
               <div class="paket-photo-card__footer">
                 <span class="mono paket-photo-card__price">
-                  {{ formatRupiahStrict(pkt.harga) }}<span>/{{ isEn ? 'pax' : 'org' }}</span>
+                  {{ formatRupiahStrict(pkt.harga) }}<span>/{{ 'org' }}</span>
                 </span>
                 <span class="paket-photo-card__coupon">
                   <Tag :size="11" />

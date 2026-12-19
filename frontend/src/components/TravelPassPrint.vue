@@ -18,7 +18,7 @@ const props = defineProps({
 });
 
 const { showToast } = useToast();
-const { t, isEn, localizeBooking, localizeBookingStatus } = useI18n();
+const { t, localizeBooking, localizeBookingStatus } = useI18n();
 const copied = ref(false);
 const qrSvg = ref('');
 const localizedBooking = computed(() => localizeBooking(props.booking));
@@ -51,7 +51,7 @@ async function copyCode() {
   try {
     await navigator.clipboard.writeText(props.booking.kodeKupon);
     copied.value = true;
-    showToast(isEn.value ? 'E-Coupon code copied!' : 'Kode E-Kupon disalin!');
+    showToast('Kode E-Kupon disalin!');
     window.setTimeout(() => {
       copied.value = false;
     }, 2000);
@@ -61,8 +61,8 @@ async function copyCode() {
 }
 
 function handleCalendarExport() {
-  downloadBookingIcs(localizedBooking.value, isEn.value);
-  showToast(isEn.value ? 'Calendar file (.ics) downloaded.' : 'File kalender (.ics) diunduh.');
+  downloadBookingIcs(localizedBooking.value);
+  showToast('File kalender (.ics) diunduh.');
 }
 
 function triggerPrint() {
@@ -72,9 +72,7 @@ function triggerPrint() {
 const confirmWaHref = computed(() => {
   const b = localizedBooking.value;
   const targetPhone = b.guide?.noWa || '6281392001001';
-  const msg = isEn.value
-    ? `Hello Texas Holdem Tour Team, I (${b.namaPemesan}) reserved ${b.namaPaket} (${b.bookingId}) for ${b.tanggalKunjungan} (${b.jumlahOrang} travelers) with e-coupon ${b.kodeKupon}. Please confirm the meeting point. Payment will be made on-site.`
-    : `Halo Tim Texas Holdem Tour, saya ${b.namaPemesan} telah membuat reservasi ${b.namaPaket} (${b.bookingId}) untuk tanggal ${b.tanggalKunjungan} (${b.jumlahOrang} orang) dengan kode e-kupon ${b.kodeKupon}. Mohon konfirmasi titik kumpul. Pembayaran dilakukan langsung di lokasi.`;
+  const msg = `Halo Tim Texas Holdem Tour, saya ${b.namaPemesan} telah membuat reservasi ${b.namaPaket} (${b.bookingId}) untuk tanggal ${b.tanggalKunjungan} (${b.jumlahOrang} orang) dengan kode e-kupon ${b.kodeKupon}. Mohon konfirmasi titik kumpul. Pembayaran dilakukan langsung di lokasi.`;
   return buildWhatsAppUrl(targetPhone, msg);
 });
 </script>
@@ -90,7 +88,7 @@ const confirmWaHref = computed(() => {
           {{ localizedBooking.namaPaket }}
         </h3>
         <div style="font-size: 0.85rem; color: rgba(248,246,241,0.8); margin-top: 0.25rem;">
-          {{ localizedBooking.koridor || localizedBooking.wisataUtama }} · {{ localizedBooking.kabupaten || 'DIY' }} · {{ localizedBooking.durasi || (isEn ? 'Full Day' : 'Fullday') }}
+          {{ localizedBooking.koridor || localizedBooking.wisataUtama }} · {{ localizedBooking.kabupaten || 'DIY' }} · {{ localizedBooking.durasi || ('Fullday') }}
         </div>
       </div>
 
@@ -118,7 +116,7 @@ const confirmWaHref = computed(() => {
         </div>
         <div>
           <div class="travel-pass__label">{{ t('pass.pax') }}</div>
-          <div class="travel-pass__value mono">{{ booking.jumlahOrang }} {{ isEn ? 'travelers' : 'Orang' }}</div>
+          <div class="travel-pass__value mono">{{ booking.jumlahOrang }} {{ 'Orang' }}</div>
         </div>
         <div>
           <div class="travel-pass__label">{{ t('pass.totalLocation') }}</div>
@@ -141,7 +139,7 @@ const confirmWaHref = computed(() => {
 
       <div v-if="budgetSummary" class="calc-breakdown">
         <div class="calc-row">
-          <span>{{ t('paket.ticketCoord') }} ({{ budgetSummary.pax }} {{ isEn ? 'pax' : 'org' }})</span>
+          <span>{{ t('paket.ticketCoord') }} ({{ budgetSummary.pax }} {{ 'org' }})</span>
           <span class="mono">{{ formatRupiahStrict(budgetSummary.tiketPaketTotal) }}</span>
         </div>
         <div v-if="budgetSummary.guideFee > 0" class="calc-row">
@@ -149,11 +147,11 @@ const confirmWaHref = computed(() => {
           <span class="mono">{{ formatRupiahStrict(budgetSummary.guideFee) }}</span>
         </div>
         <div class="calc-row calc-row--discount">
-          <span>{{ isEn ? 'Nearby Dining E-Coupons' : 'Kupon Makan Sekitar Wisata' }} (~{{ budgetSummary.diskonPersen }}%)</span>
-          <span class="mono">{{ isEn ? 'Included' : 'Sudah Termasuk' }}</span>
+          <span>{{ 'Kupon Makan Sekitar Wisata' }} (~{{ budgetSummary.diskonPersen }}%)</span>
+          <span class="mono">{{ 'Sudah Termasuk' }}</span>
         </div>
         <div class="calc-row calc-row--total">
-          <span>{{ isEn ? 'Package Total' : 'Total Paket' }}</span>
+          <span>{{ 'Total Paket' }}</span>
           <span class="mono">{{ formatRupiahStrict(budgetSummary.grandTotal) }}</span>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { formatRupiah, onImgError } from '../utils/format';
 import { useI18n } from '../composables/useI18n';
 
 const { items, drawerOpen, closeDrawer, removeWishlist, clearWishlist } = useWishlist();
-const { t, isEn, localizeVibe, localizeBestTime, localizeDestination } = useI18n();
+const { t, localizeVibe, localizeBestTime, localizeDestination } = useI18n();
 const localizedItems = computed(() => items.value.map((item) => localizeDestination(item)));
 </script>
 
@@ -30,7 +30,7 @@ const localizedItems = computed(() => items.value.map((item) => localizeDestinat
           <button
             type="button"
             class="nav-icon-btn"
-            :aria-label="isEn ? 'Close drawer' : 'Tutup drawer'"
+            :aria-label="'Tutup drawer'"
             @click="closeDrawer"
           >
             <X :size="18" />
@@ -65,7 +65,7 @@ const localizedItems = computed(() => items.value.map((item) => localizeDestinat
                 {{ item.nama }}
               </RouterLink>
               <div class="mono" style="font-size: 0.78rem; color: var(--ink-muted);">
-                {{ formatRupiah(item.hargaTiket, isEn) }} · {{ localizeVibe(item.vibe) }}
+                {{ formatRupiah(item.hargaTiket) }} · {{ localizeVibe(item.vibe) }}
               </div>
             </div>
 
@@ -73,7 +73,7 @@ const localizedItems = computed(() => items.value.map((item) => localizeDestinat
               type="button"
               class="btn btn--outline btn--sm"
               style="padding: 0.42rem;"
-              :aria-label="isEn ? 'Remove from wishlist' : 'Hapus dari wishlist'"
+              :aria-label="'Hapus dari wishlist'"
               @click="removeWishlist(item.id)"
             >
               <Trash2 :size="14" />

@@ -16,7 +16,7 @@ const {
   removeTicket,
   closeDrawer
 } = useGuestTickets();
-const { isEn, localizeBooking, localizeBookingStatus } = useI18n();
+const { localizeBooking, localizeBookingStatus } = useI18n();
 
 const searchCode = ref('');
 const searching = ref(false);
@@ -33,7 +33,7 @@ async function handleLookup() {
     searchCode.value = '';
   } catch (err) {
     lookupError.value =
-      err.message || (isEn.value ? 'Reservation or coupon code not found.' : 'Kode reservasi atau e-kupon tidak ditemukan.');
+      err.message || ('Kode reservasi atau e-kupon tidak ditemukan.');
   } finally {
     searching.value = false;
   }
@@ -68,27 +68,25 @@ onUnmounted(() => {
       :class="localizedActivePass ? 'printable-pass-modal' : 'no-print'"
       role="dialog"
       aria-modal="true"
-      :aria-label="isEn ? 'My Tickets & Travel Pass' : 'Tiket & Travel Pass Saya'"
+      :aria-label="'Tiket & Travel Pass Saya'"
       @click.self="closeDrawer"
     >
       <aside class="drawer-panel" :class="{ 'drawer-panel--wide': Boolean(localizedActivePass) }">
         <div class="drawer-panel__head no-print">
           <div>
             <h3 style="font-size: 1.35rem;">
-              {{ isEn ? `My Travel Passes (${localizedTickets.length})` : `Tiket & E-Kupon (${localizedTickets.length})` }}
+              {{ `Tiket & E-Kupon (${localizedTickets.length})` }}
             </h3>
             <p style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.15rem;">
               {{
-                isEn
-                  ? 'Saved automatically in this browser—no account required.'
-                  : 'Tersimpan otomatis di browser ini atau lacak pakai kode booking.'
+                'Tersimpan otomatis di browser ini atau lacak pakai kode booking.'
               }}
             </p>
           </div>
           <button
             type="button"
             class="nav-icon-btn"
-            :aria-label="isEn ? 'Close tickets drawer' : 'Tutup daftar tiket'"
+            :aria-label="'Tutup daftar tiket'"
             @click="closeDrawer"
           >
             <X :size="18" />
@@ -101,7 +99,7 @@ onUnmounted(() => {
             <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
               <button type="button" class="btn btn--outline btn--sm" @click="activePass = null">
                 <ArrowLeft :size="14" />
-                {{ isEn ? 'All My Passes' : 'Semua Tiket Saya' }}
+                {{ 'Semua Tiket Saya' }}
               </button>
               <span class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">
                 ID {{ localizedActivePass.bookingId }}
@@ -115,7 +113,7 @@ onUnmounted(() => {
           <template v-else>
             <form class="ticket-lookup-form" @submit.prevent="handleLookup">
               <label class="field__label" for="lookup-ticket-code">
-                {{ isEn ? 'Track via Booking ID or E-Coupon' : 'Lacak Kode Booking / E-Kupon' }}
+                {{ 'Lacak Kode Booking / E-Kupon' }}
               </label>
               <div class="ticket-lookup-row">
                 <input
@@ -123,11 +121,11 @@ onUnmounted(() => {
                   v-model="searchCode"
                   type="text"
                   class="field__input"
-                  :placeholder="isEn ? 'e.g. RES-123456 or TH-YOG-...' : 'Misal RES-123456 atau TH-YOG-...'"
+                  :placeholder="'Misal RES-123456 atau TH-YOG-...'"
                 />
                 <button type="submit" class="btn btn--outline btn--sm" :disabled="searching">
                   <Search :size="14" />
-                  <span>{{ searching ? '...' : isEn ? 'Find' : 'Cari' }}</span>
+                  <span>{{ searching ? '...' : 'Cari' }}</span>
                 </button>
               </div>
               <p v-if="lookupError" class="alert alert--error" style="margin-top: 0.5rem; padding: 0.55rem 0.75rem; font-size: 0.8rem;">
@@ -141,13 +139,11 @@ onUnmounted(() => {
             >
               <Ticket :size="36" style="margin-inline: auto; opacity: 0.4;" />
               <p style="margin-top: 0.9rem; font-weight: 600; color: var(--ink-slate);">
-                {{ isEn ? 'No travel passes yet' : 'Belum ada tiket atau E-Kupon tersimpan' }}
+                {{ 'Belum ada tiket atau E-Kupon tersimpan' }}
               </p>
               <p style="font-size: 0.86rem; margin-top: 0.35rem;">
                 {{
-                  isEn
-                    ? 'Select any tour package on the landing page and reserve directly without signing in.'
-                    : 'Klik salah satu paket wisata di halaman depan untuk pesan langsung tanpa login.'
+                  'Klik salah satu paket wisata di halaman depan untuk pesan langsung tanpa login.'
                 }}
               </p>
             </div>
@@ -162,14 +158,14 @@ onUnmounted(() => {
                     {{ item.namaPaket }}
                   </strong>
                   <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.2rem;">
-                    {{ item.tanggalKunjungan }} · {{ item.jumlahOrang }} {{ isEn ? 'pax' : 'org' }} · {{ formatRupiahStrict(item.totalEstimasi) }}
+                    {{ item.tanggalKunjungan }} · {{ item.jumlahOrang }} {{ 'org' }} · {{ formatRupiahStrict(item.totalEstimasi) }}
                   </div>
                 </div>
                 <button
                   type="button"
                   class="btn btn--outline btn--sm"
                   style="padding: 0.38rem;"
-                  :aria-label="isEn ? 'Remove saved pass' : 'Hapus tiket tersimpan'"
+                  :aria-label="'Hapus tiket tersimpan'"
                   @click="removeTicket(item.bookingId)"
                 >
                   <Trash2 :size="14" />
@@ -179,7 +175,7 @@ onUnmounted(() => {
                 <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">ID {{ item.bookingId }}</span>
                 <button type="button" class="btn btn--primary btn--sm" @click="activePass = item">
                   <Ticket :size="14" />
-                  <span>{{ isEn ? 'Open QR Pass' : 'Buka QR Pass' }}</span>
+                  <span>{{ 'Buka QR Pass' }}</span>
                 </button>
               </div>
             </div>
@@ -188,7 +184,7 @@ onUnmounted(() => {
 
         <div class="drawer-panel__foot no-print">
           <button type="button" class="btn btn--primary btn--sm" style="flex: 1;" @click="goOrderPackage">
-            <span>{{ isEn ? 'Explore & Book Packages' : 'Pilih & Pesan Paket Lain' }}</span>
+            <span>{{ 'Pilih & Pesan Paket Lain' }}</span>
             <ArrowRight :size="15" />
           </button>
         </div>
