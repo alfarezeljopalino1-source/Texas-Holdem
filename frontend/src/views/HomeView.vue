@@ -12,6 +12,7 @@ import PackageBookingModal from '../components/PackageBookingModal.vue';
 
 const { t, isEn, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
+// State utama beranda
 const meta = ref({
   totalDestinasi: 75,
   totalUmkm: 68,
@@ -26,96 +27,57 @@ const meta = ref({
   ]
 });
 const paketKoridor = ref([]);
-const paketFilter = ref('all'); // 'all' | 'full-day' | 'half-day' | kabupaten name
+const paketFilter = ref('all'); // 'all', 'full-day', 'half-day', atau nama kabupaten
 const allGuides = ref([]);
 const guides = ref([]);
 const loading = ref(true);
 const activeModalPaket = ref(null);
 const modalOpen = ref(false);
 
+// Filter paket berdasarkan tab yang dipilih user
 const localizedPaketList = computed(() => paketKoridor.value.map((p) => localizePaket(p)));
 const filteredPaketList = computed(() => {
-  const f = paketFilter.value;
-  if (f === 'all') return localizedPaketList.value;
-  if (f === 'full-day' || f === 'half-day') {
-    return localizedPaketList.value.filter((p) => (p.durasiTipe || 'full-day') === f);
+  const pilih = paketFilter.value;
+  if (pilih === 'all') return localizedPaketList.value;
+  if (pilih === 'full-day' || pilih === 'half-day') {
+    return localizedPaketList.value.filter((p) => (p.durasiTipe || 'full-day') === pilih);
   }
-  return localizedPaketList.value.filter((p) => p.kabupaten === f);
+  return localizedPaketList.value.filter((p) => p.kabupaten === pilih);
 });
+
 const paketFilterTabs = computed(() => [
   { id: 'all', label: `${isEn.value ? 'All Packages' : 'Semua Paket'} (${localizedPaketList.value.length})` },
   { id: 'full-day', label: isEn.value ? 'Full Day' : '1 Hari Penuh' },
   { id: 'half-day', label: isEn.value ? 'Half Day' : 'Setengah Hari' },
   ...meta.value.kabupaten.map((k) => ({ id: k.nama, label: localizeRegion(k.nama) }))
 ]);
+
 const localizedGuides = computed(() => guides.value.map((g) => localizeGuide(g)));
 const workflowSteps = computed(() => [
-  {
-    num: '01',
-    icon: Compass,
-    title: t('home.step1Title'),
-    desc: t('home.step1Desc')
-  },
-  {
-    num: '02',
-    icon: Ticket,
-    title: t('home.step2Title'),
-    desc: t('home.step2Desc')
-  },
-  {
-    num: '03',
-    icon: Banknote,
-    title: t('home.step3Title'),
-    desc: t('home.step3Desc')
-  },
-  {
-    num: '04',
-    icon: Utensils,
-    title: t('home.step4Title'),
-    desc: t('home.step4Desc')
-  }
+  { num: '01', icon: Compass, title: t('home.step1Title'), desc: t('home.step1Desc') },
+  { num: '02', icon: Ticket, title: t('home.step2Title'), desc: t('home.step2Desc') },
+  { num: '03', icon: Banknote, title: t('home.step3Title'), desc: t('home.step3Desc') },
+  { num: '04', icon: Utensils, title: t('home.step4Title'), desc: t('home.step4Desc') }
 ]);
 
+// Buka modal detail & pemesanan paket
 function openPaketModal(pkt) {
-  const raw = paketKoridor.value.find((item) => item.id === pkt.id) || pkt;
-  activeModalPaket.value = raw;
+  activeModalPaket.value = paketKoridor.value.find((item) => item.id === pkt.id) || pkt;
   modalOpen.value = true;
 }
 
 function durationHeadline(pkt) {
-  if (pkt.durasiTipe === 'half-day') {
-    return isEn.value ? 'HALF DAY' : 'HALF DAY';
-  }
+  if (pkt.durasiTipe === 'half-day') return 'HALF DAY';
   return isEn.value ? '1 DAY' : '1 HARI';
 }
 
+// Ambil 2 foto kecil (polaroid) yang berbeda dari cover paket
 function polaroidStops(pkt) {
-  const stops = Array.isArray(pkt.stops) ? pkt.stops : [];
-  const fallbacks = ['/assets/images/wisata-prambanan.jpg', '/assets/images/wisata-keraton.jpg'];
-  const unique = [];
-  const seen = new Set();
-
-  for (const s of stops) {
-    if (s.gambar && s.gambar !== pkt.gambar && !seen.has(s.gambar)) {
-      seen.add(s.gambar);
-      unique.push(s.gambar);
-    }
-  }
-  for (const s of stops) {
-    if (unique.length >= 2) break;
-    if (s.gambar && !seen.has(s.gambar)) {
-      seen.add(s.gambar);
-      unique.push(s.gambar);
-    }
-  }
-  for (const fb of fallbacks) {
-    if (unique.length >= 2) break;
-    if (!seen.has(fb)) {
-      seen.add(fb);
-      unique.push(fb);
-    }
-  }
-  return [unique[0], unique[1]];
+  const stopImgs = (pkt.stops || []).map((s) => s.gambar).filter(Boolean);
+  const bedaDariCover = stopImgs.filter((img) => img !== pkt.gambar);
+  const cadangan = ['/assets/images/wisata-prambanan.jpg', '/assets/images/wisata-keraton.jpg'];
+  const unik = [...new Set([...bedaDariCover, ...stopImgs, ...cadangan])];
+  return [unik[0], unik[1]];
 }
 
 async function loadHomeData() {
@@ -163,15 +125,15 @@ onMounted(loadHomeData);
     <!-- Seamless Giant Typography Editorial Statement -->
     <EditorialStatement />
 
-    <!-- Cartographic Editorial Divider (Statement -> Tour Packages Linen) -->
-    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory-deep)" label="PAKET PERJALANAN" />
+    <!-- Pembatas editorial dari Statement ke Daftar Paket -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="#FFFDF9" label="PAKET PERJALANAN" />
 
-    <!-- Photo-Driven Tour Package Cards Showcase (Polaroid Collage + Torn Paper Label) -->
-    <section id="paket-wisata" class="section-pad section-surface-linen paket-showcase-section">
-      <!-- Subtle Atmospheric Prambanan Photo Backdrop -->
+    <!-- Daftar Paket Wisata dengan background cerah Bukit Panguk -->
+    <section id="paket-wisata" class="section-pad paket-showcase-section">
+      <!-- Foto latar sunrise Bukit Panguk yang dibuat terang & lembut -->
       <div class="paket-showcase-backdrop" aria-hidden="true">
         <img
-          src="/assets/images/wisata-prambanan.jpg"
+          src="/assets/images/wisata-panguk.jpg"
           alt=""
           class="paket-showcase-backdrop__img"
           loading="lazy"
@@ -306,8 +268,8 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- Cartographic Editorial Divider (Tour Packages Linen -> UMKM Ivory) -->
-    <WaveDivider top-bg="var(--bg-ivory-deep)" bottom-bg="var(--bg-ivory)" label="E-KUPON" />
+    <!-- Pembatas editorial dari Daftar Paket ke Cara Kerja -->
+    <WaveDivider top-bg="#FFFDF9" bottom-bg="var(--bg-ivory)" label="E-KUPON" />
 
     <!-- How Corridor Packages & On-Site E-Coupons Work -->
     <section class="section-pad">
