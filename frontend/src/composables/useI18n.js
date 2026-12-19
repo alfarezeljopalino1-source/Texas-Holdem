@@ -1,6 +1,5 @@
 import { ref } from 'vue';
 
-// Aplikasi menggunakan Bahasa Indonesia penuh (tanpa file terjemahan EN agar ringan)
 const locale = ref('id');
 const isEn = ref(false);
 

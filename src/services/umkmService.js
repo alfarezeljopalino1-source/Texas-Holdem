@@ -10,7 +10,6 @@ const FALLBACK_IMAGES = {
 
 const ALLOWED_TYPES = ['Kuliner', 'Kerajinan', 'Oleh-oleh'];
 
-// Query dasar UMKM + destinasi terdekatnya (dipakai ulang di semua fungsi)
 const UMKM_SELECT_BASE = `
   SELECT u.*,
          MIN(wus.jarak_meter) AS jarak_meter,
@@ -25,7 +24,6 @@ function calcWalkingMinutes(jarakMeter) {
   return Math.max(2, Math.round(Number(jarakMeter || 450) / 80));
 }
 
-// Ubah baris hasil query MySQL menjadi format JSON untuk frontend
 function mapUmkmRow(row) {
   const jarakMeter = Number(row.jarak_meter || 450);
   return {
@@ -57,14 +55,12 @@ function mapUmkmRow(row) {
   };
 }
 
-// Ambil satu UMKM berdasarkan kode_umkm (opsional pakai koneksi transaksi)
 async function getUmkmByKode(kodeUmkm, executor = null) {
   const sql = `${UMKM_SELECT_BASE} WHERE u.kode_umkm = ? GROUP BY u.umkm_id LIMIT 1`;
   const rows = executor ? (await executor.execute(sql, [kodeUmkm]))[0] : await query(sql, [kodeUmkm]);
   return rows[0] ? mapUmkmRow(rows[0]) : null;
 }
 
-// Daftar UMKM untuk katalog publik atau panel admin
 async function listUmkm({ q, kategori, kabupaten, wisataId, includePending = false } = {}) {
   const where = [];
   const params = [];
@@ -98,7 +94,6 @@ async function listUmkm({ q, kategori, kabupaten, wisataId, includePending = fal
   return rows.map(mapUmkmRow);
 }
 
-// Daftar gerai milik akun Mitra tertentu
 async function listUmkmByOwner(ownerId) {
   const rows = await query(
     `${UMKM_SELECT_BASE} WHERE u.pemilik_id = ? GROUP BY u.umkm_id ORDER BY u.dibuat_pada DESC, u.umkm_id ASC`,
@@ -113,7 +108,6 @@ function getOffsetCoords(baseLat, baseLng) {
   return [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
 }
 
-// Pendaftaran mitra baru — otomatis masuk status 'pending' menunggu persetujuan Admin
 async function registerUmkm(payload, sessionUser = null) {
   const { nama, kategori, wisataId, alamat, menuAndalan, hargaRataRata, diskonKupon, jamBuka, noWa, googleMapsUrl, gambar } =
     payload;
@@ -144,7 +138,6 @@ async function registerUmkm(payload, sessionUser = null) {
       throw new AppError(404, 'Destinasi wisata rujukan tidak ditemukan.');
     }
 
-    // Buat kode UMKM unik & aman dari bentrok submit bersamaan
     const [countRows] = await conn.execute('SELECT COALESCE(MAX(umkm_id), 0) + 1 AS next_num FROM umkm FOR UPDATE');
     const nextNum = Number(countRows[0].next_num);
     let kodeUmkm = `umkm-${String(nextNum).padStart(2, '0')}`;
@@ -191,7 +184,6 @@ async function registerUmkm(payload, sessionUser = null) {
   });
 }
 
-// Perbarui profil gerai oleh pemilik Mitra (kalau sebelumnya 'rejected', otomatis ajukan ulang ke 'pending')
 async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
   const rows = await query('SELECT umkm_id, pemilik_id, status_mitra FROM umkm WHERE kode_umkm = ? LIMIT 1', [kodeUmkm]);
   const existing = rows[0];
@@ -241,7 +233,6 @@ async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
   return getUmkmByKode(kodeUmkm);
 }
 
-// Ubah status moderasi mitra oleh Admin (pending / verified / rejected)
 async function updateUmkmStatus(kodeUmkm, nextStatus) {
   if (!['pending', 'verified', 'rejected'].includes(nextStatus)) {
     throw new AppError(400, 'Status mitra harus pending, verified, atau rejected.');

@@ -1,8 +1,5 @@
--- 02_data.sql — Data Contoh Proyek Kelompok Texas Holdem Tour (P21)
--- Jalankan setelah 01_skema.sql pada basis data kosong.
 USE texas_holdem_tour;
 
--- 1. kategori_wisata (5 baris)
 INSERT INTO kategori_wisata (kategori_id, nama_kategori, deskripsi) VALUES
  (1, 'Budaya', 'Istana, keraton, dan warisan budaya hidup masyarakat Yogyakarta'),
  (2, 'Sejarah', 'Bangunan bersejarah kerajaan Mataram hingga era kolonial'),
@@ -10,7 +7,6 @@ INSERT INTO kategori_wisata (kategori_id, nama_kategori, deskripsi) VALUES
  (4, 'Kerajinan', 'Sentra perajin batik tulis, perak, dan kriya tradisional'),
  (5, 'Alam & Pedesaan', NULL);
 
--- 2. destinasi_wisata (5 baris; wisata-05 sengaja belum memiliki UMKM sekitar & paket)
 INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, alamat, latitude, longitude, harga_tiket, jam_buka, kategori_id) VALUES
  (1, 'wisata-01', 'Keraton Ngayogyakarta Hadiningrat', 'Kota Yogyakarta', 'Jl. Rotowijayan Blok No. 1, Panembahan, Kraton, Kota Yogyakarta', -7.805284, 110.364203, 15000, '08.30 - 14.00 WIB', 1),
  (2, 'wisata-02', 'Istana Air Taman Sari', 'Kota Yogyakarta', 'Patehan, Kecamatan Kraton, Kota Yogyakarta', -7.810067, 110.359337, 15000, '09.00 - 15.00 WIB', 2),
@@ -18,7 +14,6 @@ INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, a
  (4, 'wisata-04', 'Kampung Wisata Kotagede', 'Kota Yogyakarta', 'Purbayan, Kemantren Kotagede, Kota Yogyakarta', -7.828640, 110.399910, 0, '08.00 - 20.00 WIB', 4),
  (5, 'wisata-05', 'Desa Wisata Pentingsari', 'Sleman', 'Pentingsari, Umbulharjo, Cangkringan, Sleman', -7.638200, 110.427500, 10000, '07.00 - 17.00 WIB', 5);
 
--- 3. umkm (12 baris dari data/umkm.json; sebagian sengaja belum masuk paket kupon & 1 tautan_maps NULL)
 INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, alamat, latitude, longitude, menu_unggulan, harga_rata_rata, no_wa, tautan_maps, status_mitra) VALUES
  (1,  'umkm-01', 'Warung Gudeg Mbok Lindu Wijilan', 'Kuliner', 'Jl. Wijilan No. 167, Panembahan, Kraton', -7.806120, 110.368450, 'Nasi Gudeg Krecek Telur Bebek', 24000, '6281227001101', 'https://maps.google.com/?q=-7.806120,110.368450', 'verified'),
  (2,  'umkm-02', 'Es Gosrok & Wedang Ronde Pak Harjo', 'Kuliner', 'Jl. Rotowijayan No. 24, Kadipaten, Kraton', -7.804150, 110.362180, 'Es Gosrok Gula Jawa & Wedang Ronde', 10000, '6281227001102', 'https://maps.google.com/?q=-7.804150,110.362180', 'verified'),
@@ -33,7 +28,6 @@ INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, alamat, latitude,
  (11, 'umkm-11', 'Bengkel Perak & Filigree Pak Haryanto', 'Kerajinan', 'Gang Soka No. 5, Purbayan, Kotagede', -7.827800, 110.401400, 'Cincin Perak Filigree Mataram', 120000, '6281227001111', 'https://maps.google.com/?q=-7.827800,110.401400', 'verified'),
  (12, 'umkm-12', 'Kedai Kopi Limasan & Sate Sapi Karang', 'Kuliner', 'Jl. Kemasan No. 32, Prenggan, Kotagede', -7.826600, 110.398900, 'Sate Sapi Empuk & Kopi Merapi', 28000, '6281227001112', NULL, 'pending');
 
--- 4. wisata_umkm_sekitar (13 baris, >= 8 baris jembatan; sebagian rute_catatan NULL)
 INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catatan) VALUES
  (1, 1,  400, 'Jalan kaki ke timur menyusuri Jl. Wijilan'),
  (1, 2,  300, 'Tepat di utara Alun-alun Utara dekat pintu masuk'),
@@ -49,7 +43,6 @@ INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catata
  (4, 11, 300, NULL),
  (4, 12, 400, NULL);
 
--- 5. paket_wisata (5 baris; pkt-05 sengaja belum pernah dibooking)
 INSERT INTO paket_wisata (paket_id, kode_paket, nama_paket, tier_budget, harga_paket, durasi, destinasi_id) VALUES
  (1, 'pkt-01', 'Jejak Rasa Kraton & Wijilan', 'hemat', 75000, 'Setengah Hari (4 Jam)', 1),
  (2, 'pkt-02', 'Misteri Lorong Taman Sari & Kopi Malam', 'hemat', 90000, 'Setengah Hari (5 Jam)', 2),
@@ -57,7 +50,6 @@ INSERT INTO paket_wisata (paket_id, kode_paket, nama_paket, tier_budget, harga_p
  (4, 'pkt-04', 'Senja Prambanan & Kuliner Pedesaan Sleman', 'eksklusif', 265000, '1 Hari Penuh (8 Jam)', 3),
  (5, 'pkt-05', 'Jelajah Pagi Kampung Batik Taman Sari', 'menengah', 125000, 'Setengah Hari (4 Jam)', 2);
 
--- 6. paket_kupon_umkm (10 baris, >= 8 baris jembatan; umkm-03 dan umkm-04 sengaja belum masuk kupon paket)
 INSERT INTO paket_kupon_umkm (paket_id, umkm_id, kode_kupon, diskon_persen) VALUES
  (1, 1,  'KRATON-GUD15', 15),
  (1, 2,  'KRATON-RND20', 20),
@@ -70,7 +62,6 @@ INSERT INTO paket_kupon_umkm (paket_id, umkm_id, kode_kupon, diskon_persen) VALU
  (4, 8,  'PRAMB-CND15', 15),
  (4, 9,  'PRAMB-DWT20', 20);
 
--- 7. tour_guide (5 baris; guide-05 sengaja belum pernah ditugaskan di booking)
 INSERT INTO tour_guide (guide_id, kode_guide, nama, wilayah_tugas, bahasa_dikuasai, tarif_per_sesi, no_wa) VALUES
  (1, 'guide-01', 'Bagas Pratomo', 'Kraton & Taman Sari', 'Indonesia, Inggris, Jawa Krama', 120000, '6281392001001'),
  (2, 'guide-02', 'Sekar Ayuningtyas', 'Kotagede Heritage', 'Indonesia, Inggris, Belanda Dasar', 135000, '6281392001002'),
@@ -78,7 +69,6 @@ INSERT INTO tour_guide (guide_id, kode_guide, nama, wilayah_tugas, bahasa_dikuas
  (4, 'guide-04', 'Raras Wulandari', 'Kraton & Malioboro Selatan', 'Indonesia, Inggris', 110000, '6281392001004'),
  (5, 'guide-05', 'Agung Nugroho', 'Cangkringan & Merapi', 'Indonesia, Jawa', 125000, '6281392001005');
 
--- 8. wisatawan (5 baris; wisatawan 5 kota_asal NULL & belum pernah booking)
 INSERT INTO wisatawan (wisatawan_id, nama, email, no_wa, kota_asal) VALUES
  (1, 'Rinda Aditia', 'rinda@uii.ac.id', '6281234567890', 'Jambi'),
  (2, 'Naufal Hakim', 'naufal.hakim@gmail.com', '6281234567891', 'Bandung'),
@@ -86,7 +76,6 @@ INSERT INTO wisatawan (wisatawan_id, nama, email, no_wa, kota_asal) VALUES
  (4, 'Bima Pratama', 'bima.pratama@gmail.com', '6281234567893', 'Surabaya'),
  (5, 'Salsa Maharani', 'salsa.m@gmail.com', '6281234567894', NULL);
 
--- 9. booking_paket (6 baris; booking 4 guide_id NULL & beberapa catatan_khusus NULL)
 INSERT INTO booking_paket (booking_id, kode_booking, wisatawan_id, paket_id, guide_id, tanggal_kunjungan, jumlah_orang, total_bayar, status_booking, catatan_khusus) VALUES
  (1, 'TH-YOG-8901', 1, 1, 1, '2026-12-10', 2, 150000, 'confirmed', 'Minta rute jalan kaki santai'),
  (2, 'TH-YOG-8902', 2, 3, 2, '2026-12-12', 4, 580000, 'confirmed', NULL),

@@ -33,23 +33,19 @@
     </linearGradient>
   </defs>
 
-  <!-- Medali Segel Bulat Keraton Yogyakarta -->
   <circle cx="32" cy="32" r="30" fill="url(#th-seal-bg)" stroke="url(#th-brass)" stroke-width="1.9"/>
   <circle cx="32" cy="32" r="26" stroke="url(#th-brass)" stroke-width="0.75" stroke-opacity="0.58"/>
 
-  <!-- 4 Penanda Kompas Sumbu Filosofi (Merapi - Tugu - Keraton - Laut Selatan) -->
   <path d="M32 3.6L33.5 6L32 8.4L30.5 6Z" fill="url(#th-brass)"/>
   <path d="M32 55.6L33.5 58L32 60.4L30.5 58Z" fill="url(#th-brass)"/>
   <path d="M3.6 32L6 30.5L8.4 32L6 33.5Z" fill="url(#th-brass)"/>
   <path d="M55.6 32L58 30.5L60.4 32L58 33.5Z" fill="url(#th-brass)"/>
 
-  <!-- 4 Titik Keseimbangan Batik Kawung tepat di lingkar dalam -->
   <circle cx="13.62" cy="13.62" r="1.25" fill="url(#th-brass)" fill-opacity="0.82"/>
   <circle cx="50.38" cy="13.62" r="1.25" fill="url(#th-brass)" fill-opacity="0.82"/>
   <circle cx="13.62" cy="50.38" r="1.25" fill="url(#th-brass)" fill-opacity="0.82"/>
   <circle cx="50.38" cy="50.38" r="1.25" fill="url(#th-brass)" fill-opacity="0.82"/>
 
-  <!-- Siluet Gunungan Wayang (Kayon) — Simbol Budaya Jawa & Pembuka Perjalanan -->
   <path
     d="M32 9.4
        C34.4 13.7 39.8 19.2 44.1 24.7
@@ -65,7 +61,6 @@
     stroke-linejoin="round"
   />
 
-  <!-- Sayap Ornamen Batik Kawung / Lung-lungan simetris di dalam Gunungan -->
   <path
     d="M27.3 33.8C23.7 32.8 21.8 29.9 22.8 26.2C25.3 27.6 27.0 30.2 27.3 33.8Z"
     fill="url(#th-jade)"
@@ -76,7 +71,6 @@
     fill="url(#th-jade)"
     fill-opacity="0.92"
   />
-  <!-- Kelopak bawah mengapit kaki Tugu (siluet sayap Keraton / Parang) -->
   <path
     d="M25.6 39.5C22.4 39.2 20.5 37.4 20.2 34.4C22.6 35.1 24.6 36.8 25.6 39.5Z"
     fill="url(#th-jade)"
@@ -87,28 +81,23 @@
     fill="url(#th-jade)"
     fill-opacity="0.68"
   />
-  <!-- Titik emas aksen Kawung di atas sayap -->
   <circle cx="26.4" cy="23.9" r="1.05" fill="url(#th-brass)" fill-opacity="0.88"/>
   <circle cx="37.6" cy="23.9" r="1.05" fill="url(#th-brass)" fill-opacity="0.88"/>
 
-  <!-- Tugu Pal Putih Yogyakarta (Ikon Utama dengan bayangan 2 sisi) -->
   <circle cx="32" cy="13.8" r="1.2" fill="url(#th-brass)"/>
   <path d="M32 14.7V17.4" stroke="url(#th-brass)" stroke-width="1.45" stroke-linecap="round"/>
   <path d="M29.8 20.7L32 16.9L34.2 20.7H29.8Z" fill="url(#th-brass)"/>
   <path d="M29.7 20.7H32V35.8H28.9L29.7 20.7Z" fill="url(#th-ivory-l)"/>
   <path d="M32 20.7H34.3L35.1 35.8H32V20.7Z" fill="url(#th-ivory-r)"/>
 
-  <!-- Sabuk emas Tugu -->
   <rect x="28.1" y="29.0" width="7.8" height="1.5" rx="0.45" fill="url(#th-brass)"/>
   <rect x="26.0" y="35.3" width="12.0" height="1.55" rx="0.45" fill="url(#th-brass)"/>
 
-  <!-- Kaki Tugu + Lengkung Gerbang Plengkung Keraton -->
   <path d="M27.2 36.85H32V42.9H26.0L27.2 36.85Z" fill="url(#th-ivory-l)"/>
   <path d="M32 36.85H36.8L38.0 42.9H32V36.85Z" fill="url(#th-ivory-r)"/>
   <path d="M30.35 42.9V39.85C30.35 38.94 31.09 38.2 32 38.2C32.91 38.2 33.65 38.94 33.65 39.85V42.9H30.35Z" fill="#0B5F58"/>
   <path d="M30.35 42.9V39.85C30.35 38.94 31.09 38.2 32 38.2C32.91 38.2 33.65 38.94 33.65 39.85V42.9" stroke="url(#th-brass)" stroke-width="0.6" stroke-opacity="0.8"/>
 
-  <!-- Landasan Undakan Candi & Panggung Keraton (Terakota + Emas) -->
   <path d="M20.4 42.9H43.6L45.1 46.4H18.9L20.4 42.9Z" fill="url(#th-terracotta)"/>
   <path d="M17.2 47.6H46.8L47.9 49.9H16.1L17.2 47.6Z" fill="url(#th-brass)"/>
 </svg>

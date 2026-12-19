@@ -56,7 +56,6 @@ router.get(
   })
 );
 
-// --- AUTH ROUTES ---
 router.get(
   '/auth/me',
   asyncHandler(async (req, res) => {
@@ -95,7 +94,6 @@ router.post(
   })
 );
 
-// --- PUBLIC CATALOG & CORRIDOR ROUTES ---
 router.get(
   '/wisata',
   asyncHandler(async (req, res) => {
@@ -132,7 +130,6 @@ router.post(
   })
 );
 
-// --- MITRA UMKM WORKSPACE ROUTES ---
 router.get(
   '/mitra/overview',
   requireRole('Mitra UMKM', 'Admin'),
@@ -234,7 +231,6 @@ router.post(
   })
 );
 
-// --- ADMIN OPERATIONAL ROUTES ---
 router.get(
   '/admin/overview',
   requireRole('Admin'),

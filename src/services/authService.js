@@ -63,7 +63,6 @@ async function createSession(user) {
       [sid, user.id]
     );
   } catch {
-    // fallback to in-memory session cache if DB write fails
   }
   return sid;
 }
@@ -104,7 +103,6 @@ async function destroySession(sid) {
     await ensureSessionTable();
     await query('DELETE FROM user_sessions WHERE session_id = ?', [sid]);
   } catch {
-    // ignore cleanup error
   }
 }
 

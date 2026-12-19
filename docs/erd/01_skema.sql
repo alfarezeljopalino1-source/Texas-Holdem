@@ -1,11 +1,7 @@
--- 01_skema.sql — Basis Data Proyek Kelompok Texas Holdem Tour (P20)
--- Sistem Pemetaan & Promosi Digital Terpadu UMKM Kawasan Wisata Yogyakarta
-
 DROP DATABASE IF EXISTS texas_holdem_tour;
 CREATE DATABASE IF NOT EXISTS texas_holdem_tour DEFAULT CHARACTER SET utf8mb4;
 USE texas_holdem_tour;
 
--- 1. kategori_wisata (Tabel induk)
 CREATE TABLE kategori_wisata (
   kategori_id   INT NOT NULL AUTO_INCREMENT,
   nama_kategori VARCHAR(60) NOT NULL,
@@ -14,7 +10,6 @@ CREATE TABLE kategori_wisata (
   UNIQUE KEY uq_kategori_nama (nama_kategori)
 ) ENGINE=InnoDB;
 
--- 2. destinasi_wisata (FK -> kategori_wisata)
 CREATE TABLE destinasi_wisata (
   destinasi_id  INT NOT NULL AUTO_INCREMENT,
   kode_wisata   VARCHAR(20) NOT NULL,
@@ -34,7 +29,6 @@ CREATE TABLE destinasi_wisata (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 3. umkm (Tabel induk mitra UMKM; mendukung status verifikasi)
 CREATE TABLE umkm (
   umkm_id         INT NOT NULL AUTO_INCREMENT,
   kode_umkm       VARCHAR(20) NOT NULL,
@@ -53,7 +47,6 @@ CREATE TABLE umkm (
   CONSTRAINT chk_harga_umkm CHECK (harga_rata_rata >= 0)
 ) ENGINE=InnoDB;
 
--- 4. wisata_umkm_sekitar (Tabel jembatan M:N destinasi_wisata <-> umkm)
 CREATE TABLE wisata_umkm_sekitar (
   destinasi_id INT NOT NULL,
   umkm_id      INT NOT NULL,
@@ -69,7 +62,6 @@ CREATE TABLE wisata_umkm_sekitar (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 5. paket_wisata (FK -> destinasi_wisata)
 CREATE TABLE paket_wisata (
   paket_id     INT NOT NULL AUTO_INCREMENT,
   kode_paket   VARCHAR(20) NOT NULL,
@@ -86,7 +78,6 @@ CREATE TABLE paket_wisata (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 6. paket_kupon_umkm (Tabel jembatan M:N paket_wisata <-> umkm dengan kode_kupon unik)
 CREATE TABLE paket_kupon_umkm (
   paket_id      INT NOT NULL,
   umkm_id       INT NOT NULL,
@@ -103,7 +94,6 @@ CREATE TABLE paket_kupon_umkm (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 7. tour_guide (Tabel induk pemandu lokal)
 CREATE TABLE tour_guide (
   guide_id       INT NOT NULL AUTO_INCREMENT,
   kode_guide     VARCHAR(20) NOT NULL,
@@ -117,7 +107,6 @@ CREATE TABLE tour_guide (
   CONSTRAINT chk_tarif_guide CHECK (tarif_per_sesi >= 0)
 ) ENGINE=InnoDB;
 
--- 8. wisatawan (Tabel induk pemesan/pengguna)
 CREATE TABLE wisatawan (
   wisatawan_id INT NOT NULL AUTO_INCREMENT,
   nama         VARCHAR(100) NOT NULL,
@@ -128,7 +117,6 @@ CREATE TABLE wisatawan (
   UNIQUE KEY uq_wisatawan_email (email)
 ) ENGINE=InnoDB;
 
--- 9. booking_paket (FK -> wisatawan, paket_wisata, tour_guide boleh NULL untuk paket mandiri)
 CREATE TABLE booking_paket (
   booking_id        INT NOT NULL AUTO_INCREMENT,
   kode_booking      VARCHAR(30) NOT NULL,

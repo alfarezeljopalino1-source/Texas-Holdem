@@ -1,10 +1,5 @@
 import { computed } from 'vue';
 
-/**
- * Kalkulator Biaya Paket Wisata Real-Time
- * Menghitung biaya tiket & koordinasi paket + opsi pemandu lokal.
- * Kupon diskon makan UMKM di sekitar wisata sudah termasuk otomatis di dalam paket (tanpa paket makan terpisah).
- */
 export function useTripCalculator(selectedPaketRef, paxRef, includeGuideRef = null, guideRef = null) {
   const breakdown = computed(() => {
     const paket = selectedPaketRef.value;

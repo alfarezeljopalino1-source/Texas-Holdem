@@ -1,11 +1,9 @@
-// Gambar default per kategori UMKM (dipakai di halaman daftar & dashboard mitra)
 export const UMKM_FALLBACK_IMAGES = {
   Kuliner: '/assets/images/umkm-gudeg.jpg',
   Kerajinan: '/assets/images/umkm-batik.jpg',
   'Oleh-oleh': '/assets/images/umkm-bakpia.jpg'
 };
 
-// Kelompokkan daftar wisata berdasarkan urutan 5 kabupaten DIY
 export function groupWisataByKabupaten(list = []) {
   const urutan = ['Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo'];
   return urutan
@@ -47,11 +45,6 @@ export function getWalkingMinutes(jarakKm, jarakMeter = null, providedMinutes = 
   return Math.max(2, Math.round(meters / 80));
 }
 
-/**
- * Fitur #5: Evaluasi otomatis status 'Sedang Buka' / 'Tutup'
- * berdasarkan string jam_buka (misal '08.30 - 14.30 WIB' atau '00.00 - 24.00 WIB')
- * terhadap waktu lokal WIB (UTC+7).
- */
 export function getOpenStatus(jamBuka = '') {
   const text = String(jamBuka || '').trim();
   if (!text) {
@@ -78,14 +71,12 @@ export function getOpenStatus(jamBuka = '') {
   const startMin = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
   let endMin = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
 
-  // Current time in Asia/Jakarta (WIB, UTC+7)
   const now = new Date();
   const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
   const wibMinutes = (utcMinutes + 7 * 60) % (24 * 60);
 
   let isOpen = false;
   if (endMin <= startMin) {
-    // Overnight hours (e.g. 17.00 - 02.00)
     isOpen = wibMinutes >= startMin || wibMinutes <= endMin;
   } else {
     isOpen = wibMinutes >= startMin && wibMinutes <= endMin;
@@ -119,7 +110,7 @@ export function onImgError(event, fallback = '/assets/images/hero-jogja.jpg') {
 export function estimateDistanceFromCenter(koordinat) {
   if (!Array.isArray(koordinat) || koordinat.length < 2) return null;
   const toRad = (deg) => (deg * Math.PI) / 180;
-  const [lat1, lon1] = [-7.782889, 110.367076]; // Tugu Yogyakarta
+  const [lat1, lon1] = [-7.782889, 110.367076];
   const [lat2, lon2] = [Number(koordinat[0]), Number(koordinat[1])];
   const R = 6371;
   const dLat = toRad(lat2 - lat1);

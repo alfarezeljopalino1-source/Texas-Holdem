@@ -12,7 +12,6 @@ import PackageBookingModal from '../components/PackageBookingModal.vue';
 
 const { t, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
-// State utama beranda
 const meta = ref({
   totalDestinasi: 75,
   totalUmkm: 68,
@@ -27,14 +26,13 @@ const meta = ref({
   ]
 });
 const paketKoridor = ref([]);
-const paketFilter = ref('all'); // 'all', 'full-day', 'half-day', atau nama kabupaten
+const paketFilter = ref('all');
 const allGuides = ref([]);
 const guides = ref([]);
 const loading = ref(true);
 const activeModalPaket = ref(null);
 const modalOpen = ref(false);
 
-// Filter paket berdasarkan tab yang dipilih user
 const localizedPaketList = computed(() => paketKoridor.value.map((p) => localizePaket(p)));
 const filteredPaketList = computed(() => {
   const pilih = paketFilter.value;
@@ -60,7 +58,6 @@ const workflowSteps = computed(() => [
   { num: '04', icon: Utensils, title: t('home.step4Title'), desc: t('home.step4Desc') }
 ]);
 
-// Buka modal detail & pemesanan paket
 function openPaketModal(pkt) {
   activeModalPaket.value = paketKoridor.value.find((item) => item.id === pkt.id) || pkt;
   modalOpen.value = true;
@@ -71,7 +68,6 @@ function durationHeadline(pkt) {
   return '1 HARI';
 }
 
-// Ambil 2 foto kecil (polaroid) yang berbeda dari cover paket
 function polaroidStops(pkt) {
   const stopImgs = (pkt.stops || []).map((s) => s.gambar).filter(Boolean);
   const bedaDariCover = stopImgs.filter((img) => img !== pkt.gambar);
@@ -104,10 +100,8 @@ onMounted(loadHomeData);
 
 <template>
   <div>
-    <!-- Full-Bleed Hero Slider + Ken Burns + Segmented Progress + Floating Filter Dock -->
     <HeroSlider :meta="meta" />
 
-    <!-- 5 Kabupaten Infinite Marquee Strip (Non-Clickable Visual Ticker) -->
     <div class="marquee marquee--static" aria-label="Lima Kabupaten dan Kota Daerah Istimewa Yogyakarta">
       <div class="marquee__track">
         <div v-for="loop in 2" :key="loop" class="marquee__group" :aria-hidden="loop === 2">
@@ -122,15 +116,11 @@ onMounted(loadHomeData);
       </div>
     </div>
 
-    <!-- Seamless Giant Typography Editorial Statement -->
     <EditorialStatement />
 
-    <!-- Pembatas editorial dari Statement ke Daftar Paket -->
     <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="#FFFDF9" label="PAKET PERJALANAN" />
 
-    <!-- Daftar Paket Wisata dengan background cerah Bukit Panguk -->
     <section id="paket-wisata" class="section-pad paket-showcase-section">
-      <!-- Foto latar sunrise Bukit Panguk yang dibuat terang & lembut -->
       <div class="paket-showcase-backdrop" aria-hidden="true">
         <img
           src="/assets/images/wisata-panguk.jpg"
@@ -181,12 +171,10 @@ onMounted(loadHomeData);
             :aria-label="pkt.nama"
             @click="openPaketModal(pkt)"
           >
-            <!-- Top Center Brand Crest Medallion -->
             <div class="paket-photo-card__crest" aria-hidden="true">
               <img src="/assets/images/logo.svg" alt="" />
             </div>
 
-            <!-- Hero Photo + Hover Reveal CTA -->
             <div class="paket-photo-card__media">
               <img
                 :src="pkt.gambar"
@@ -208,7 +196,6 @@ onMounted(loadHomeData);
               </div>
             </div>
 
-            <!-- Torn Paper Organic Bottom Strip + Tilted Stop Polaroids -->
             <div class="paket-photo-card__paper">
               <svg
                 class="paket-photo-card__tear"
@@ -222,7 +209,6 @@ onMounted(loadHomeData);
                 />
               </svg>
 
-              <!-- 2 Tilted Mini Polaroids from Route Stops -->
               <div class="paket-photo-card__polaroids" aria-hidden="true">
                 <div class="paket-polaroid paket-polaroid--back">
                   <img
@@ -242,7 +228,6 @@ onMounted(loadHomeData);
                 </div>
               </div>
 
-              <!-- Bold Package Banner Typography -->
               <div class="paket-photo-card__label-row">
                 <span class="paket-photo-card__paket-word">{{ 'PAKET' }}</span>
                 <div class="paket-photo-card__duration-stack">
@@ -268,10 +253,8 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- Pembatas editorial dari Daftar Paket ke Cara Kerja -->
     <WaveDivider top-bg="#FFFDF9" bottom-bg="var(--bg-ivory)" label="E-KUPON" />
 
-    <!-- How Corridor Packages & On-Site E-Coupons Work -->
     <section class="section-pad">
       <div class="container">
         <div class="section-header" v-reveal>
@@ -323,10 +306,8 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- Cartographic Editorial Divider (UMKM -> Local Guides) -->
     <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" label="PEMANDU" />
 
-    <!-- Local Tour Guides Editorial Section -->
     <section class="section-pad--tight">
       <div class="container">
         <div class="section-header" v-reveal>

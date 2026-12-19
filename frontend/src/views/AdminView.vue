@@ -25,13 +25,13 @@ const { user, isAdmin, refreshAuth, logout } = useAuth();
 const { localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
-const activeSection = ref('overview'); // 'overview' | 'umkm' | 'bookings'
+const activeSection = ref('overview');
 const overview = ref(null);
 const loading = ref(true);
 const errorMsg = ref('');
-const umkmFilter = ref('all'); // 'all' | 'pending' | 'verified'
+const umkmFilter = ref('all');
 const umkmSearch = ref('');
-const bookingFilter = ref('all'); // 'all' | 'pending' | 'confirmed' | 'selesai'
+const bookingFilter = ref('all');
 const bookingSearch = ref('');
 
 const filteredUmkm = computed(() => {
@@ -123,7 +123,6 @@ onMounted(loadOverview);
 
 <template>
   <div class="ws-shell ws-shell--admin">
-    <!-- Left Dark Obsidian Operations Sidebar -->
     <aside class="ws-sidebar ws-sidebar--slate no-print">
       <div class="ws-sidebar__head">
         <RouterLink to="/" class="brand">
@@ -203,7 +202,6 @@ onMounted(loadOverview);
       </div>
     </aside>
 
-    <!-- Main Admin Console Canvas -->
     <section class="ws-main">
       <header class="ws-topbar no-print">
         <div>
@@ -249,7 +247,6 @@ onMounted(loadOverview);
         <template v-else-if="overview">
           <div v-if="errorMsg" class="alert alert--error">{{ errorMsg }}</div>
 
-          <!-- KPI Cards (Always visible at top or in overview) -->
           <div class="stat-grid">
             <div class="stat-card">
               <div class="stat-card__label">{{ 'Destinasi 5 DIY' }}</div>
@@ -273,7 +270,6 @@ onMounted(loadOverview);
             </div>
           </div>
 
-          <!-- OVERVIEW SECTION -->
           <template v-if="activeSection === 'overview'">
             <div v-if="overview.stats.byKabupaten" class="form-card" style="padding: 1.25rem 1.5rem;">
               <h2 style="font-size: 1.15rem; margin-bottom: 0.85rem;">
@@ -341,7 +337,6 @@ onMounted(loadOverview);
             </div>
           </template>
 
-          <!-- UMKM MODERATION SECTION -->
           <div v-if="activeSection === 'umkm'" style="display: grid; gap: 1rem;">
             <div class="ws-toolbar">
               <div style="position: relative; flex: 1; min-width: 220px;">
@@ -459,7 +454,6 @@ onMounted(loadOverview);
             </div>
           </div>
 
-          <!-- BOOKINGS SECTION -->
           <div v-if="activeSection === 'bookings'" style="display: grid; gap: 1rem;">
             <div class="ws-toolbar">
               <div style="position: relative; flex: 1; min-width: 220px;">

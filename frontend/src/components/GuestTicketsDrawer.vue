@@ -94,7 +94,6 @@ onUnmounted(() => {
         </div>
 
         <div class="drawer-panel__body">
-          <!-- Selected Pass Full Boarding Card -->
           <div v-if="localizedActivePass" style="display: grid; gap: 1rem;">
             <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
               <button type="button" class="btn btn--outline btn--sm" @click="activePass = null">
@@ -109,7 +108,6 @@ onUnmounted(() => {
             <TravelPassPrint :booking="localizedActivePass" />
           </div>
 
-          <!-- List & Live Code Lookup -->
           <template v-else>
             <form class="ticket-lookup-form" @submit.prevent="handleLookup">
               <label class="field__label" for="lookup-ticket-code">

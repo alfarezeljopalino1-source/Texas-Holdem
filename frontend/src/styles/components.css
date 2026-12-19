@@ -1,9 +1,3 @@
-/* ==========================================================================
-   Reusable Editorial Components: Navbar, Hero Slider, Dock, Statement,
-   Cards, Badges, Buttons, Leaflet Map, Wishlist Drawer, Travel Pass
-   ========================================================================== */
-
-/* --- Buttons --- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -29,7 +23,6 @@
   transition-duration: var(--dur-press);
 }
 
-/* Tactile arrow nudge inside buttons & editorial links (pointer-fine only) */
 @media (hover: hover) and (pointer: fine) {
   .btn svg,
   .editorial-arrow-link svg {
@@ -103,7 +96,6 @@
   width: 100%;
 }
 
-/* --- Badges & Chips --- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -176,7 +168,6 @@
   backdrop-filter: blur(8px);
 }
 
-/* --- Navbar --- */
 .site-nav {
   position: fixed;
   inset: 0 0 auto 0;
@@ -360,7 +351,6 @@
   color: #ffffff;
 }
 
-/* Language Toggle Pill */
 .nav-lang-btn {
   display: inline-flex;
   align-items: center;
@@ -390,7 +380,6 @@
   color: #ffffff;
 }
 
-/* --- Hero Slider + Ken Burns + Segmented Progress + Floating Filter Dock --- */
 .hero-slider {
   position: relative;
   min-height: 92vh;
@@ -493,7 +482,6 @@
   color: rgba(248, 246, 241, 0.84);
 }
 
-/* Floating Filter Dock */
 .filter-dock {
   background-color: rgba(255, 255, 255, 0.97);
   color: var(--ink-slate);
@@ -552,7 +540,6 @@
   font-size: 0.95rem;
 }
 
-/* Ultra-thin scroll reading progress hairline pinned under Navbar */
 .nav-progress {
   position: absolute;
   left: 0;
@@ -578,7 +565,6 @@
   transform: scaleX(0);
 }
 
-/* --- 5 Kabupaten Marquee Strip (Non-Clickable) --- */
 .marquee {
   background-color: var(--bg-slate);
   color: var(--ink-on-dark);
@@ -632,7 +618,6 @@
   background-color: var(--accent-terracotta);
 }
 
-/* --- Editorial Statement (Seamless Giant Typography, NO card/box) --- */
 .editorial-statement {
   padding-block: clamp(3.5rem, 6.5vw, 6.25rem);
   background: transparent;
@@ -690,7 +675,6 @@
   color: var(--accent-terracotta);
 }
 
-/* --- Destination Card --- */
 .dest-card {
   position: relative;
   display: flex;
@@ -837,7 +821,6 @@
   color: var(--accent-teal);
 }
 
-/* --- UMKM Card --- */
 .umkm-card {
   display: flex;
   flex-direction: column;
@@ -941,7 +924,6 @@
   gap: 0.55rem;
 }
 
-/* --- Guide Card --- */
 .guide-card {
   display: flex;
   flex-direction: column;
@@ -1010,7 +992,6 @@
   gap: 0.75rem;
 }
 
-/* --- Leaflet Map Container & Custom Pins --- */
 .map-frame {
   position: relative;
   width: 100%;
@@ -1100,7 +1081,6 @@
   box-shadow: 0 0 0 6px rgba(200, 100, 40, 0.25);
 }
 
-/* --- Wishlist Drawer --- */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -1162,7 +1142,6 @@
   gap: 0.75rem;
 }
 
-/* --- Travel Pass Boarding Card --- */
 .travel-pass {
   background-color: var(--bg-paper);
   border: 1px solid var(--border-strong);
@@ -1271,7 +1250,6 @@
   border-top: 1px solid var(--border-hairline);
 }
 
-/* --- Footer --- */
 .site-footer {
   background-color: var(--bg-slate);
   color: var(--ink-on-dark);
@@ -1398,7 +1376,6 @@
   color: var(--ink-on-dark-muted);
 }
 
-/* --- Forms & Alerts --- */
 .field {
   display: flex;
   flex-direction: column;
@@ -1451,7 +1428,6 @@
   border: 1px solid rgba(15, 118, 110, 0.25);
 }
 
-/* --- Global Toast Notifications --- */
 .toast-stack {
   position: fixed;
   right: 1.35rem;
@@ -1521,7 +1497,6 @@
   display: none;
 }
 
-/* --- Guest Ticket Lookup & Wide Drawer --- */
 .drawer-panel--wide {
   width: min(740px, 95vw);
 }
@@ -1559,7 +1534,6 @@
   gap: 0.75rem;
 }
 
-/* --- Landing Package Detail & Direct Booking Modal --- */
 .pkt-modal-backdrop {
   position: fixed;
   inset: 0;

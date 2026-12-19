@@ -126,7 +126,6 @@ onUnmounted(() => {
         </Transition>
       </div>
 
-      <!-- Floating Filter Dock -->
       <form class="filter-dock" @submit.prevent="submitFilter" aria-label="Filter cepat perjalanan">
         <label class="filter-dock__field">
           <span class="filter-dock__label">{{ t('hero.regency') }}</span>

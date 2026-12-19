@@ -22,7 +22,6 @@ const loading = ref(true);
 
 const kabupatenOptions = ['Semua', 'Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo'];
 
-// Filter paket perjalanan sesuai pencarian, wilayah, durasi, dan tier
 const localizedPaketList = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   return paketList.value

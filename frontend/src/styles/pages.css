@@ -1,8 +1,3 @@
-/* ==========================================================================
-   Page-Specific Layouts: Home, Split-Screen Explore, Destinasi, Paket,
-   Mitra UMKM, Login/Passport, Admin Dashboard
-   ========================================================================== */
-
 .page-shell {
   padding-top: var(--nav-height);
   min-height: 100vh;
@@ -27,7 +22,6 @@
   color: var(--ink-secondary);
 }
 
-/* Grids */
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -46,7 +40,6 @@
   gap: 1.25rem;
 }
 
-/* --- HomeView: Corridor Preview Showcase --- */
 .corridor-showcase {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -137,7 +130,6 @@
   color: var(--ink-slate);
 }
 
-/* --- ExploreView (/beranda): Split-Screen Airbnb Experiences --- */
 .explore-header {
   padding-block: 2rem 1.5rem;
   border-bottom: 1px solid var(--border-hairline);
@@ -202,7 +194,6 @@
   min-height: 520px;
 }
 
-/* --- DestinasiView (/destinasi/:id) --- */
 .dest-hero {
   position: relative;
   min-height: 58vh;
@@ -264,7 +255,6 @@
   background-color: var(--accent-terracotta-soft);
 }
 
-/* --- PaketView (/paket): Corridor Packages + Budget Calculator --- */
 .paket-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -353,7 +343,6 @@
   color: var(--ink-slate);
 }
 
-/* --- MitraView (/daftar-mitra) --- */
 .mitra-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -375,7 +364,6 @@
   gap: 1rem;
 }
 
-/* --- LoginView (/login) --- */
 .auth-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -407,7 +395,6 @@
   background-color: var(--accent-terracotta-soft);
 }
 
-/* --- AdminView (/admin) --- */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -459,7 +446,6 @@
   background-color: var(--bg-ivory);
 }
 
-/* --- Paket & Destinasi Enhancements --- */
 .paket-clarity-box {
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius-sm);
@@ -503,7 +489,6 @@
   gap: 1rem;
 }
 
-/* --- Distinct Auth Portal (/login) --- */
 .auth-portal {
   min-height: 100vh;
   display: grid;
@@ -695,7 +680,6 @@
   flex-shrink: 0;
 }
 
-/* --- Dedicated Role Workspaces (/paspor, /mitra/dashboard, /admin) --- */
 .ws-shell {
   min-height: 100vh;
   display: grid;
@@ -993,7 +977,6 @@
   gap: 0.5rem;
 }
 
-/* --- Clear Traveler Package Studio & Quick Finder --- */
 .package-studio {
   display: grid;
   gap: 1.25rem;
@@ -1249,7 +1232,6 @@
   margin-top: 0.2rem;
 }
 
-/* --- Boutique Editorial Cartographic Section Divider --- */
 .atlas-divider {
   position: relative;
   width: 100%;
@@ -1404,13 +1386,11 @@
   transform: rotate(0deg);
 }
 
-/* Override generic reveal translateY on divider so only its hairline & emblem animate */
 .atlas-divider.reveal {
   opacity: 1;
   transform: none;
 }
 
-/* --- Mitra Registration 3-Step Approval Strip --- */
 .approval-flow-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1468,7 +1448,6 @@
   line-height: 1.45;
 }
 
-/* --- HomeView: Photo-Driven Polaroid Package Cards --- */
 .paket-showcase-section {
   position: relative;
   overflow: hidden;
@@ -1801,7 +1780,6 @@
   font-weight: 700;
 }
 
-/* --- HomeView: 4-Step Workflow & Region Directory Strip --- */
 .workflow-card {
   background-color: var(--bg-paper);
   border: 1px solid var(--border-hairline);

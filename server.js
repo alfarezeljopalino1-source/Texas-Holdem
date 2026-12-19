@@ -15,18 +15,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(attachUser);
 
-// Static media assets (curated non-pixel Yogyakarta photography & brand logo)
 app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: 0, etag: true }));
 
-// REST API endpoints (/api/*)
 app.use('/api', apiRouter);
 
-// Serve built Vue 3 + Vite SPA bundle
 if (fs.existsSync(FRONTEND_DIST)) {
   app.use(express.static(FRONTEND_DIST, { index: false, maxAge: '1d' }));
 }
 
-// Express v5 SPA fallback for Vue Router history mode
 app.use((req, res, next) => {
   if (req.method !== 'GET') return next();
   if (req.path.startsWith('/api/') || req.path === '/api' || req.path.startsWith('/assets/')) {

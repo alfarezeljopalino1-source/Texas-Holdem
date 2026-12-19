@@ -1,8 +1,5 @@
--- Data Awal Texas Holdem Tour (Laragon MySQL 8.4)
--- 75 Destinasi Wisata di 5 Kabupaten DIY · 69 UMKM Ring-1 · 14 Paket Koridor · 6 Tour Guide
 USE texas_holdem_tour;
 
--- 1. Kategori Wisata
 INSERT INTO kategori_wisata (kategori_id, nama_kategori, deskripsi) VALUES
   (1, 'Budaya', 'Istana, keraton, museum, dan warisan budaya hidup masyarakat Yogyakarta'),
   (2, 'Sejarah', 'Bangunan bersejarah kerajaan Mataram hingga era kolonial'),
@@ -13,7 +10,6 @@ INSERT INTO kategori_wisata (kategori_id, nama_kategori, deskripsi) VALUES
   (7, 'Kuliner & Pasar', 'Pasar tradisional, sentra kuliner malam, dan koridor jajanan rakyat'),
   (8, 'Hidden Gem', 'Destinasi tenang bernilai budaya dan ekowisata tinggi di luar arus ramai');
 
--- 2. Destinasi Wisata (52 Destinasi Nyata di 5 Kabupaten/Kota DIY)
 INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, kabupaten, koridor, jam_terbaik, vibe, alamat, latitude, longitude, harga_tiket, jam_buka, ringkas, deskripsi, highlight_editorial, gambar_url, featured, kategori_id) VALUES
   (1, 'wisata-01', 'Keraton Ngayogyakarta Hadiningrat', 'Kraton, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Pagi/Sunrise', 'Budaya', 'Jl. Rotowijayan Blok No. 1, Panembahan, Kraton, Kota Yogyakarta', -7.805284, 110.364203, 15000, '08.30 - 14.30 WIB', 'Istana resmi Kesultanan Yogyakarta dengan pendopo Jawa klasik, museum pusaka, dan pertunjukan gamelan harian.', 'Berdiri sejak 1755, Keraton Yogyakarta menjadi pusat kosmologi dan kebudayaan Jawa yang masih hidup. Keluar dari gerbang timur menuju Wijilan atau sisi selatan ke Siliran, wisatawan langsung bertemu warung gudeg turun-temurun dan sanggar batik tulis Ring-1.', 'Datang pukul 09.30 WIB untuk menyimak alunan gamelan Sekaten di Bangsal Sri Manganti.', '/assets/images/wisata-keraton.jpg', 1, 1),
   (2, 'wisata-02', 'Istana Air Taman Sari', 'Patehan, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Pagi/Sunrise', 'Budaya', 'Kompleks Taman Sari, Patehan, Kraton, Kota Yogyakarta', -7.810067, 110.359337, 15000, '09.00 - 15.00 WIB', 'Kompleks taman pemandian kerajaan abad ke-18 dengan kolam Umbul Binangun dan lorong bawah tanah Sumur Gumuling.', 'Dibangun pada masa Sultan Hamengkubuwono I, Taman Sari berbatasan langsung dengan kampung perajin batik tulis rumahan Patehan, sentra bakpia hangat Gang Nagan, dan Pasar Ngasem.', 'Masuki lorong Sumur Gumuling sebelum pukul 10.30 WIB saat berkas cahaya matahari masih tegak.', '/assets/images/wisata-tamansari.jpg', 1, 2),
@@ -73,14 +69,12 @@ INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, k
   (56, 'wisata-56', 'Obelix Village', 'Jalan Kaliurang, Sleman', 'Sleman', 'Merapi & Kaliurang', 'Siang', 'Alam', 'Jl. Kenangan, Krandon, Pandowoharjo, Sleman', -7.686920, 110.369850, 25000, '08.00 - 21.00 WIB', 'Taman desa wisata modern di koridor Kaliurang lengkap dengan kebun bunga warna-warni, mini zoo ramah keluarga, dan kafe tepi sungai.', 'Menghadirkan perpaduan alam pedesaan Sleman dengan arsitektur taman modern yang bersih dan tertata, Obelix Village cocok sebagai penutup santai setelah petualangan Merapi dan Ullen Sentalu.', 'Jelajahi kebun bunga dan bersantai di pendopo kayu tepi sungai saat sore hari.', '/assets/images/wisata-obelix-village.jpg', 1, 5),
   (57, 'wisata-57', 'Studio Alam Gamplong', 'Moyudan, Sleman', 'Sleman', 'Perbukitan Menoreh', 'Siang', 'Budaya', 'Gamplong 1, Sumberrahayu, Moyudan, Sleman', -7.806520, 110.238110, 10000, '09.00 - 17.00 WIB', 'Desa wisata set film heritage berskala kolosal dengan bangunan Joglo klasik, pecinan tempo dulu, dan museum film di jalur menuju Menoreh.', 'Dijuluki Mini Hollywood Indonesia, Studio Alam Gamplong dikelola bersama warga Moyudan yang juga menggerakkan sentra tenun tradisional ATBM dan jajanan pasar di sekitar gerbang.', 'Naiki trem antik melintasi koridor bangunan kolonial dan singgahi sentra tenun warga Gamplong.', '/assets/images/wisata-gamplong.jpg', 0, 2);
 
--- 3. Akun Pengguna (Demo: rinda@uii.ac.id/jogja123 | mitra@wijilan.id/mitra123 | admin@texasholdem.id/admin123)
 INSERT INTO wisatawan (wisatawan_id, nama, email, password_hash, peran, no_wa, kota_asal) VALUES
   (1, 'Rinda Aditia', 'rinda@uii.ac.id', '9103c0547cfde4ddab6b6e807a501e30:55135203d2857e0b6201d5b51fc1c8cc35f138efcf7e4e201130334713b15654b5ea5065c4c104e227292142ced77ffc1ffdec5676bdbb9c78d46320b805107a', 'Wisatawan', '6281234567890', 'Jambi'),
   (2, 'Ibu Lindu (Gudeg Wijilan)', 'mitra@wijilan.id', 'f8d1e8157f97a224283a75bd476922c2:3dfab331d95b114996c7890c9b54fab5906c2c6f32911c0507e33df97537901956f50aea932a4f12d45922a4580bed851ae4b8a0c4050306361d7e1ee577e822', 'Mitra UMKM', '6281227001101', 'Yogyakarta'),
   (3, 'Alfarezel Jopalino', 'admin@texasholdem.id', 'ac48b7e57b0faf879007dbd40968037f:e8af05f7e7d3b294e637e128d8d43812dd8de671b71fb0d10d2c9bcfbdc6f3569cc6f3cd1010ac2589c592389c312d14d063b3ca2ddcce5654af8a284df75433', 'Admin', '6281392001001', 'Sleman, Yogyakarta'),
   (4, 'Naufal Hakim', 'naufal.hakim@gmail.com', '9103c0547cfde4ddab6b6e807a501e30:55135203d2857e0b6201d5b51fc1c8cc35f138efcf7e4e201130334713b15654b5ea5065c4c104e227292142ced77ffc1ffdec5676bdbb9c78d46320b805107a', 'Wisatawan', '6281234567891', 'Bandung');
 
--- 4. Gerai Mitra UMKM Ring-1 (56 Gerai across 5 Kabupaten DIY)
 INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan, harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, gambar_url, status_mitra, pemilik_id) VALUES
   (1, 'umkm-01', 'Gudeg Yu Djum Pusat Wijilan', 'Kuliner', 'Kota Yogyakarta', 'Jl. Wijilan No. 167, Panembahan, Kraton, Yogyakarta', -7.806120, 110.368450, 'Nasi Gudeg Kering Krecek Telur & Ayam Kampung', 28000, 15, 'YUDJUM15', '06.30 - 21.00 WIB', '6281227001101', 'https://www.google.com/maps/search/?api=1&query=-7.806120,110.368450', '/assets/images/umkm-gudeg.jpg', 'verified', 2),
   (2, 'umkm-02', 'Es Gosrok & Wedang Ronde Pak Harjo', 'Kuliner', 'Kota Yogyakarta', 'Jl. Rotowijayan No. 24, Kadipaten, Kraton, Yogyakarta', -7.804150, 110.362180, 'Es Gosrok Gula Jawa & Wedang Ronde Jahe Bakar', 12000, 20, 'RONDE20', '10.00 - 21.30 WIB', '6281227001102', 'https://www.google.com/maps/search/?api=1&query=-7.804150,110.362180', '/assets/images/umkm-wedang.jpg', 'verified', NULL),
@@ -142,7 +136,6 @@ INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat
   (58, 'umkm-58', 'Waroeng Pohon Omah Sawah Bantul', 'Kuliner', 'Bantul', 'Jl. Parangtritis Km 6,5, Sewon, Bantul (Dekat Kasongan)', -7.849820, 110.355120, 'Ayam Ingkung Gurih Utuh, Garang Asem & Gudeg Manggar', 35000, 15, 'OMAHSAWAH15', '10.00 - 21.00 WIB', '6281227001158', 'https://www.google.com/maps/search/?api=1&query=-7.849820,110.355120', '/assets/images/umkm-gudeg.jpg', 'verified', NULL),
   (59, 'umkm-59', 'Kayangan Kopi & Resto Wukirharjo', 'Kuliner', 'Sleman', 'Klumprit, Wukirharjo, Prambanan (500m dari Obelix Hills)', -7.796120, 110.504820, 'Nasi Bakar Bukit, Pisang Pasir & Kopi Susu Kayangan', 28000, 20, 'KAYANGAN20', '10.00 - 21.00 WIB', '6281227001159', 'https://www.google.com/maps/search/?api=1&query=-7.796120,110.504820', '/assets/images/umkm-kopi.jpg', 'verified', NULL);
 
--- 5. Relasi Wisata <-> UMKM Ring-1 (Minimal 3 UMKM terverifikasi per destinasi untuk US-01)
 INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catatan) VALUES
   (1, 1, 400, 'Jalan kaki 5 menit ke timur menyusuri Jl. Wijilan'),
   (1, 2, 300, 'Tepat di utara Alun-Alun Utara dekat pintu masuk'),
@@ -322,7 +315,6 @@ INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catata
   (57, 54, 820, 'Sentra batik tulis Geblek Renteng wilayah selatan'),
   (57, 34, 940, 'Jalur perajin gerabah & kriya ke arah timur Bantul');
 
--- 6. Paket Wisata (8 Paket Terkurasi: 6 Koridor Full-Day + 2 Ekspres Half-Day DIY)
 INSERT INTO paket_wisata (paket_id, kode_paket, nama_paket, koridor, kabupaten, kategori_paket, tier_budget, durasi_tipe, harga_paket, estimasi_makan, rata_diskon_persen, durasi, diskon_label, kupon_prefix, ringkasan, termasuk_info, tidak_termasuk_info, gambar_url, destinasi_id) VALUES
   (1, 'pkt-01', 'Paket Keraton, Taman Sari & Malioboro', 'Keraton & Malioboro', 'Kota Yogyakarta', 'Budaya & Kuliner', 'hemat', 'full-day', 85000, 52000, 15, '1 Hari Penuh (08.30 - 20.00)', 'Kupon Kuliner Nyata 15%', 'KRATON', 'Rute jalan kaki searah menyusuri warisan Kesultanan Yogyakarta dari Keraton, Istana Air Taman Sari, kampung heritage Kotagede, hingga malam di Jalan Malioboro.', 'Tiket masuk Keraton & Taman Sari, peta rute Ring-1, dan E-Kupon Gudeg Yu Djum, Brongkos Handayani, Warung Jawi & Lumpia Samijaya.', 'Transportasi lokal & makan pribadi di gerai.', '/assets/images/wisata-keraton.jpg', 1),
   (2, 'pkt-02', 'Paket Candi Prambanan, Tebing Breksi & Obelix Hills', 'Prambanan & Obelix Hills', 'Sleman', 'Sejarah & Sunset Modern', 'menengah', 'full-day', 175000, 58000, 15, '1 Hari Penuh (08.00 - 20.00)', 'Kupon Resto Sekitar 20%', 'OBELIX', 'Perpaduan ikonik peradaban Mataram Kuno di Candi Prambanan dan Ratu Boko, relief Tebing Breksi, hingga matahari terbenam modern di Obelix Hills.', 'Tiket masuk Prambanan, Ratu Boko, Breksi, Obelix Hills & E-Kupon Kali Opak Resto, Boko Sunset, Watu Langit & Kayangan Kopi.', 'Transportasi antar-titik & makan pribadi.', '/assets/images/wisata-obelix-hills.jpg', 3),
@@ -333,7 +325,6 @@ INSERT INTO paket_wisata (paket_id, kode_paket, nama_paket, koridor, kabupaten, 
   (7, 'pkt-07', 'Paket Senja Ekspres Breksi & Obelix Hills (Half-Day)', 'Prambanan & Obelix Hills', 'Sleman', 'Sunset & Kuliner Bukit', 'hemat', 'half-day', 65000, 38000, 15, 'Setengah Hari (15.00 - 19.30)', 'Kupon Watu Langit & Kayangan', 'SENJA', 'Pilihan ringkas sore hari tanpa terburu-buru: menikmati relief Tebing Breksi lalu langsung menuju golden hour di dek tebing Obelix Hills.', 'Tiket masuk Tebing Breksi & Obelix Hills serta E-Kupon Watu Langit Jogja & Kayangan Kopi Wukirharjo.', 'Transportasi & jajan sore pribadi.', '/assets/images/wisata-breksi.jpg', 14),
   (8, 'pkt-08', 'Paket Fajar Pinus Mangunan & Kriya Kasongan (Half-Day)', 'Mangunan & Parangtritis', 'Bantul', 'Alam & Kerajinan', 'hemat', 'half-day', 55000, 35000, 15, 'Setengah Hari (06.30 - 11.30)', 'Kupon Natadamar & Omah Sawah', 'PINUS', 'Pelarian pagi yang sejuk di Hutan Pinus Mangunan lalu singgah santai ke kawasan perajin gerabah Kasongan dan kuliner pedesaan Bantul.', 'Tiket Hutan Pinus Mangunan, akses sentra Kasongan & E-Kupon Kedai Kopi Natadamar & Waroeng Pohon Omah Sawah.', 'Transportasi & pembelian suvenir pribadi.', '/assets/images/wisata-pinus.jpg', 24);
 
--- 7. Urutan Pemberhentian Koridor (Pagi -> Siang -> Sore -> Sunset)
 INSERT INTO paket_rute_stop (paket_id, urutan, waktu_slot, jam_label, destinasi_id, catatan_rute) VALUES
   (1, 1, 'Pagi', '08.30 WIB', 1, 'Awali tur sejarah di Keraton Yogyakarta lalu sarapan legendaris di Gudeg Yu Djum Pusat Wijilan.'),
   (1, 2, 'Siang', '11.30 WIB', 2, 'Jelajahi Taman Sari dan nikmati makan siang nasi brongkos otentik di Warung Brongkos Handayani Alun-Alun.'),
@@ -364,7 +355,6 @@ INSERT INTO paket_rute_stop (paket_id, urutan, waktu_slot, jam_label, destinasi_
   (8, 1, 'Pagi', '06.30 WIB', 24, 'Menikmati kabut pagi di sela pohon pinus Mangunan dengan kopi hangat langsung di Kedai Kopi Natadamar.'),
   (8, 2, 'Siang', '09.30 WIB', 27, 'Keliling sentra gerabah Kasongan lalu makan siang ayam ingkung khas Bantul di Waroeng Pohon Omah Sawah.');
 
--- 8. Fasilitas Paket
 INSERT INTO paket_fasilitas (paket_id, urutan, deskripsi) VALUES
   (1, 1, 'Tiket terusan Keraton Yogyakarta & Istana Air Taman Sari'),
   (1, 2, 'Kupon Diskon 15% Gudeg Yu Djum Pusat Wijilan & Warung Brongkos Handayani'),
@@ -397,7 +387,6 @@ INSERT INTO paket_fasilitas (paket_id, urutan, deskripsi) VALUES
   (8, 2, 'Kupon Diskon 15% Kedai Kopi Natadamar Hutan Pinus Mangunan'),
   (8, 3, 'Kupon Diskon 15% Waroeng Pohon Omah Sawah Bantul (dekat Kasongan)');
 
--- 9. Kupon Paket <-> UMKM (100% Tempat Makan Nyata Dekat Destinasi Paket)
 INSERT INTO paket_kupon_umkm (paket_id, umkm_id, kode_kupon, diskon_persen) VALUES
   (1, 1, 'MATARAM-YDJ15', 15),
   (1, 4, 'MATARAM-BRG15', 15),
@@ -428,7 +417,6 @@ INSERT INTO paket_kupon_umkm (paket_id, umkm_id, kode_kupon, diskon_persen) VALU
   (8, 29, 'PINUS-NTD15', 15),
   (8, 58, 'PINUS-OMS15', 15);
 
--- 10. Pemandu Wisata Lokal (6 Spesialis per Koridor DIY)
 INSERT INTO tour_guide (guide_id, kode_guide, nama, wilayah_tugas, kabupaten, koridor, pengalaman, bahasa_dikuasai, spesialisasi, tarif_per_sesi, rating, no_wa, inisial, foto_url) VALUES
   (1, 'guide-01', 'Bagas Pratomo', 'Kraton, Taman Sari & Kotagede', 'Kota Yogyakarta', 'Keraton & Malioboro', '7 Tahun', 'Indonesia, Inggris, Jawa Krama', 'Sejarah Kesultanan Mataram, arsitektur rumah Kalang, dan rute kuliner kaki lima Wijilan-Ngasem.', 125000, 4.9, '6281392001001', 'BP', '/assets/images/wisata-keraton.jpg'),
   (2, 'guide-02', 'Dimas Prasetyo', 'Prambanan, Breksi & Obelix Hills', 'Sleman', 'Prambanan & Obelix Hills', '6 Tahun', 'Indonesia, Inggris, Jepang Dasar', 'Interpretasi relief Ramayana, jalur sepi Candi Plaosan-Ijo, dan titik sunset Ratu Boko.', 145000, 4.9, '6281392001002', 'DP', '/assets/images/wisata-prambanan.jpg'),
@@ -437,12 +425,10 @@ INSERT INTO tour_guide (guide_id, kode_guide, nama, wilayah_tugas, kabupaten, ko
   (5, 'guide-05', 'Wahyu Setiawan', 'Goa Pindul, Indrayanti & HeHa Ocean View', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', '8 Tahun', 'Indonesia, Inggris', 'Eksplorasi geopark karst Gunungsewu, keselamatan susur gua, dan rekomendasi seafood jujur Tepus.', 165000, 4.9, '6281392001005', 'WS', '/assets/images/wisata-nglanggeran.jpg'),
   (6, 'guide-06', 'Sekar Ayuningtyas', 'Kalibiru, Sungai Mudal & Glagah', 'Kulon Progo', 'Perbukitan Menoreh', '4 Tahun', 'Indonesia, Inggris, Belanda Dasar', 'Ekowisata Perbukitan Menoreh, tur kebun teh Nglinggo, batik Geblek Renteng, dan kuliner lokal.', 140000, 4.9, '6281392001006', 'SA', '/assets/images/wisata-sermo.jpg');
 
--- 11. Contoh Riwayat Booking
 INSERT INTO booking_paket (kode_booking, kode_kupon, wisatawan_id, paket_id, guide_id, nama_pemesan, no_wa_pemesan, tanggal_kunjungan, jumlah_orang, total_bayar, status_booking, catatan_khusus) VALUES
   ('RES-890101', 'TH-MATARAM-8901', 1, 1, 1, 'Rinda Aditia', '6281234567890', '2026-12-18', 2, 170000, 'confirmed', 'Minta rute jalan kaki santai pagi hari'),
   ('RES-890102', 'TH-MENOREH-4412', 4, 6, 6, 'Naufal Hakim', '6281234567891', '2026-12-20', 3, 435000, 'confirmed', 'Tertarik cicipi kopi robusta Menoreh');
 
--- 12. Ekspansi Destinasi Ikonik Yogyakarta (wisata-58 s.d. wisata-75: 75 Total)
 INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, kabupaten, koridor, jam_terbaik, vibe, alamat, latitude, longitude, harga_tiket, jam_buka, ringkas, deskripsi, highlight_editorial, gambar_url, featured, kategori_id) VALUES
   (58, 'wisata-58', 'Titik Nol Kilometer Yogyakarta', 'Gondomanan, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Malam', 'Budaya', 'Jl. Pangurakan, Ngupasan, Gondomanan, Kota Yogyakarta', -7.801264, 110.364785, 0, '00.00 - 24.00 WIB', 'Persimpangan bersejarah yang dikelilingi bangunan kolonial megah seperti Gedung Agung, Kantor Pos Besar, dan Bank BNI 1946.', 'Menjadi ruang publik paling ikonik di ujung selatan Malioboro, Titik Nol Kilometer memadukan arsitektur Indische dengan suasana malam hangat serta akses jalan kaki singkat menuju Keraton dan Benteng Vredeburg.', 'Datang selepas pukul 19.00 WIB ketika fasad Kantor Pos Besar dan Gedung BNI disinari lampu kuning klasik.', '/assets/images/wisata-titiknol.jpg', 1, 2),
   (59, 'wisata-59', 'Gembira Loka Zoo', 'Kotagede, Kota Yogyakarta', 'Kota Yogyakarta', 'Keraton & Malioboro', 'Pagi/Sunrise', 'Alam', 'Jl. Kebun Raya No. 2, Rejowinangun, Kotagede, Kota Yogyakarta', -7.804169, 110.398216, 85000, '08.00 - 16.00 WIB', 'Kebun binatang dan taman botani legendaris seluas 20 hektare dengan danau buatan, jembatan kayu, dan zona satwa edukatif.', 'Berdiri sejak 1953 di tepi aliran Sungai Gajah Wong, Gembira Loka Zoo menjadi destinasi keluarga favorit yang berdekatan langsung dengan koridor kuliner Kotagede dan sentra perak.', 'Masuki gerbang barat pukul 08.00 WIB saat udara taman masih teduh dan satwa paling aktif.', '/assets/images/wisata-gembiraloka.jpg', 1, 5),
@@ -463,7 +449,6 @@ INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, k
   (74, 'wisata-74', 'Pantai Kukup', 'Tanjungsari, Gunungkidul', 'Gunungkidul', 'Pantai Gunungkidul & HeHa', 'Sunset', 'Alam', 'Kemadang, Tanjungsari, Gunungkidul', -8.13379, 110.55489, 10000, '00.00 - 24.00 WIB', 'Pantai berpasir putih dengan jembatan karang menuju pulau kecil Pulau Jumino lengkap dengan gardu pandang di atas ombak.', 'Salah satu pantai klasik paling ramah keluarga di Gunungkidul dengan pilihan kuliner seafood melimpah serta pasar suvenir kerang laut warga Kemadang.', 'Seberangi jembatan kayu menuju gardu Pulau Jumino menjelang pukul 16.30 WIB.', '/assets/images/wisata-kukup.jpg', 0, 6),
   (75, 'wisata-75', 'Candi Kalasan', 'Kalasan, Sleman', 'Sleman', 'Prambanan & Obelix Hills', 'Pagi/Sunrise', 'Budaya', 'Tirtomartani, Kalasan, Sleman', -7.767291, 110.472434, 10000, '07.00 - 16.30 WIB', 'Candi Buddha tertua di dataran Prambanan (778 M) dengan pahatan relung vajralepa yang halus dan taman hijau tenang.', 'Berjarak hanya 2 km barat Prambanan, Candi Kalasan menjadi pembuka historis yang tepat sebelum melanjutkan rute ke Candi Sewu dan Plaosan.', 'Perhatikan detail lapisan vajralepa berkilau lembut di sisi selatan bangunan induk.', '/assets/images/wisata-kalasan.jpg', 0, 3);
 
--- 13. Tambahan Mitra UMKM Ring-1 (umkm-60 s.d. umkm-69: 69 Total)
 INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan, harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, gambar_url, status_mitra, pemilik_id) VALUES
   (60, 'umkm-60', 'Tempo Gelato & Kopi Prawirotaman', 'Kuliner', 'Kota Yogyakarta', 'Jl. Prawirotaman No. 38B, Brontokusuman, Mergangsan, Yogyakarta', -7.81892, 110.37145, 'Gelato Rempah Kemangi, Cokelat Jogja & Espresso', 32000, 10, 'GELATO10', '09.00 - 22.00 WIB', '6281227001160', 'https://www.google.com/maps/search/?api=1&query=-7.818920,110.371450', '/assets/images/umkm-kopi.jpg', 'verified', NULL),
   (61, 'umkm-61', 'Bakmi Jawa & Sego Godog Prawirotaman', 'Kuliner', 'Kota Yogyakarta', 'Jl. Prawirotaman II No. 62, Mergangsan, Yogyakarta', -7.81945, 110.37282, 'Bakmi Godog Arang, Sego Mawut & Wedang Uwuh', 24000, 15, 'PRAWIRO15', '17.00 - 23.30 WIB', '6281227001161', 'https://www.google.com/maps/search/?api=1&query=-7.819450,110.372820', '/assets/images/umkm-wedang.jpg', 'verified', NULL),
@@ -476,7 +461,6 @@ INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat
   (68, 'umkm-68', 'Warung Seafood Karang Kukup', 'Kuliner', 'Gunungkidul', 'Kemadang, Tanjungsari, Gunungkidul', -8.13332, 110.55412, 'Ikan Bakar Baronang, Cumi Crispy & Sayur Lombok Ijo', 36000, 15, 'KUKUP15', '08.00 - 20.00 WIB', '6281227001168', 'https://www.google.com/maps/search/?api=1&query=-8.133320,110.554120', '/assets/images/umkm-brongkos.jpg', 'verified', NULL),
   (69, 'umkm-69', 'Warung Lobster Wediombo–Jungwok', 'Kuliner', 'Gunungkidul', 'Jepitu, Girisubo, Gunungkidul', -8.18745, 110.70912, 'Lobster Saus Padang, Udang Bakar Madu & Kelapa Muda', 58000, 15, 'JUNGWOK15', '08.30 - 19.30 WIB', '6281227001169', 'https://www.google.com/maps/search/?api=1&query=-8.187450,110.709120', '/assets/images/umkm-sate.jpg', 'verified', NULL);
 
--- 14. Relasi Ring-1 untuk 18 Destinasi Baru (Minimal 3 UMKM terverifikasi per destinasi)
 INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catatan) VALUES
   (58, 14, 240, 'Jalan kaki 3 menit ke utara menuju Pasar Beringharjo'),
   (58, 15, 480, 'Menyusuri pedestrian Malioboro ke utara'),
@@ -533,7 +517,6 @@ INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catata
   (75, 7, 680, 'Menuju timur arah Kali Opak Resto Prambanan'),
   (75, 9, 920, 'Kuliner sore Wedang Kopi Prambanan');
 
--- 15. Tambahan Paket Wisata Terkurasi (pkt-09 s.d. pkt-14: 14 Total)
 INSERT INTO paket_wisata (paket_id, kode_paket, nama_paket, koridor, kabupaten, kategori_paket, tier_budget, durasi_tipe, harga_paket, estimasi_makan, rata_diskon_persen, durasi, diskon_label, kupon_prefix, ringkasan, termasuk_info, tidak_termasuk_info, gambar_url, destinasi_id) VALUES
   (9, 'pkt-09', 'Paket Ikonik Kota: Gembira Loka, Prawirotaman & Titik Nol', 'Keraton & Malioboro', 'Kota Yogyakarta', 'Keluarga & Kuliner Malam', 'menengah', 'half-day', 95000, 48000, 15, 'Setengah Hari (13.00 - 20.30)', 'Kupon Gelato & Bakmi 15%', 'KOTA', 'Rute sore hingga malam yang seru: menyapa satwa di Gembira Loka Zoo, ngopi & gelato di Prawirotaman, lalu menutup malam di Titik Nol Kilometer.', 'Tiket Gembira Loka Zoo & E-Kupon Tempo Gelato Prawirotaman, Bakmi Jawa Prawirotaman & Lumpia Samijaya.', 'Transportasi lokal & jajan pribadi.', '/assets/images/wisata-prawirotaman.jpg', 60),
   (10, 'pkt-10', 'Paket Seni & Sejarah: Lost World Castle, Monjali & Affandi', 'Merapi & Kaliurang', 'Sleman', 'Budaya & Panorama Merapi', 'menengah', 'full-day', 145000, 52000, 15, '1 Hari Penuh (07.00 - 17.30)', 'Kupon Lereng & Joglo 15%', 'SENI', 'Menyusuri sisi artistik dan historis Sleman mulai dari panorama vulkanik Lost World Castle, Monumen Jogja Kembali, hingga karya maestro di Museum Affandi.', 'Tiket Lost World Castle, Monjali, Museum Affandi & E-Kupon Kopi Kaki Merapi, Warung Joglo Monjali & Gudeg Affandi.', 'Transportasi antar-titik & makan pribadi.', '/assets/images/wisata-lostworld.jpg', 61),

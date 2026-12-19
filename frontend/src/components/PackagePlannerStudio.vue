@@ -76,8 +76,8 @@ const loading = ref(true);
 const tierFilter = ref(props.initialTier || 'semua');
 const durasiFilter = ref(props.initialDurasi || 'semua');
 const kabupatenFilter = ref(props.initialKabupaten || 'Semua');
-const sortBy = ref('curated'); // 'curated' | 'price-asc' | 'discount-desc'
-const viewMode = ref('cards'); // 'cards' | 'compare'
+const sortBy = ref('curated');
+const viewMode = ref('cards');
 
 const selectedPaketId = ref(props.initialPaketId || '');
 const expandedDetails = ref({});
@@ -263,7 +263,6 @@ onMounted(loadData);
 
 <template>
   <div class="package-studio">
-    <!-- 3-Step Sequential Planning Guide Bar -->
     <div class="planner-steps no-print" :aria-label="'Langkah pemesanan paket'">
       <div class="planner-step is-active">
         <span class="planner-step__num mono">1</span>
@@ -296,10 +295,8 @@ onMounted(loadData);
       </div>
     </div>
 
-    <!-- Unified Filter, Sort & View Switcher Toolbar -->
     <div class="studio-toolbar no-print">
       <div class="studio-toolbar__row">
-        <!-- Duration Chips -->
         <div class="chip-bar" style="margin-top: 0;">
           <button
             v-for="dur in [
@@ -324,7 +321,6 @@ onMounted(loadData);
           </button>
         </div>
 
-        <!-- View Switcher & Sort -->
         <div class="studio-toolbar__controls">
           <select
             v-model="kabupatenFilter"
@@ -369,7 +365,6 @@ onMounted(loadData);
         </div>
       </div>
 
-      <!-- Budget Tier Chips + Reset -->
       <div class="studio-toolbar__row">
         <div class="chip-bar" style="margin-top: 0;">
           <button
@@ -401,7 +396,6 @@ onMounted(loadData);
       </div>
     </div>
 
-    <!-- Issued Travel Pass Banner & Boarding Pass -->
     <div v-if="localizedCreatedBooking" id="travel-pass-result" style="margin-bottom: 1.75rem;">
       <div
         class="alert alert--success no-print"
@@ -425,7 +419,6 @@ onMounted(loadData);
       <TravelPassPrint :booking="localizedCreatedBooking" :budget-summary="breakdown" />
     </div>
 
-    <!-- Loading Skeleton -->
     <div v-if="loading" class="paket-workspace">
       <div style="display: grid; gap: 1.25rem;">
         <div v-for="n in 3" :key="n" class="paket-card skeleton-box" style="height: 240px;"></div>
@@ -433,9 +426,7 @@ onMounted(loadData);
       <div class="calc-panel skeleton-box" style="height: 460px;"></div>
     </div>
 
-    <!-- Main Workspace -->
     <div v-else class="paket-workspace" :class="{ 'paket-workspace--compare': viewMode === 'compare' }">
-      <!-- Left Column: Comparison Table OR Scannable Package Cards -->
       <div class="paket-catalog-col" style="display: flex; flex-direction: column; gap: 1.15rem;">
         <div v-if="filteredPaket.length === 0" class="form-card ws-empty">
           <h3>{{ t('paket.emptyTitle') }}</h3>
@@ -445,7 +436,6 @@ onMounted(loadData);
           </button>
         </div>
 
-        <!-- Comparison Table Mode -->
         <div v-else-if="viewMode === 'compare'" class="table-wrap">
           <table class="editorial-table">
             <thead>
@@ -503,7 +493,6 @@ onMounted(loadData);
           </table>
         </div>
 
-        <!-- Scannable Cards Mode -->
         <template v-else>
           <article
             v-for="pkt in filteredPaket"
@@ -617,7 +606,6 @@ onMounted(loadData);
         </template>
       </div>
 
-      <!-- Right Sticky Inspector: Map, Unlocked UMKM Coupons, Live Calculator & Reservation -->
       <aside class="calc-panel no-print" :class="{ 'calc-panel--compare': viewMode === 'compare' }" v-if="selectedPaket">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
@@ -639,7 +627,6 @@ onMounted(loadData);
             />
           </div>
 
-          <!-- Unlocked UMKM Coupons Preview -->
           <div v-if="selectedPaket.coupons?.length" class="inspector-coupons">
             <div class="inspector-coupons__title">
               <Tag :size="13" />
@@ -658,7 +645,6 @@ onMounted(loadData);
         </div>
 
         <div class="calc-col">
-          <!-- Budget Calculator -->
         <div class="calc-breakdown">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
             <span style="font-weight: 700;">{{ t('paket.participants') }}</span>
@@ -725,7 +711,6 @@ onMounted(loadData);
           </div>
         </div>
 
-        <!-- Reservation Form -->
         <form @submit.prevent="submitReservation" style="display: grid; gap: 0.85rem;">
           <div v-if="errorMsg" class="alert alert--error">{{ errorMsg }}</div>
 
@@ -791,7 +776,6 @@ onMounted(loadData);
       </aside>
     </div>
 
-    <!-- Local Tour Guide Recommendations -->
     <section v-if="showGuidesDirectory" class="section-pad no-print" style="padding-bottom: 0;">
       <div class="section-header">
         <div>

@@ -210,7 +210,6 @@ onUnmounted(() => {
       @click.self="closeModal"
     >
       <div class="pkt-modal-panel">
-        <!-- Sticky Top Modal Header -->
         <header class="pkt-modal__head no-print">
           <div class="pkt-modal__head-meta">
             <div class="pkt-modal__badges">
@@ -251,9 +250,7 @@ onUnmounted(() => {
           </div>
         </header>
 
-        <!-- Scrollable Body -->
         <div ref="modalScrollRef" class="pkt-modal__body">
-          <!-- State B: Reservation Success -> Printable Boarding Pass & QR E-Coupon -->
           <div v-if="localizedCreatedBooking" class="pkt-modal__success-view">
             <div class="alert alert--success no-print pkt-modal__success-alert">
               <div>
@@ -282,11 +279,8 @@ onUnmounted(() => {
             <TravelPassPrint :booking="localizedCreatedBooking" :budget-summary="breakdown" />
           </div>
 
-          <!-- State A: Narrative Details, Itinerary, What You Get + Direct Guest Booking -->
           <div v-else class="pkt-modal__grid">
-            <!-- Left Column: Trip Explanation, Journey Timeline & Traveler Benefits -->
             <div class="pkt-modal__details">
-              <!-- Visual Photo Strip + Category Tag -->
               <div class="pkt-modal__hero">
                 <img
                   :src="activePaket.gambar"
@@ -305,7 +299,6 @@ onUnmounted(() => {
                 </div>
               </div>
 
-              <!-- 1. Penjelasan Wisata & Perjalanan -->
               <section class="pkt-modal__section">
                 <div class="eyebrow">
                   <Compass :size="13" />
@@ -331,7 +324,6 @@ onUnmounted(() => {
                 </div>
               </section>
 
-              <!-- 2. Rangkaian Perjalanan (Timeline) -->
               <section v-if="activePaket.stops?.length" class="pkt-modal__section">
                 <div class="eyebrow">
                   <Clock :size="13" />
@@ -383,14 +375,12 @@ onUnmounted(() => {
                 </div>
               </section>
 
-              <!-- 3. Apa Saja yang Didapat Wisatawan -->
               <section class="pkt-modal__section">
                 <div class="eyebrow eyebrow--teal">
                   <Sparkles :size="13" />
                   <span>{{ 'Apa Saja yang Didapat Wisatawan' }}</span>
                 </div>
 
-                <!-- Facilities Checklist -->
                 <ul v-if="activePaket.fasilitas?.length" class="pkt-benefit-list">
                   <li v-for="(item, idx) in activePaket.fasilitas" :key="idx" class="pkt-benefit-item">
                     <CheckCircle2 :size="16" class="pkt-benefit-item__icon" />
@@ -398,7 +388,6 @@ onUnmounted(() => {
                   </li>
                 </ul>
 
-                <!-- Included vs Excluded Clarity Box -->
                 <div class="pkt-clarity-grid">
                   <div class="pkt-clarity-card pkt-clarity-card--in">
                     <div class="pkt-clarity-card__head">
@@ -417,7 +406,6 @@ onUnmounted(() => {
                   </div>
                 </div>
 
-                <!-- Partner UMKM Coupons -->
                 <div v-if="activePaket.coupons?.length" class="pkt-coupons-box">
                   <div class="inspector-coupons__title" style="margin-bottom: 0.65rem;">
                     <Tag :size="14" />
@@ -435,7 +423,6 @@ onUnmounted(() => {
                   </div>
                 </div>
 
-                <!-- Specialist Local Guide Summary -->
                 <div v-if="recommendedGuide" class="pkt-guide-banner">
                   <div class="pkt-guide-banner__left">
                     <div class="guide-avatar" style="width: 44px; height: 44px; font-size: 0.9rem;">
@@ -464,7 +451,6 @@ onUnmounted(() => {
               </section>
             </div>
 
-            <!-- Right Column: Sticky Guest Calculator & Reservation Form (Zero Login) -->
             <aside class="pkt-modal__booking no-print">
               <div class="pkt-booking-card">
                 <div class="pkt-booking-card__head">
@@ -477,7 +463,6 @@ onUnmounted(() => {
                   </div>
                 </div>
 
-                <!-- Real-Time Budget Calculator -->
                 <div class="calc-breakdown">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
                     <span style="font-weight: 700;">{{ t('paket.participants') }}</span>
@@ -541,7 +526,6 @@ onUnmounted(() => {
                   </div>
                 </div>
 
-                <!-- Guest Form -->
                 <form @submit.prevent="submitReservation" style="display: grid; gap: 0.8rem;">
                   <div v-if="errorMsg" class="alert alert--error">{{ errorMsg }}</div>
 

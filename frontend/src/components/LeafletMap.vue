@@ -76,7 +76,6 @@ function renderLayers() {
 
   const bounds = [];
 
-  // Ring-1 radius circle on destination detail view
   if (Array.isArray(props.ringCenter) && props.ringCenter.length === 2) {
     L.circle(props.ringCenter, {
       radius: 850,
@@ -88,7 +87,6 @@ function renderLayers() {
     }).addTo(layerGroup);
   }
 
-  // Corridor polyline & ordered Pagi -> Siang -> Sore -> Sunset markers
   if (Array.isArray(props.corridorStops) && props.corridorStops.length > 0) {
     const latLngs = props.corridorStops
       .filter((s) => Array.isArray(s.koordinat) && s.koordinat.length === 2)
@@ -130,7 +128,6 @@ function renderLayers() {
     });
   }
 
-  // Destination markers
   props.wisataList.forEach((rawW) => {
     if (!Array.isArray(rawW.koordinat) || rawW.koordinat.length < 2) return;
     const w = localizeDestination(rawW);
@@ -155,7 +152,6 @@ function renderLayers() {
     bounds.push(w.koordinat);
   });
 
-  // UMKM markers
   props.umkmList.forEach((rawU) => {
     if (!Array.isArray(rawU.koordinat) || rawU.koordinat.length < 2) return;
     const u = localizeUmkm(rawU);

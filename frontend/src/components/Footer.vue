@@ -13,7 +13,6 @@ const { isAuthenticated, dashboardPath } = useAuth();
     <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-slate)" :dark-bottom="true" label="YOGYAKARTA" />
     <div class="container site-footer__inner">
       <div class="footer-grid">
-        <!-- Column 1: Brand, Hospitality Summary & Yogyakarta Address (No Social Media) -->
         <div class="footer-col">
           <div class="brand">
             <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
@@ -33,7 +32,6 @@ const { isAuthenticated, dashboardPath } = useAuth();
           </div>
         </div>
 
-        <!-- Column 2: Contact Info with Icons -->
         <div class="footer-col">
           <h4>{{ t('footer.contactHeading') }}</h4>
           <ul class="footer-contact-list">
@@ -72,7 +70,6 @@ const { isAuthenticated, dashboardPath } = useAuth();
           </ul>
         </div>
 
-        <!-- Column 3: Services -->
         <div class="footer-col">
           <h4>{{ t('footer.servicesHeading') }}</h4>
           <ul class="footer-links">
@@ -84,7 +81,6 @@ const { isAuthenticated, dashboardPath } = useAuth();
           </ul>
         </div>
 
-        <!-- Column 4: Navigation -->
         <div class="footer-col">
           <h4>{{ t('footer.navHeading') }}</h4>
           <ul class="footer-links">

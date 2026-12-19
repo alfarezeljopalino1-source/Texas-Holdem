@@ -32,7 +32,7 @@ const { items: wishlistItems, removeWishlist } = useWishlist();
 const { localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
-const activeTab = ref('overview'); // 'overview' | 'packages' | 'passes' | 'wishlist'
+const activeTab = ref('overview');
 const selectedBookingId = ref('');
 const presetPaketId = ref('');
 const presetDurasi = ref('semua');
@@ -136,7 +136,6 @@ onMounted(async () => {
 
 <template>
   <div class="ws-shell ws-shell--traveler">
-    <!-- Left Personal Travel Sidebar -->
     <aside class="ws-sidebar ws-sidebar--ivory no-print">
       <div class="ws-sidebar__head">
         <RouterLink to="/" class="brand">
@@ -227,7 +226,6 @@ onMounted(async () => {
       </div>
     </aside>
 
-    <!-- Main Traveler Workspace Canvas -->
     <section class="ws-main">
       <header class="ws-topbar no-print">
         <div>
@@ -252,7 +250,6 @@ onMounted(async () => {
         </div>
       </header>
 
-      <!-- TAB 1: Overview + Quick Package Finder -->
       <div v-if="activeTab === 'overview'" class="ws-content">
         <div class="stat-grid">
           <div class="stat-card">
@@ -279,7 +276,6 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- Clear Package Chooser Launcher inside Overview -->
         <div class="form-card portal-finder-card">
           <div class="ws-card-head" style="margin-bottom: 0.75rem;">
             <div>
@@ -357,7 +353,6 @@ onMounted(async () => {
         </div>
 
         <div class="ws-two-col">
-          <!-- Recent Reservations Panel -->
           <div class="form-card">
             <div class="ws-card-head">
               <h2>{{ 'Perjalanan Terbaru Anda' }}</h2>
@@ -394,7 +389,6 @@ onMounted(async () => {
             </div>
           </div>
 
-          <!-- Saved Wishlist Preview -->
           <div class="form-card">
             <div class="ws-card-head">
               <h2>{{ 'Wishlist Destinasi' }}</h2>
@@ -439,7 +433,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- TAB 2: Clear In-Portal Holiday Package Selector & Budget Studio -->
       <div v-else-if="activeTab === 'packages'" class="ws-content">
         <PackagePlannerStudio
           :portal-mode="true"
@@ -452,7 +445,6 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- TAB 3: Travel Passes & E-Coupons -->
       <div v-else-if="activeTab === 'passes'" class="ws-content">
         <div v-if="localizedBookings.length === 0" class="form-card ws-empty">
           <Ticket :size="36" style="opacity: 0.4; margin-inline: auto;" />
@@ -490,7 +482,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- TAB 4: Saved Wishlist -->
       <div v-else class="ws-content">
         <div v-if="wishlistItems.length === 0" class="form-card ws-empty">
           <MapPin :size="36" style="opacity: 0.4; margin-inline: auto;" />

@@ -1,6 +1,3 @@
--- Skema Basis Data Relasional: Texas Holdem Tour (Laragon MySQL 8.4)
--- Arsitektur Vue 3 + Vite + Express v5 + MySQL (5 Kabupaten DIY & 6 Paket Koridor)
-
 DROP DATABASE IF EXISTS texas_holdem_tour;
 CREATE DATABASE texas_holdem_tour
   CHARACTER SET utf8mb4
@@ -8,7 +5,6 @@ CREATE DATABASE texas_holdem_tour
 
 USE texas_holdem_tour;
 
--- 1. Kategori objek wisata
 CREATE TABLE kategori_wisata (
   kategori_id   INT NOT NULL AUTO_INCREMENT,
   nama_kategori VARCHAR(60) NOT NULL,
@@ -17,7 +13,6 @@ CREATE TABLE kategori_wisata (
   UNIQUE KEY uq_kategori_nama (nama_kategori)
 ) ENGINE=InnoDB;
 
--- 2. Destinasi wisata Daerah Istimewa Yogyakarta (5 Kabupaten/Kota DIY)
 CREATE TABLE destinasi_wisata (
   destinasi_id        INT NOT NULL AUTO_INCREMENT,
   kode_wisata         VARCHAR(20) NOT NULL,
@@ -49,7 +44,6 @@ CREATE TABLE destinasi_wisata (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 3. Pengguna sistem (Wisatawan, Mitra UMKM, Admin)
 CREATE TABLE wisatawan (
   wisatawan_id  INT NOT NULL AUTO_INCREMENT,
   nama          VARCHAR(100) NOT NULL,
@@ -63,7 +57,6 @@ CREATE TABLE wisatawan (
   UNIQUE KEY uq_wisatawan_email (email)
 ) ENGINE=InnoDB;
 
--- 3b. Sesi login persisten
 CREATE TABLE user_sessions (
   session_id   VARCHAR(64) NOT NULL,
   wisatawan_id INT NOT NULL,
@@ -77,7 +70,6 @@ CREATE TABLE user_sessions (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 4. Gerai mitra UMKM di lingkar wisata
 CREATE TABLE umkm (
   umkm_id         INT NOT NULL AUTO_INCREMENT,
   kode_umkm       VARCHAR(20) NOT NULL,
@@ -108,7 +100,6 @@ CREATE TABLE umkm (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 5. Relasi spasial M:N destinasi <-> UMKM Ring-1 (minimal 3 UMKM per destinasi untuk US-01)
 CREATE TABLE wisata_umkm_sekitar (
   destinasi_id INT NOT NULL,
   umkm_id      INT NOT NULL,
@@ -124,7 +115,6 @@ CREATE TABLE wisata_umkm_sekitar (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 6. Paket wisata terkurasi (Paket Koridor & Half-Day DIY)
 CREATE TABLE paket_wisata (
   paket_id            INT NOT NULL AUTO_INCREMENT,
   kode_paket          VARCHAR(20) NOT NULL,
@@ -153,7 +143,6 @@ CREATE TABLE paket_wisata (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 7. Urutan pemberhentian koridor satu arah (Pagi -> Siang -> Sore -> Sunset)
 CREATE TABLE paket_rute_stop (
   stop_id      INT NOT NULL AUTO_INCREMENT,
   paket_id     INT NOT NULL,
@@ -172,7 +161,6 @@ CREATE TABLE paket_rute_stop (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 8. Daftar rincian fasilitas per paket (ternormalisasi)
 CREATE TABLE paket_fasilitas (
   fasilitas_id INT NOT NULL AUTO_INCREMENT,
   paket_id     INT NOT NULL,
@@ -185,7 +173,6 @@ CREATE TABLE paket_fasilitas (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 9. Kupon diskon UMKM yang terhubung ke paket wisata
 CREATE TABLE paket_kupon_umkm (
   paket_id      INT NOT NULL,
   umkm_id       INT NOT NULL,
@@ -202,7 +189,6 @@ CREATE TABLE paket_kupon_umkm (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 10. Pemandu wisata lokal (rekomendasi otomatis per koridor / kabupaten)
 CREATE TABLE tour_guide (
   guide_id        INT NOT NULL AUTO_INCREMENT,
   kode_guide      VARCHAR(20) NOT NULL,
@@ -224,7 +210,6 @@ CREATE TABLE tour_guide (
   CONSTRAINT chk_tarif_guide CHECK (tarif_per_sesi >= 0)
 ) ENGINE=InnoDB;
 
--- 11. Transaksi reservasi paket dan e-kupon
 CREATE TABLE booking_paket (
   booking_id        INT NOT NULL AUTO_INCREMENT,
   kode_booking      VARCHAR(30) NOT NULL,

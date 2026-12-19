@@ -1,10 +1,3 @@
-/* ==========================================================================
-   Responsive Breakpoints
-   Tablet Landscape (<=1180px) · Tablet Portrait (<=960px)
-   Mobile (<=680px) · Small Phone (<=420px)
-   ========================================================================== */
-
-/* --- Tablet Landscape (1024px - 1180px) --- */
 @media (max-width: 1180px) {
   .explore-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -32,7 +25,6 @@
   }
 }
 
-/* --- Tablet Portrait (768px - 960px) --- */
 @media (max-width: 960px) {
   .nav-links {
     display: none;
@@ -137,7 +129,6 @@
     display: flex;
   }
 
-  /* Dashboard (Admin / Mitra / Wisatawan) sidebar jadi bar atas rapi di tablet & HP */
   .ws-shell {
     grid-template-columns: 1fr;
   }
@@ -230,7 +221,6 @@
   }
 }
 
-/* --- Mobile Phone (<= 680px) --- */
 @media (max-width: 680px) {
   :root {
     --nav-height: 64px;
@@ -248,7 +238,6 @@
     padding-block: 1.85rem;
   }
 
-  /* Hero memakai svh agar tidak kepotong address bar browser HP */
   .hero-slider {
     min-height: min(92svh, 780px);
     padding-top: calc(var(--nav-height) + 1.5rem);
@@ -276,7 +265,6 @@
     margin-top: 0.35rem;
   }
 
-  /* Filter chips bisa di-swipe horizontal rapi di HP */
   .chip-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -399,7 +387,6 @@
     grid-template-columns: 1fr;
   }
 
-  /* Navbar HP: area sentuh nyaman (min 38-40px) */
   .site-nav__inner {
     gap: 0.45rem;
   }
@@ -513,7 +500,6 @@
     padding-right: 112px;
   }
 
-  /* Modal booking bergaya bottom-sheet agar nyaman dijangkau jempol */
   .pkt-modal-backdrop {
     align-items: flex-end;
     padding: 0;
@@ -563,7 +549,6 @@
   }
 }
 
-/* --- Small Phone (<= 420px) --- */
 @media (max-width: 420px) {
   .container {
     width: calc(100% - 1.25rem);

@@ -21,7 +21,6 @@ function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets.value.slice(0, 20)));
   } catch {
-    // ignore storage quota errors
   }
 }
 

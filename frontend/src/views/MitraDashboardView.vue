@@ -26,12 +26,11 @@ const { user, isMitra, isAdmin, refreshAuth, logout } = useAuth();
 const { localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
-const activeTab = ref('stores'); // 'stores' | 'add' | 'activity'
+const activeTab = ref('stores');
 const loading = ref(true);
 const overview = ref({ stats: {}, umkm: [], relatedBookings: [] });
 const wisataList = ref([]);
 
-// Inline Edit state
 const editingUmkm = ref(null);
 const editSaving = ref(false);
 const editForm = ref({
@@ -46,7 +45,6 @@ const editForm = ref({
   googleMapsUrl: ''
 });
 
-// Add New Store form
 const addSubmitting = ref(false);
 const addError = ref('');
 const newForm = ref({
@@ -183,7 +181,6 @@ onMounted(loadData);
 
 <template>
   <div class="ws-shell ws-shell--mitra">
-    <!-- Left Botanical Teal Partner Sidebar -->
     <aside class="ws-sidebar ws-sidebar--teal no-print">
       <div class="ws-sidebar__head">
         <RouterLink to="/" class="brand">
@@ -262,7 +259,6 @@ onMounted(loadData);
       </div>
     </aside>
 
-    <!-- Main Partner Workspace -->
     <section class="ws-main">
       <header class="ws-topbar no-print">
         <div>
@@ -307,7 +303,6 @@ onMounted(loadData);
       </div>
 
       <div v-else class="ws-content">
-        <!-- KPI Cards -->
         <div class="stat-grid">
           <div class="stat-card">
             <div class="stat-card__label">{{ 'Total Gerai Anda' }}</div>
@@ -331,9 +326,7 @@ onMounted(loadData);
           </div>
         </div>
 
-        <!-- TAB 1: My Outlets -->
         <div v-if="activeTab === 'stores'" style="display: grid; gap: 1.5rem;">
-          <!-- Inline Edit Panel when Editing -->
           <div v-if="editingUmkm" class="form-card" style="border-color: var(--accent-teal);">
             <div class="ws-card-head">
               <div>
@@ -448,7 +441,6 @@ onMounted(loadData);
           </div>
         </div>
 
-        <!-- TAB 2: Add New Outlet -->
         <div v-else-if="activeTab === 'add'" class="mitra-layout">
           <form class="form-card" @submit.prevent="submitNewStore" style="display: grid; gap: 1rem;">
             <h2 style="font-size: 1.45rem;">{{ 'Daftarkan Gerai UMKM Baru' }}</h2>
@@ -531,7 +523,6 @@ onMounted(loadData);
           </aside>
         </div>
 
-        <!-- TAB 3: Promo & Regional Trips -->
         <div v-else class="form-card">
           <h2 style="font-size: 1.4rem; margin-bottom: 1rem;">
             {{ 'Reservasi Wisatawan di Wilayah Gerai Anda' }}

@@ -45,13 +45,11 @@ const isDarkTransition = computed(
     v-reveal
     aria-hidden="true"
   >
-    <!-- Soft layered architectural paper transition when background color shifts -->
     <div v-if="isSurfaceChange" class="atlas-divider__band">
       <div class="atlas-divider__ledge atlas-divider__ledge--back"></div>
       <div class="atlas-divider__ledge atlas-divider__ledge--front"></div>
     </div>
 
-    <!-- Centered editorial hairline rule + cartographic compass-diamond emblem -->
     <div class="container atlas-divider__inner">
       <span class="atlas-divider__line atlas-divider__line--left"></span>
 

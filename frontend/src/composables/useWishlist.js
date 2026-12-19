@@ -20,7 +20,6 @@ function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items.value));
   } catch {
-    // ignore storage quota error
   }
 }
 

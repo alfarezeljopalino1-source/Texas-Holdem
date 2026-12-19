@@ -111,7 +111,6 @@ async function quickLogin(acc) {
 
 <template>
   <div class="auth-portal">
-    <!-- Left Full-Height Editorial Showcase (Distinct from Public Landing) -->
     <aside class="auth-portal__visual">
       <img
         src="/assets/images/wisata-obelix-hills.jpg"
@@ -173,7 +172,6 @@ async function quickLogin(acc) {
       </div>
     </aside>
 
-    <!-- Right Clean Form Canvas -->
     <section class="auth-portal__form-col">
       <div class="auth-portal__form-box">
         <div class="auth-portal__mobile-bar">
@@ -337,7 +335,6 @@ async function quickLogin(acc) {
           </button>
         </form>
 
-        <!-- Quick Demo Login Switcher -->
         <div class="auth-demo-box">
           <div class="auth-demo-box__label">
             {{ 'Akses Demo Cepat (1 Klik Langsung Masuk)' }}
