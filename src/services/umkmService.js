@@ -38,6 +38,7 @@ function mapUmkmRow(row) {
     googleMapsUrl:
       row.tautan_maps || `https://www.google.com/maps/search/?api=1&query=${row.latitude},${row.longitude}`,
     status: row.status_mitra,
+    pemilikId: row.pemilik_id || null,
     createdAt: row.dibuat_pada
   };
 }
@@ -210,6 +211,87 @@ async function registerUmkm(payload, sessionUser = null) {
   });
 }
 
+async function listUmkmByOwner(ownerId) {
+  const rows = await query(
+    `SELECT u.*,
+            MIN(wus.jarak_meter) AS jarak_meter,
+            MIN(dw.kode_wisata) AS kode_wisata,
+            MIN(dw.nama_wisata) AS nama_wisata
+     FROM umkm u
+     LEFT JOIN wisata_umkm_sekitar wus ON u.umkm_id = wus.umkm_id
+     LEFT JOIN destinasi_wisata dw ON wus.destinasi_id = dw.destinasi_id
+     WHERE u.pemilik_id = ?
+     GROUP BY u.umkm_id
+     ORDER BY u.dibuat_pada DESC, u.umkm_id ASC`,
+    [ownerId]
+  );
+  return rows.map(mapUmkmRow);
+}
+
+async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
+  const rows = await query('SELECT umkm_id, kode_umkm, pemilik_id, nama_usaha FROM umkm WHERE kode_umkm = ? LIMIT 1', [
+    kodeUmkm
+  ]);
+  const existing = rows[0];
+  if (!existing) {
+    throw new AppError(404, 'Gerai UMKM tidak ditemukan.');
+  }
+  const isOwner = existing.pemilik_id && Number(existing.pemilik_id) === Number(sessionUser.id);
+  const isAdmin = (sessionUser.role || sessionUser.peran) === 'Admin';
+  if (!isOwner && !isAdmin) {
+    throw new AppError(403, 'Anda tidak memiliki akses untuk mengubah gerai ini.');
+  }
+
+  const {
+    nama,
+    kategori,
+    alamat,
+    menuAndalan,
+    hargaRataRata,
+    diskonKupon,
+    jamBuka,
+    noWa,
+    googleMapsUrl
+  } = payload;
+
+  if (!nama || !alamat || !menuAndalan || !noWa) {
+    throw new AppError(400, 'Nama usaha, alamat, menu andalan, dan nomor WhatsApp wajib diisi.');
+  }
+
+  const allowedTypes = ['Kuliner', 'Kerajinan', 'Oleh-oleh'];
+  const nextKategori = allowedTypes.includes(kategori) ? kategori : 'Kuliner';
+  const normalizedWa = String(noWa).replace(/[^0-9]/g, '');
+  if (normalizedWa.length < 10 || normalizedWa.length > 15) {
+    throw new AppError(400, 'Nomor WhatsApp tidak valid. Gunakan 10–15 digit angka.');
+  }
+  const formattedWa = normalizedWa.startsWith('0') ? `62${normalizedWa.slice(1)}` : normalizedWa;
+  const diskonNum = Math.min(50, Math.max(5, parseInt(String(diskonKupon || '15').replace(/[^0-9]/g, ''), 10) || 15));
+  const promoCode = `${String(nama).replace(/[^a-zA-Z]/g, '').slice(0, 5).toUpperCase() || 'MITRA'}${diskonNum}`;
+
+  await query(
+    `UPDATE umkm
+     SET nama_usaha = ?, jenis_usaha = ?, alamat = ?, menu_unggulan = ?,
+         harga_rata_rata = ?, diskon_persen = ?, kode_promo = ?, jam_buka = ?, no_wa = ?, tautan_maps = ?
+     WHERE kode_umkm = ?`,
+    [
+      String(nama).trim(),
+      nextKategori,
+      String(alamat).trim(),
+      String(menuAndalan).trim(),
+      Number(hargaRataRata) || 25000,
+      diskonNum,
+      promoCode,
+      jamBuka && String(jamBuka).trim() ? String(jamBuka).trim() : '08.00 - 20.00 WIB',
+      formattedWa,
+      googleMapsUrl && /^https?:\/\//i.test(String(googleMapsUrl).trim()) ? String(googleMapsUrl).trim() : null,
+      kodeUmkm
+    ]
+  );
+
+  const [updated] = await listUmkm({ includePending: true }).then((list) => list.filter((u) => u.id === kodeUmkm));
+  return updated;
+}
+
 async function updateUmkmStatus(kodeUmkm, nextStatus) {
   if (!['pending', 'verified'].includes(nextStatus)) {
     throw new AppError(400, 'Status mitra harus pending atau verified.');
@@ -224,6 +306,8 @@ async function updateUmkmStatus(kodeUmkm, nextStatus) {
 
 module.exports = {
   listUmkm,
+  listUmkmByOwner,
   registerUmkm,
+  updateUmkmByOwner,
   updateUmkmStatus
 };

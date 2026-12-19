@@ -2,6 +2,7 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useI18n } from '../composables/useI18n';
 
 const props = defineProps({
   wisataList: {
@@ -43,6 +44,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['select-wisata', 'select-umkm']);
+const { locale, isEn, localizeSlot, localizeVibe, localizeUmkmCategory, localizeDestination, localizeUmkm, localizeRegion } = useI18n();
 
 const mapEl = ref(null);
 let map = null;
@@ -109,9 +111,10 @@ function renderLayers() {
         zIndexOffset: isActive ? 500 : 250
       });
 
+      const stopLabel = isEn.value ? 'Stop' : 'Titik';
       marker.bindPopup(
-        `<div style="min-width:190px;font-family:Plus Jakarta Sans,sans-serif;">
-          <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">Stop ${stop.urutan || idx + 1} · ${escapeHtml(stop.waktuSlot)} (${escapeHtml(stop.jamLabel)})</div>
+        `<div style="min-width:190px;font-family:var(--font-sans);">
+          <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">${stopLabel} ${stop.urutan || idx + 1} · ${escapeHtml(localizeSlot(stop.waktuSlot))} (${escapeHtml(stop.jamLabel)})</div>
           <div style="font-weight:700;font-size:14px;margin:3px 0;color:#111C24;">${escapeHtml(stop.namaWisata)}</div>
           <div style="font-size:12px;color:#3D4E5A;">${escapeHtml(stop.catatanRute)}</div>
         </div>`
@@ -128,8 +131,9 @@ function renderLayers() {
   }
 
   // Destination markers
-  props.wisataList.forEach((w) => {
-    if (!Array.isArray(w.koordinat) || w.koordinat.length < 2) return;
+  props.wisataList.forEach((rawW) => {
+    if (!Array.isArray(rawW.koordinat) || rawW.koordinat.length < 2) return;
+    const w = localizeDestination(rawW);
     const isActive = props.highlightedId && props.highlightedId === w.id;
     const marker = L.marker(w.koordinat, {
       icon: createPinIcon('wisata', 'W', isActive),
@@ -137,11 +141,11 @@ function renderLayers() {
     });
 
     marker.bindPopup(
-      `<div style="min-width:200px;font-family:Plus Jakarta Sans,sans-serif;">
-        <div style="font-size:11px;font-weight:700;color:#0F766E;text-transform:uppercase;">${escapeHtml(w.kabupaten || w.wilayah)} · ${escapeHtml(w.vibe || '')}</div>
+      `<div style="min-width:200px;font-family:var(--font-sans);">
+        <div style="font-size:11px;font-weight:700;color:#0F766E;text-transform:uppercase;">${escapeHtml(localizeRegion(w.kabupaten || w.wilayah))} · ${escapeHtml(localizeVibe(w.vibe || ''))}</div>
         <div style="font-weight:700;font-size:14px;margin:3px 0;color:#111C24;">${escapeHtml(w.nama)}</div>
         <div style="font-size:12px;color:#3D4E5A;margin-bottom:6px;">${escapeHtml(w.ringkas || w.alamat)}</div>
-        <div style="font-size:11px;font-weight:600;color:#C86428;">${w.jumlahUmkm || 3}+ UMKM Ring-1</div>
+        <div style="font-size:11px;font-weight:600;color:#C86428;">${w.jumlahUmkm || 3}+ ${isEn.value ? 'Ring-1 UMKM' : 'UMKM Ring-1'}</div>
       </div>`
     );
 
@@ -152,8 +156,9 @@ function renderLayers() {
   });
 
   // UMKM markers
-  props.umkmList.forEach((u) => {
-    if (!Array.isArray(u.koordinat) || u.koordinat.length < 2) return;
+  props.umkmList.forEach((rawU) => {
+    if (!Array.isArray(rawU.koordinat) || rawU.koordinat.length < 2) return;
+    const u = localizeUmkm(rawU);
     const isActive = props.highlightedId && props.highlightedId === u.id;
     const marker = L.marker(u.koordinat, {
       icon: createPinIcon('umkm', 'U', isActive),
@@ -161,8 +166,8 @@ function renderLayers() {
     });
 
     marker.bindPopup(
-      `<div style="min-width:190px;font-family:Plus Jakarta Sans,sans-serif;">
-        <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">UMKM ${escapeHtml(u.kategori)} · Diskon ${escapeHtml(u.diskonKupon)}</div>
+      `<div style="min-width:190px;font-family:var(--font-sans);">
+        <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">UMKM ${escapeHtml(localizeUmkmCategory(u.kategori))} · ${isEn.value ? 'Save' : 'Diskon'} ${escapeHtml(u.diskonKupon)}</div>
         <div style="font-weight:700;font-size:14px;margin:3px 0;color:#111C24;">${escapeHtml(u.nama)}</div>
         <div style="font-size:12px;color:#3D4E5A;">${escapeHtml(u.menuAndalan)}</div>
       </div>`
@@ -204,7 +209,7 @@ onMounted(() => {
     zoomControl: true
   }).setView(props.center, props.zoom);
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
   }).addTo(map);
@@ -225,7 +230,7 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => [props.wisataList, props.umkmList, props.corridorStops, props.ringCenter],
+  () => [props.wisataList, props.umkmList, props.corridorStops, props.ringCenter, locale.value],
   () => renderLayers(),
   { deep: true }
 );
@@ -237,20 +242,20 @@ watch(
 </script>
 
 <template>
-  <div class="map-frame" :style="{ height }">
-    <div ref="mapEl" class="map-frame__canvas" role="region" aria-label="Peta interaktif destinasi dan UMKM Yogyakarta"></div>
+  <div class="map-frame" :style="{ height, minHeight: height === '100%' ? '420px' : height }">
+    <div ref="mapEl" class="map-frame__canvas" role="region" :aria-label="isEn ? 'Interactive Yogyakarta destination and UMKM map' : 'Peta interaktif destinasi dan UMKM Yogyakarta'"></div>
     <div v-if="showLegend" class="map-legend">
       <span v-if="wisataList.length > 0" class="map-legend__item">
         <span class="map-legend__dot" style="background: #0F766E;"></span>
-        Destinasi Wisata
+        {{ isEn ? 'Tourist Landmarks' : 'Destinasi Wisata' }}
       </span>
       <span v-if="umkmList.length > 0" class="map-legend__item">
         <span class="map-legend__dot" style="background: #C86428;"></span>
-        UMKM Ring-1
+        {{ isEn ? 'Ring-1 UMKM' : 'UMKM Ring-1' }}
       </span>
       <span v-if="corridorStops.length > 0" class="map-legend__item">
         <span class="map-legend__dot" style="background: #111C24;"></span>
-        Rute Koridor (Pagi → Sunset)
+        {{ isEn ? 'Corridor Route (Morning → Sunset)' : 'Rute Koridor (Pagi → Sunset)' }}
       </span>
     </div>
   </div>

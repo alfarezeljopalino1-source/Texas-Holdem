@@ -24,36 +24,27 @@ function mapBookingRow(row) {
     rataDiskonPersen: Number(row.rata_diskon_persen || 15),
     wisataUtama: row.nama_wisata,
     hargaSatuan: Number(row.harga_paket),
+    includeGuide: Boolean(row.termasuk_guide),
+    guideFee: Number(row.biaya_guide || 0),
     totalEstimasi: Number(row.total_bayar),
     status: row.status_booking,
     catatan: row.catatan_khusus || '-',
+    guide: row.guide_nama
+      ? { nama: row.guide_nama, noWa: row.guide_wa, koridor: row.koridor || '', tarifPerSesi: Number(row.guide_tarif || 0) }
+      : null,
     fasilitasKupon: row.fasilitas || [],
     stops: row.stops || [],
     createdAt: row.dibuat_pada
   };
 }
 
-async function listBookings({ wisatawanId = null } = {}) {
-  const whereClause = wisatawanId ? 'WHERE bp.wisatawan_id = ?' : '';
-  const params = wisatawanId ? [wisatawanId] : [];
-
-  const rows = await query(
-    `SELECT bp.*, pw.kode_paket, pw.nama_paket, pw.koridor, pw.kabupaten, pw.durasi,
-            pw.diskon_label, pw.estimasi_makan, pw.rata_diskon_persen, pw.harga_paket, dw.nama_wisata
-     FROM booking_paket bp
-     JOIN paket_wisata pw ON bp.paket_id = pw.paket_id
-     JOIN destinasi_wisata dw ON pw.destinasi_id = dw.destinasi_id
-     ${whereClause}
-     ORDER BY bp.dibuat_pada DESC, bp.booking_id DESC`,
-    params
-  );
-
+async function hydrateBookingRows(rows) {
   if (rows.length === 0) return [];
 
   const [fasRows, stopRows] = await Promise.all([
     query('SELECT paket_id, deskripsi FROM paket_fasilitas ORDER BY paket_id ASC, urutan ASC'),
     query(`
-      SELECT prs.paket_id, prs.urutan, prs.waktu_slot, prs.jam_label, dw.nama_wisata
+      SELECT prs.paket_id, prs.urutan, prs.waktu_slot, prs.jam_label, dw.kode_wisata, dw.nama_wisata
       FROM paket_rute_stop prs
       JOIN destinasi_wisata dw ON prs.destinasi_id = dw.destinasi_id
       ORDER BY prs.paket_id ASC, prs.urutan ASC
@@ -72,6 +63,7 @@ async function listBookings({ wisatawanId = null } = {}) {
       urutan: Number(r.urutan),
       waktuSlot: r.waktu_slot,
       jamLabel: r.jam_label,
+      wisataId: r.kode_wisata,
       namaWisata: r.nama_wisata
     });
   }
@@ -85,8 +77,53 @@ async function listBookings({ wisatawanId = null } = {}) {
   );
 }
 
+const BOOKING_SELECT_BASE = `
+  SELECT bp.*, pw.kode_paket, pw.nama_paket, pw.koridor, pw.kabupaten, pw.durasi,
+         pw.diskon_label, pw.estimasi_makan, pw.rata_diskon_persen, pw.harga_paket, dw.nama_wisata,
+         tg.nama AS guide_nama, tg.no_wa AS guide_wa, tg.tarif_per_sesi AS guide_tarif
+  FROM booking_paket bp
+  JOIN paket_wisata pw ON bp.paket_id = pw.paket_id
+  JOIN destinasi_wisata dw ON pw.destinasi_id = dw.destinasi_id
+  LEFT JOIN tour_guide tg ON bp.guide_id = tg.guide_id
+`;
+
+async function listBookings({ wisatawanId = null } = {}) {
+  const whereClause = wisatawanId ? 'WHERE bp.wisatawan_id = ?' : '';
+  const params = wisatawanId ? [wisatawanId] : [];
+
+  const rows = await query(
+    `${BOOKING_SELECT_BASE}
+     ${whereClause}
+     ORDER BY bp.dibuat_pada DESC, bp.booking_id DESC`,
+    params
+  );
+
+  return hydrateBookingRows(rows);
+}
+
+async function findBookingByCode(code) {
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode || cleanCode.length < 5) {
+    throw new AppError(400, 'Masukkan kode reservasi (RES-...) atau kode E-Kupon (TH-YOG-...) yang valid.');
+  }
+
+  const rows = await query(
+    `${BOOKING_SELECT_BASE}
+     WHERE UPPER(bp.kode_booking) = ? OR UPPER(bp.kode_kupon) = ?
+     LIMIT 1`,
+    [cleanCode, cleanCode]
+  );
+
+  if (!rows[0]) {
+    throw new AppError(404, 'Reservasi atau kode E-Kupon tidak ditemukan.');
+  }
+
+  const hydrated = await hydrateBookingRows(rows);
+  return hydrated[0];
+}
+
 async function createBooking(payload, sessionUser = null) {
-  const { namaPemesan, noWa, tanggalKunjungan, jumlahOrang, paketId, catatan } = payload;
+  const { namaPemesan, noWa, tanggalKunjungan, jumlahOrang, paketId, catatan, includeGuide = false } = payload;
 
   if (!namaPemesan || !noWa || !tanggalKunjungan || !jumlahOrang || !paketId) {
     throw new AppError(400, 'Lengkapi nama, nomor WhatsApp, tanggal kunjungan, jumlah peserta, dan paket wisata.');
@@ -118,14 +155,14 @@ async function createBooking(payload, sessionUser = null) {
         selectedPaket.paket_id
       ]),
       conn.execute(
-        `SELECT prs.urutan, prs.waktu_slot, prs.jam_label, dw.nama_wisata
+        `SELECT prs.urutan, prs.waktu_slot, prs.jam_label, dw.kode_wisata, dw.nama_wisata
          FROM paket_rute_stop prs
          JOIN destinasi_wisata dw ON prs.destinasi_id = dw.destinasi_id
          WHERE prs.paket_id = ?
          ORDER BY prs.urutan ASC`,
         [selectedPaket.paket_id]
       ),
-      conn.execute('SELECT guide_id, nama, no_wa, koridor FROM tour_guide WHERE koridor = ? LIMIT 1', [
+      conn.execute('SELECT guide_id, nama, no_wa, koridor, tarif_per_sesi FROM tour_guide WHERE koridor = ? LIMIT 1', [
         selectedPaket.koridor
       ])
     ]);
@@ -135,6 +172,7 @@ async function createBooking(payload, sessionUser = null) {
       urutan: Number(s.urutan),
       waktuSlot: s.waktu_slot,
       jamLabel: s.jam_label,
+      wisataId: s.kode_wisata,
       namaWisata: s.nama_wisata
     }));
     const assignedGuide = guideRows[0] || null;
@@ -158,7 +196,9 @@ async function createBooking(payload, sessionUser = null) {
     }
 
     const qty = Math.max(1, Math.min(50, parseInt(jumlahOrang, 10) || 1));
-    const totalEstimasi = Number(selectedPaket.harga_paket) * qty;
+    const withGuide = Boolean(includeGuide && assignedGuide);
+    const guideFee = withGuide ? Number(assignedGuide.tarif_per_sesi || 0) : 0;
+    const totalEstimasi = Number(selectedPaket.harga_paket) * qty + guideFee;
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
     const prefixClean = String(selectedPaket.kupon_prefix || 'COR').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4);
     const kodeKupon = `TH-YOG-${prefixClean}-${randomDigits}`;
@@ -167,8 +207,8 @@ async function createBooking(payload, sessionUser = null) {
     await conn.execute(
       `INSERT INTO booking_paket
         (kode_booking, kode_kupon, wisatawan_id, paket_id, guide_id, nama_pemesan, no_wa_pemesan,
-         tanggal_kunjungan, jumlah_orang, total_bayar, status_booking, catatan_khusus)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)`,
+         tanggal_kunjungan, jumlah_orang, termasuk_guide, biaya_guide, total_bayar, status_booking, catatan_khusus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)`,
       [
         bookingId,
         kodeKupon,
@@ -179,6 +219,8 @@ async function createBooking(payload, sessionUser = null) {
         formattedWa,
         tanggalKunjungan,
         qty,
+        withGuide ? 1 : 0,
+        guideFee,
         totalEstimasi,
         catatan && String(catatan).trim() ? String(catatan).trim() : null
       ]
@@ -202,12 +244,19 @@ async function createBooking(payload, sessionUser = null) {
       rataDiskonPersen: Number(selectedPaket.rata_diskon_persen || 15),
       wisataUtama: selectedPaket.nama_wisata,
       hargaSatuan: Number(selectedPaket.harga_paket),
+      includeGuide: withGuide,
+      guideFee,
       totalEstimasi,
       status: 'confirmed',
       fasilitasKupon: fasilitas,
       stops,
       guide: assignedGuide
-        ? { nama: assignedGuide.nama, noWa: assignedGuide.no_wa, koridor: assignedGuide.koridor }
+        ? {
+            nama: assignedGuide.nama,
+            noWa: assignedGuide.no_wa,
+            koridor: assignedGuide.koridor,
+            tarifPerSesi: Number(assignedGuide.tarif_per_sesi || 0)
+          }
         : null,
       catatan: catatan && String(catatan).trim() ? String(catatan).trim() : '-'
     };
@@ -231,6 +280,7 @@ async function updateBookingStatus(kodeBooking, nextStatus) {
 
 module.exports = {
   listBookings,
+  findBookingByCode,
   createBooking,
   updateBookingStatus
 };

@@ -63,6 +63,20 @@ CREATE TABLE wisatawan (
   UNIQUE KEY uq_wisatawan_email (email)
 ) ENGINE=InnoDB;
 
+-- 3b. Sesi login persisten
+CREATE TABLE user_sessions (
+  session_id   VARCHAR(64) NOT NULL,
+  wisatawan_id INT NOT NULL,
+  expires_at   DATETIME NOT NULL,
+  dibuat_pada  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (session_id),
+  KEY idx_session_user (wisatawan_id),
+  KEY idx_session_exp (expires_at),
+  CONSTRAINT fk_session_user
+    FOREIGN KEY (wisatawan_id) REFERENCES wisatawan (wisatawan_id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- 4. Gerai mitra UMKM di lingkar wisata
 CREATE TABLE umkm (
   umkm_id         INT NOT NULL AUTO_INCREMENT,
@@ -110,24 +124,27 @@ CREATE TABLE wisata_umkm_sekitar (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 6. Paket wisata terkurasi (6 Paket Koridor Satu Arah DIY)
+-- 6. Paket wisata terkurasi (Paket Koridor & Half-Day DIY)
 CREATE TABLE paket_wisata (
-  paket_id           INT NOT NULL AUTO_INCREMENT,
-  kode_paket         VARCHAR(20) NOT NULL,
-  nama_paket         VARCHAR(150) NOT NULL,
-  koridor            VARCHAR(80) NOT NULL,
-  kabupaten          VARCHAR(60) NOT NULL,
-  kategori_paket     VARCHAR(40) NOT NULL,
-  tier_budget        ENUM('hemat', 'menengah', 'eksklusif') NOT NULL,
-  harga_paket        DECIMAL(10,2) NOT NULL,
-  estimasi_makan     DECIMAL(10,2) NOT NULL DEFAULT 45000.00,
-  rata_diskon_persen TINYINT NOT NULL DEFAULT 15,
-  durasi             VARCHAR(60) NOT NULL,
-  diskon_label       VARCHAR(80) NOT NULL,
-  kupon_prefix       VARCHAR(20) NOT NULL,
-  ringkasan          VARCHAR(255) NOT NULL,
-  gambar_url         VARCHAR(255) NOT NULL,
-  destinasi_id       INT NOT NULL,
+  paket_id            INT NOT NULL AUTO_INCREMENT,
+  kode_paket          VARCHAR(20) NOT NULL,
+  nama_paket          VARCHAR(150) NOT NULL,
+  koridor             VARCHAR(80) NOT NULL,
+  kabupaten           VARCHAR(60) NOT NULL,
+  kategori_paket      VARCHAR(40) NOT NULL,
+  tier_budget         ENUM('hemat', 'menengah', 'eksklusif') NOT NULL,
+  durasi_tipe         ENUM('half-day', 'full-day') NOT NULL DEFAULT 'full-day',
+  harga_paket         DECIMAL(10,2) NOT NULL,
+  estimasi_makan      DECIMAL(10,2) NOT NULL DEFAULT 45000.00,
+  rata_diskon_persen  TINYINT NOT NULL DEFAULT 15,
+  durasi              VARCHAR(60) NOT NULL,
+  diskon_label        VARCHAR(80) NOT NULL,
+  kupon_prefix        VARCHAR(20) NOT NULL,
+  ringkasan           VARCHAR(255) NOT NULL,
+  termasuk_info       VARCHAR(220) DEFAULT NULL,
+  tidak_termasuk_info VARCHAR(220) DEFAULT NULL,
+  gambar_url          VARCHAR(255) NOT NULL,
+  destinasi_id        INT NOT NULL,
   PRIMARY KEY (paket_id),
   UNIQUE KEY uq_paket_kode (kode_paket),
   CONSTRAINT chk_harga_paket CHECK (harga_paket >= 0),
@@ -219,6 +236,8 @@ CREATE TABLE booking_paket (
   no_wa_pemesan     VARCHAR(20) NOT NULL,
   tanggal_kunjungan DATE NOT NULL,
   jumlah_orang      INT NOT NULL,
+  termasuk_guide    TINYINT(1) NOT NULL DEFAULT 0,
+  biaya_guide       DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   total_bayar       DECIMAL(12,2) NOT NULL,
   status_booking    ENUM('pending', 'confirmed', 'selesai') NOT NULL DEFAULT 'confirmed',
   catatan_khusus    VARCHAR(255) DEFAULT NULL,

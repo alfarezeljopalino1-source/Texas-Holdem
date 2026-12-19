@@ -1,8 +1,15 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { CheckCircle2, ArrowRight } from 'lucide-vue-next';
+import { CheckCircle2, ArrowRight, LayoutDashboard } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
+import { useAuth } from '../composables/useAuth';
+import { useToast } from '../composables/useToast';
+import { useI18n } from '../composables/useI18n';
 import UmkmCard from '../components/UmkmCard.vue';
+
+const { isMitra } = useAuth();
+const { showToast } = useToast();
+const { t, isEn, localizeUmkmCategory } = useI18n();
 
 const wisataList = ref([]);
 const loadingWisata = ref(true);
@@ -46,20 +53,20 @@ const selectedWisata = computed(
 
 const previewUmkm = computed(() => ({
   id: 'preview',
-  nama: form.value.nama || 'Nama Gerai UMKM Anda',
+  nama: form.value.nama || (isEn.value ? 'Your UMKM Outlet Name' : 'Nama Gerai UMKM Anda'),
   kategori: form.value.kategori,
   kabupaten: selectedWisata.value?.kabupaten || 'Kota Yogyakarta',
   namaWisata: selectedWisata.value?.nama || 'Keraton Yogyakarta',
   jarakMeter: 380,
   jarakKm: 0.38,
   walkingMinutes: 5,
-  alamat: form.value.alamat || 'Alamat lengkap gerai di lingkar wisata',
-  menuAndalan: form.value.menuAndalan || 'Menu / produk unggulan khas gerai',
+  alamat: form.value.alamat || (isEn.value ? 'Complete address near tourist gate' : 'Alamat lengkap gerai di lingkar wisata'),
+  menuAndalan: form.value.menuAndalan || (isEn.value ? 'Signature dish or handcrafted product' : 'Menu / produk unggulan khas gerai'),
   hargaRataRata: Number(form.value.hargaRataRata) || 25000,
   diskonKupon: `${Number(form.value.diskonKupon) || 15}%`,
   kodePromo: `${(form.value.nama || 'MITRA').replace(/[^a-zA-Z]/g, '').slice(0, 5).toUpperCase() || 'MITRA'}${Number(form.value.diskonKupon) || 15}`,
   jamBuka: form.value.jamBuka || '08.00 - 20.00 WIB',
-  noWa: form.value.noWa || '6281234567890',
+  noWa: form.value.noWa || '6281227001101',
   gambar: FALLBACK_IMAGES[form.value.kategori] || FALLBACK_IMAGES.Kuliner,
   googleMapsUrl: form.value.googleMapsUrl || 'https://maps.google.com/?q=-7.8052,110.3642',
   status: 'verified'
@@ -82,11 +89,15 @@ async function handleSubmit() {
 
   const digits = String(form.value.noWa).replace(/[^0-9]/g, '');
   if (digits.length < 10 || digits.length > 15) {
-    errorMsg.value = 'Nomor WhatsApp harus terdiri dari 10–15 digit angka.';
+    errorMsg.value = isEn.value
+      ? 'WhatsApp number must contain 10–15 digits.'
+      : 'Nomor WhatsApp harus terdiri dari 10–15 digit angka.';
     return;
   }
   if (!/^https?:\/\//i.test(String(form.value.googleMapsUrl).trim())) {
-    errorMsg.value = 'Tautan Google Maps wajib diawali http:// atau https://.';
+    errorMsg.value = isEn.value
+      ? 'Google Maps link must start with http:// or https://.'
+      : 'Tautan Google Maps wajib diawali http:// atau https://.';
     return;
   }
 
@@ -101,13 +112,18 @@ async function handleSubmit() {
       }
     });
     createdUmkm.value = res.data;
+    showToast(
+      isEn.value
+        ? `${res.data?.nama || 'UMKM'} profile published!`
+        : `Profil ${res.data?.nama || 'UMKM'} berhasil didaftarkan!`
+    );
     form.value.nama = '';
     form.value.alamat = '';
     form.value.menuAndalan = '';
     form.value.noWa = '';
     form.value.googleMapsUrl = '';
   } catch (err) {
-    errorMsg.value = err.message || 'Gagal mendaftarkan mitra UMKM.';
+    errorMsg.value = err.message || (isEn.value ? 'Failed to register UMKM partner.' : 'Gagal mendaftarkan mitra UMKM.');
   } finally {
     submitting.value = false;
   }
@@ -122,12 +138,13 @@ onMounted(loadWisata);
       <div class="container">
         <div class="section-header">
           <div>
-            <h1 class="section-header__title">Gabung ke Jaringan Ring-1 Destinasi DIY</h1>
-            <p class="section-header__desc">
-              Gratis tanpa komisi penjualan. Daftarkan warung kuliner, studio kerajinan, atau toko
-              oleh-oleh Anda agar tampil otomatis di halaman detail destinasi terdekat dan peta Leaflet.
-            </p>
+            <h1 class="section-header__title">{{ t('mitra.title') }}</h1>
+            <p class="section-header__desc">{{ t('mitra.desc') }}</p>
           </div>
+          <RouterLink v-if="isMitra" to="/mitra/dashboard" class="btn btn--teal btn--sm">
+            <LayoutDashboard :size="15" />
+            {{ t('mitra.managePortalBtn') }}
+          </RouterLink>
         </div>
 
         <div v-if="createdUmkm" class="alert alert--success" style="margin-bottom: 1.75rem;">
@@ -135,20 +152,25 @@ onMounted(loadWisata);
             <div>
               <strong style="display: inline-flex; align-items: center; gap: 0.4rem;">
                 <CheckCircle2 :size="18" />
-                Mitra {{ createdUmkm.nama }} berhasil tersimpan ke MySQL!
+                {{
+                  isEn
+                    ? `Partner ${createdUmkm.nama} registered and now active!`
+                    : `Mitra ${createdUmkm.nama} berhasil didaftarkan dan kini aktif!`
+                }}
               </strong>
               <p style="font-size: 0.88rem; margin-top: 0.25rem;">
-                Kode Promo <span class="mono">{{ createdUmkm.kodePromo }}</span> langsung aktif di sekitar
+                {{ isEn ? 'Promo Code' : 'Kode Promo' }} <span class="mono">{{ createdUmkm.kodePromo }}</span>
+                {{ isEn ? 'is now live around' : 'langsung aktif di sekitar' }}
                 <strong>{{ createdUmkm.namaWisata }}</strong> ({{ createdUmkm.kabupaten }}).
               </p>
             </div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <RouterLink :to="`/destinasi/${createdUmkm.wisataId}`" class="btn btn--teal btn--sm">
-                Lihat di Detail Destinasi
+                {{ isEn ? 'View on Destination Page' : 'Lihat di Detail Destinasi' }}
                 <ArrowRight :size="14" />
               </RouterLink>
               <RouterLink to="/beranda?tab=umkm" class="btn btn--outline btn--sm">
-                Buka Direktori UMKM
+                {{ isEn ? 'Open UMKM Directory' : 'Buka Direktori UMKM' }}
               </RouterLink>
             </div>
           </div>
@@ -157,36 +179,42 @@ onMounted(loadWisata);
         <div class="mitra-layout">
           <form class="form-card" @submit.prevent="handleSubmit" style="display: grid; gap: 1.1rem;">
             <div>
-              <h2 style="font-size: 1.5rem;">Informasi Usaha &amp; Lokasi</h2>
+              <h2 style="font-size: 1.5rem;">{{ t('mitra.formHeading') }}</h2>
             </div>
 
             <div v-if="errorMsg" class="alert alert--error">{{ errorMsg }}</div>
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label" for="umkm-nama">Nama Gerai / Usaha *</label>
+                <label class="field__label" for="umkm-nama">
+                  {{ isEn ? 'Outlet / Business Name *' : 'Nama Gerai / Usaha *' }}
+                </label>
                 <input
                   id="umkm-nama"
                   v-model="form.nama"
                   type="text"
                   required
                   class="field__input"
-                  placeholder="Contoh: Kopi Merapi Mbah Karto"
+                  :placeholder="isEn ? 'E.g. Kopi Merapi Mbah Karto' : 'Contoh: Kopi Merapi Mbah Karto'"
                 />
               </div>
 
               <div class="field">
-                <label class="field__label" for="umkm-kategori">Kategori Usaha *</label>
+                <label class="field__label" for="umkm-kategori">
+                  {{ isEn ? 'Business Category *' : 'Kategori Usaha *' }}
+                </label>
                 <select id="umkm-kategori" v-model="form.kategori" class="field__select">
-                  <option value="Kuliner">Kuliner</option>
-                  <option value="Kerajinan">Kerajinan</option>
-                  <option value="Oleh-oleh">Oleh-oleh</option>
+                  <option value="Kuliner">{{ localizeUmkmCategory('Kuliner') }}</option>
+                  <option value="Kerajinan">{{ localizeUmkmCategory('Kerajinan') }}</option>
+                  <option value="Oleh-oleh">{{ localizeUmkmCategory('Oleh-oleh') }}</option>
                 </select>
               </div>
             </div>
 
             <div class="field">
-              <label class="field__label" for="umkm-wisata">Destinasi Wisata Rujukan Ring-1 *</label>
+              <label class="field__label" for="umkm-wisata">
+                {{ isEn ? 'Nearest Ring-1 Destination *' : 'Destinasi Wisata Rujukan Ring-1 *' }}
+              </label>
               <select
                 id="umkm-wisata"
                 v-model="form.wisataId"
@@ -196,7 +224,7 @@ onMounted(loadWisata);
                 <optgroup
                   v-for="group in groupedWisata"
                   :key="group.kabupaten"
-                  :label="`${group.kabupaten} (${group.items.length} destinasi)`"
+                  :label="`${group.kabupaten} (${group.items.length} ${isEn ? 'destinations' : 'destinasi'})`"
                 >
                   <option v-for="w in group.items" :key="w.id" :value="w.id">
                     {{ w.nama }} — {{ w.koridor }}
@@ -206,7 +234,9 @@ onMounted(loadWisata);
             </div>
 
             <div class="field">
-              <label class="field__label" for="umkm-alamat">Alamat Lengkap Gerai *</label>
+              <label class="field__label" for="umkm-alamat">
+                {{ isEn ? 'Full Outlet Address *' : 'Alamat Lengkap Gerai *' }}
+              </label>
               <input
                 id="umkm-alamat"
                 v-model="form.alamat"
@@ -219,19 +249,23 @@ onMounted(loadWisata);
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label" for="umkm-menu">Menu / Produk Andalan *</label>
+                <label class="field__label" for="umkm-menu">
+                  {{ isEn ? 'Signature Menu / Product *' : 'Menu / Produk Andalan *' }}
+                </label>
                 <input
                   id="umkm-menu"
                   v-model="form.menuAndalan"
                   type="text"
                   required
                   class="field__input"
-                  placeholder="Contoh: Gudeg Kendil & Es Beras Kencur"
+                  :placeholder="isEn ? 'E.g. Gudeg Kendil & Ginger Herb Drink' : 'Contoh: Gudeg Kendil & Es Beras Kencur'"
                 />
               </div>
 
               <div class="field">
-                <label class="field__label" for="umkm-jam">Jam Operasional</label>
+                <label class="field__label" for="umkm-jam">
+                  {{ isEn ? 'Opening Hours' : 'Jam Operasional' }}
+                </label>
                 <input
                   id="umkm-jam"
                   v-model="form.jamBuka"
@@ -244,7 +278,9 @@ onMounted(loadWisata);
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label" for="umkm-harga">Harga Rata-Rata (Rp)</label>
+                <label class="field__label" for="umkm-harga">
+                  {{ isEn ? 'Average Price (IDR)' : 'Harga Rata-Rata (Rp)' }}
+                </label>
                 <input
                   id="umkm-harga"
                   v-model.number="form.hargaRataRata"
@@ -256,7 +292,9 @@ onMounted(loadWisata);
               </div>
 
               <div class="field">
-                <label class="field__label" for="umkm-diskon">Diskon E-Kupon Wisatawan (%)</label>
+                <label class="field__label" for="umkm-diskon">
+                  {{ isEn ? 'Traveler E-Coupon Discount (%)' : 'Diskon E-Kupon Wisatawan (%)' }}
+                </label>
                 <input
                   id="umkm-diskon"
                   v-model.number="form.diskonKupon"
@@ -270,7 +308,9 @@ onMounted(loadWisata);
 
             <div class="form-grid-2">
               <div class="field">
-                <label class="field__label" for="umkm-wa">Nomor WhatsApp (10–15 digit) *</label>
+                <label class="field__label" for="umkm-wa">
+                  {{ isEn ? 'WhatsApp Number (10–15 digits) *' : 'Nomor WhatsApp (10–15 digit) *' }}
+                </label>
                 <input
                   id="umkm-wa"
                   v-model="form.noWa"
@@ -282,7 +322,9 @@ onMounted(loadWisata);
               </div>
 
               <div class="field">
-                <label class="field__label" for="umkm-maps">Tautan Google Maps *</label>
+                <label class="field__label" for="umkm-maps">
+                  {{ isEn ? 'Google Maps Link *' : 'Tautan Google Maps *' }}
+                </label>
                 <input
                   id="umkm-maps"
                   v-model="form.googleMapsUrl"
@@ -295,17 +337,15 @@ onMounted(loadWisata);
             </div>
 
             <button type="submit" class="btn btn--primary btn--full" :disabled="submitting">
-              {{ submitting ? 'Menyimpan ke Database MySQL...' : 'Daftarkan & Tayangkan Profil UMKM' }}
+              {{ submitting ? t('mitra.submittingBtn') : t('mitra.submitBtn') }}
             </button>
           </form>
 
-          <!-- Real-Time Card Preview -->
           <aside style="display: flex; flex-direction: column; gap: 1rem;">
             <div>
-              <h3 style="font-size: 1.35rem;">Tampilan Kartu di Atlas Wisata</h3>
+              <h3 style="font-size: 1.35rem;">{{ t('mitra.previewHeading') }}</h3>
               <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: 0.25rem;">
-                Kartu gerai Anda akan otomatis dilengkapi status buka WIB, estimasi jalan kaki,
-                serta tombol Google Maps &amp; WhatsApp.
+                {{ t('mitra.previewDesc') }}
               </p>
             </div>
 

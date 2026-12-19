@@ -43,7 +43,7 @@ async function hydratePackages(paketRows) {
     `),
     query(`
       SELECT pku.paket_id, pku.kode_kupon, pku.diskon_persen,
-             u.kode_umkm, u.nama_usaha, u.jenis_usaha, u.menu_unggulan, u.harga_rata_rata, u.kabupaten
+             u.kode_umkm, u.nama_usaha, u.jenis_usaha, u.menu_unggulan, u.harga_rata_rata, u.kabupaten, u.alamat
       FROM paket_kupon_umkm pku
       JOIN umkm u ON pku.umkm_id = u.umkm_id
       ORDER BY pku.paket_id ASC, pku.diskon_persen DESC
@@ -87,7 +87,8 @@ async function hydratePackages(paketRows) {
       kategori: row.jenis_usaha,
       menuAndalan: row.menu_unggulan,
       hargaRataRata: Number(row.harga_rata_rata),
-      kabupaten: row.kabupaten
+      kabupaten: row.kabupaten,
+      alamat: row.alamat
     });
   }
 
@@ -108,6 +109,7 @@ async function hydratePackages(paketRows) {
       kabupaten: p.kabupaten,
       kategori: p.kategori_paket,
       tierBudget: p.tier_budget,
+      durasiTipe: p.durasi_tipe || 'full-day',
       harga: Number(p.harga_paket),
       estimasiMakan: Number(p.estimasi_makan || 45000),
       rataDiskonPersen: Number(p.rata_diskon_persen || 15),
@@ -117,6 +119,8 @@ async function hydratePackages(paketRows) {
       diskonLabel: p.diskon_label,
       kuponPrefix: p.kupon_prefix,
       ringkasan: p.ringkasan || '',
+      termasukInfo: p.termasuk_info || 'Tiket masuk destinasi rute & E-Kupon diskon mitra UMKM.',
+      tidakTermasukInfo: p.tidak_termasuk_info || 'Transportasi pribadi/sewa & makan di lokasi.',
       gambar: p.gambar_url,
       fasilitas: fasilitasByPaket.get(p.paket_id) || [],
       stops,
@@ -127,13 +131,17 @@ async function hydratePackages(paketRows) {
   });
 }
 
-async function listPaket({ tier, kategori, koridor, kabupaten } = {}) {
+async function listPaket({ tier, durasi, kategori, koridor, kabupaten } = {}) {
   const conditions = [];
   const params = [];
 
   if (tier && tier !== 'semua') {
     conditions.push('pw.tier_budget = ?');
     params.push(tier);
+  }
+  if (durasi && durasi !== 'semua') {
+    conditions.push('pw.durasi_tipe = ?');
+    params.push(durasi);
   }
   if (kategori && kategori !== 'Semua') {
     conditions.push('LOWER(pw.kategori_paket) = LOWER(?)');

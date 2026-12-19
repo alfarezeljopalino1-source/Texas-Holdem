@@ -16,12 +16,16 @@ function parseCookies(req) {
   return cookies;
 }
 
-function attachUser(req, _res, next) {
-  const cookies = parseCookies(req);
-  const sid = cookies.th_session;
-  req.user = sid ? authService.getSession(sid) : null;
-  req.sessionId = sid || null;
-  next();
+async function attachUser(req, _res, next) {
+  try {
+    const cookies = parseCookies(req);
+    const sid = cookies.th_session;
+    req.user = sid ? await authService.getSession(sid) : null;
+    req.sessionId = sid || null;
+    next();
+  } catch (err) {
+    next(err);
+  }
 }
 
 function requireAuth(req, _res, next) {

@@ -1,63 +1,108 @@
 <script setup>
-const kabupatenList = [
-  'Kota Yogyakarta',
-  'Sleman',
-  'Bantul',
-  'Gunungkidul',
-  'Kulon Progo'
-];
+import { MessageCircle, Phone, Mail } from 'lucide-vue-next';
+import { useI18n } from '../composables/useI18n';
+import { useAuth } from '../composables/useAuth';
+import WaveDivider from './WaveDivider.vue';
+
+const { t } = useI18n();
+const { isAuthenticated, dashboardPath } = useAuth();
 </script>
 
 <template>
   <footer class="site-footer no-print">
-    <div class="container">
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-slate)" />
+    <div class="container site-footer__inner">
       <div class="footer-grid">
+        <!-- Column 1: Brand, Hospitality Summary & Yogyakarta Address (No Social Media) -->
         <div class="footer-col">
           <div class="brand">
             <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
             <div class="brand__text">
               <span class="brand__name">Texas Holdem Tour</span>
-              <span class="brand__sub">Atlas Wisata &amp; UMKM DIY</span>
+              <span class="brand__sub">{{ t('nav.brandSub') }}</span>
             </div>
           </div>
-          <p style="margin-top: 1rem; color: var(--ink-on-dark-muted); font-size: 0.9rem; max-width: 36ch;">
-            Kurasi perjalanan lintas 5 Kabupaten/Kota Daerah Istimewa Yogyakarta yang menautkan
-            destinasi ikonik dengan jaringan mitra UMKM Ring-1 secara transparan.
+
+          <p class="footer-lead">
+            {{ t('footer.tagline') }}
           </p>
+
+          <div class="footer-address-block">
+            <strong>{{ t('footer.addressTitle') }}</strong>
+            <p>{{ t('footer.addressLines') }}</p>
+          </div>
         </div>
 
+        <!-- Column 2: Contact Info with Icons -->
         <div class="footer-col">
-          <h4>5 Wilayah DIY</h4>
-          <ul class="footer-links">
-            <li v-for="kab in kabupatenList" :key="kab">
-              <RouterLink :to="{ path: '/beranda', query: { kabupaten: kab } }">{{ kab }}</RouterLink>
+          <h4>{{ t('footer.contactHeading') }}</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <a
+                href="https://wa.me/6281392001001"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-contact-item"
+              >
+                <MessageCircle :size="18" class="footer-contact-item__icon" />
+                <div>
+                  <strong>{{ t('footer.whatsappLabel') }}</strong>
+                  <span class="mono">0813-9200-1001</span>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a href="tel:+6281392001001" class="footer-contact-item">
+                <Phone :size="18" class="footer-contact-item__icon" />
+                <div>
+                  <strong>{{ t('footer.phoneLabel') }}</strong>
+                  <span class="mono">0813-9200-1001</span>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:halo@texasholdem.id" class="footer-contact-item">
+                <Mail :size="18" class="footer-contact-item__icon" />
+                <div>
+                  <strong>{{ t('footer.emailLabel') }}</strong>
+                  <span>halo@texasholdem.id</span>
+                </div>
+              </a>
             </li>
           </ul>
         </div>
 
+        <!-- Column 3: Services -->
         <div class="footer-col">
-          <h4>Eksplorasi</h4>
+          <h4>{{ t('footer.servicesHeading') }}</h4>
           <ul class="footer-links">
-            <li><RouterLink to="/beranda">Peta Interaktif &amp; Filter</RouterLink></li>
-            <li><RouterLink to="/paket">6 Paket Koridor Satu Arah</RouterLink></li>
-            <li><RouterLink to="/daftar-mitra">Pendaftaran Mitra UMKM</RouterLink></li>
-            <li><RouterLink to="/login">Paspor Wisatawan &amp; Kupon</RouterLink></li>
+            <li><RouterLink to="/#paket-wisata">{{ t('footer.srv1') }}</RouterLink></li>
+            <li><RouterLink to="/#paket-wisata">{{ t('footer.srv2') }}</RouterLink></li>
+            <li><RouterLink to="/paket">{{ t('footer.srv3') }}</RouterLink></li>
+            <li><RouterLink to="/beranda?tab=umkm">{{ t('footer.srv4') }}</RouterLink></li>
+            <li><RouterLink to="/daftar-mitra">{{ t('footer.srv5') }}</RouterLink></li>
           </ul>
         </div>
 
+        <!-- Column 4: Navigation -->
         <div class="footer-col">
-          <h4>Prinsip Layanan</h4>
+          <h4>{{ t('footer.navHeading') }}</h4>
           <ul class="footer-links">
-            <li>Tanpa Payment Gateway (Bayar di Lokasi)</li>
-            <li>Tanpa Pelacakan GPS Real-Time</li>
-            <li>Minimal 3 UMKM Ring-1 per Destinasi</li>
-            <li>Cetak PDF Travel Pass &amp; E-Kupon</li>
+            <li><RouterLink to="/">{{ t('nav.home') }}</RouterLink></li>
+            <li><RouterLink to="/beranda">{{ t('nav.explore') }}</RouterLink></li>
+            <li><RouterLink to="/paket">{{ t('nav.packages') }}</RouterLink></li>
+            <li><RouterLink to="/daftar-mitra">{{ t('nav.partner') }}</RouterLink></li>
+            <li>
+              <RouterLink :to="isAuthenticated ? dashboardPath : '/login'">
+                {{ isAuthenticated ? t('nav.passport') : t('nav.partnerPortal') }}
+              </RouterLink>
+            </li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 Texas Holdem Tour — Kelompok Texas Holdem · Informatika UII Yogyakarta</span>
+        <span>{{ t('footer.copyright') }}</span>
       </div>
     </div>
   </footer>

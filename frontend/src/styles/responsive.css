@@ -74,8 +74,34 @@
   .dest-detail-grid,
   .paket-workspace,
   .mitra-layout,
-  .auth-split {
+  .auth-split,
+  .auth-portal,
+  .ws-two-col,
+  .ws-passes-layout {
     grid-template-columns: 1fr;
+  }
+
+  .auth-portal__visual {
+    display: none;
+  }
+
+  .auth-portal__mobile-bar {
+    display: flex;
+  }
+
+  .ws-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .ws-main {
+    padding: 1.5rem 1.25rem 2.5rem;
   }
 
   .split-explorer__map {
@@ -86,12 +112,19 @@
     order: -1;
   }
 
-  .calc-panel {
+  .calc-panel,
+  .calc-panel--compare {
     position: static;
+    grid-template-columns: 1fr;
   }
 
-  .grid-3 {
+  .grid-3,
+  .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paket-photo-card {
+    flex: 0 1 calc((100% - 1.65rem) / 2);
   }
 
   .footer-grid {
@@ -135,11 +168,21 @@
   .grid-4,
   .stat-grid,
   .form-grid-2,
+  .form-grid-3,
   .info-strip,
   .corridor-stops-strip,
   .explore-filters,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .travel-pass__code-box--qr {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .travel-pass__code-box--qr > div:last-child {
+    text-align: left !important;
   }
 
   .section-header {
@@ -160,21 +203,69 @@
     grid-template-columns: 1fr;
   }
 
+  .site-nav__inner {
+    gap: 0.5rem;
+  }
+
+  .nav-actions {
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
   .nav-actions .btn-label-desktop {
     display: none;
   }
 
+  .nav-actions .btn-label-mobile {
+    display: inline;
+  }
+
+  .brand {
+    gap: 0.45rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand__text {
+    min-width: 0;
+  }
+
+  .brand__logo {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
   .brand__name {
-    font-size: 0.96rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand__sub {
     display: none;
   }
 
+  .nav-lang-btn {
+    padding: 0 0.42rem;
+    height: 30px;
+    font-size: 0.65rem;
+  }
+
   .nav-icon-btn {
-    padding: 0 0.65rem;
-    height: 38px;
+    padding: 0 0.42rem;
+    height: 30px;
+  }
+
+  .nav-actions .btn--sm {
+    padding: 0.32rem 0.56rem;
+    font-size: 0.72rem;
+  }
+
+  .nav-mobile-toggle {
+    width: 32px;
+    height: 32px;
   }
 
   .calc-panel {
@@ -189,5 +280,85 @@
   .btn {
     white-space: normal;
     text-align: center;
+  }
+
+  .planner-steps,
+  .portal-intent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-select {
+    width: 100%;
+  }
+
+  .paket-photo-card {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .paket-photo-card__polaroids {
+    top: -48px;
+  }
+
+  .paket-polaroid {
+    width: 58px;
+    height: 50px;
+  }
+
+  .paket-photo-card__label-row {
+    padding-right: 112px;
+  }
+
+  .pkt-modal-backdrop {
+    padding: 0.45rem;
+  }
+
+  .pkt-modal-panel {
+    max-height: 94vh;
+    border-radius: var(--radius-md);
+  }
+
+  .pkt-modal__head,
+  .pkt-modal__body {
+    padding: 0.95rem 1rem;
+  }
+
+  .pkt-modal__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .pkt-modal__head-actions {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .pkt-modal__grid,
+  .pkt-modal__quickfacts,
+  .pkt-clarity-grid,
+  .pkt-coupons-grid,
+  .pkt-timeline__card {
+    grid-template-columns: 1fr;
+  }
+
+  .pkt-timeline__img {
+    width: 100%;
+    height: 120px;
+  }
+
+  .pkt-modal__booking {
+    position: static;
+  }
+}
+
+@media (max-width: 960px) {
+  .pkt-modal__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pkt-modal__booking {
+    position: static;
   }
 }

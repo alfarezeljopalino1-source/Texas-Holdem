@@ -3,12 +3,14 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Search, RotateCcw, Store, Compass } from 'lucide-vue-next';
 import { apiRequest, buildQuery } from '../services/api';
+import { useI18n } from '../composables/useI18n';
 import DestinationCard from '../components/DestinationCard.vue';
 import UmkmCard from '../components/UmkmCard.vue';
 import LeafletMap from '../components/LeafletMap.vue';
 
 const route = useRoute();
 const router = useRouter();
+const { t, isEn, localizeVibe, localizeBestTime, localizeUmkmCategory, localizeRegion, localizePaket } = useI18n();
 
 const activeTab = ref('wisata'); // 'wisata' | 'umkm'
 const searchQuery = ref('');
@@ -33,7 +35,7 @@ const umkmCategories = ['Semua', 'Kuliner', 'Kerajinan', 'Oleh-oleh'];
 const activeCorridorStops = computed(() => {
   if (!selectedKoridorOverlay.value) return [];
   const found = koridorList.value.find((k) => k.id === selectedKoridorOverlay.value);
-  return found ? found.stops : [];
+  return found ? localizePaket(found).stops : [];
 });
 
 function syncFromRouteQuery() {
@@ -78,7 +80,13 @@ async function fetchCatalog() {
 
 async function fetchKoridor() {
   try {
-    koridorList.value = await apiRequest('/api/koridor');
+    const allCorridors = await apiRequest('/api/koridor');
+    const seenKor = new Set();
+    koridorList.value = allCorridors.filter((k) => {
+      if (seenKor.has(k.koridor)) return false;
+      seenKor.add(k.koridor);
+      return true;
+    });
   } catch {
     koridorList.value = [];
   }
@@ -127,13 +135,12 @@ onMounted(() => {
 
 <template>
   <div class="page-shell">
-    <!-- Filter Header -->
     <section class="explore-header">
       <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;">
           <div>
             <h1 style="font-size: var(--text-3xl);">
-              Atlas Destinasi &amp; UMKM Ring-1 Yogyakarta
+              {{ t('explore.title') }}
             </h1>
           </div>
 
@@ -145,7 +152,7 @@ onMounted(() => {
               @click="activeTab = 'wisata'"
             >
               <Compass :size="15" />
-              Destinasi ({{ wisataList.length }})
+              {{ t('explore.destTab') }} ({{ wisataList.length }})
             </button>
             <button
               type="button"
@@ -154,12 +161,11 @@ onMounted(() => {
               @click="activeTab = 'umkm'"
             >
               <Store :size="15" />
-              UMKM Ring-1 ({{ umkmList.length }})
+              {{ t('explore.umkmTab') }} ({{ umkmList.length }})
             </button>
           </div>
         </div>
 
-        <!-- Multi-Criteria Filter Bar (Kabupaten, Vibe, Waktu Terbaik, Budget) -->
         <div class="explore-filters">
           <div style="position: relative;">
             <Search
@@ -171,44 +177,43 @@ onMounted(() => {
               type="search"
               class="field__input"
               style="padding-left: 2.5rem;"
-              placeholder="Cari destinasi, koridor, menu UMKM, atau wilayah..."
-              aria-label="Cari destinasi atau UMKM"
+              :placeholder="t('explore.searchPlaceholder')"
+              :aria-label="t('explore.searchPlaceholder')"
             />
           </div>
 
-          <select v-model="selectedKabupaten" class="field__select" aria-label="Filter Kabupaten">
+          <select v-model="selectedKabupaten" class="field__select" :aria-label="t('hero.regency')">
             <option v-for="kab in kabupatenOptions" :key="kab" :value="kab">
-              {{ kab === 'Semua' ? 'Semua Kabupaten (5 DIY)' : kab }}
+              {{ kab === 'Semua' ? t('explore.allRegencies') : localizeRegion(kab) }}
             </option>
           </select>
 
-          <select v-model="selectedVibe" class="field__select" aria-label="Filter Vibe">
+          <select v-model="selectedVibe" class="field__select" :aria-label="t('explore.allVibes')">
             <option v-for="v in vibeOptions" :key="v" :value="v">
-              {{ v === 'Semua' ? 'Semua Vibe' : `Vibe: ${v}` }}
+              {{ v === 'Semua' ? t('explore.allVibes') : `Vibe: ${localizeVibe(v)}` }}
             </option>
           </select>
 
-          <select v-model="selectedWaktu" class="field__select" aria-label="Filter Waktu Terbaik">
+          <select v-model="selectedWaktu" class="field__select" :aria-label="t('explore.allTimes')">
             <option v-for="w in waktuOptions" :key="w" :value="w">
-              {{ w === 'Semua' ? 'Semua Waktu Terbaik' : `Waktu: ${w}` }}
+              {{ w === 'Semua' ? t('explore.allTimes') : `${isEn ? 'Time' : 'Waktu'}: ${localizeBestTime(w)}` }}
             </option>
           </select>
 
-          <select v-model="selectedBudget" class="field__select" aria-label="Filter Budget">
-            <option value="semua">Semua Budget</option>
-            <option value="gratis">Gratis (Rp0)</option>
-            <option value="hemat">Hemat (≤ Rp20rb)</option>
-            <option value="menengah">Menengah (21–50rb)</option>
-            <option value="eksklusif">Eksklusif (&gt; Rp50rb)</option>
+          <select v-model="selectedBudget" class="field__select" :aria-label="t('explore.allBudgets')">
+            <option value="semua">{{ t('explore.allBudgets') }}</option>
+            <option value="gratis">{{ t('explore.budgetFree') }}</option>
+            <option value="hemat">{{ t('explore.budgetHemat') }}</option>
+            <option value="menengah">{{ t('explore.budgetMid') }}</option>
+            <option value="eksklusif">{{ t('explore.budgetExclusive') }}</option>
           </select>
 
           <button type="button" class="btn btn--outline btn--sm" @click="resetFilters">
             <RotateCcw :size="14" />
-            Reset
+            {{ t('explore.reset') }}
           </button>
         </div>
 
-        <!-- Secondary Chips: UMKM Categories OR Corridor Polyline Overlay -->
         <div v-if="activeTab === 'umkm'" class="chip-bar">
           <button
             v-for="cat in umkmCategories"
@@ -218,13 +223,13 @@ onMounted(() => {
             :class="{ 'is-active': selectedUmkmKategori === cat }"
             @click="selectedUmkmKategori = cat"
           >
-            {{ cat }}
+            {{ cat === 'Semua' ? t('paket.all') : localizeUmkmCategory(cat) }}
           </button>
         </div>
 
         <div v-else class="chip-bar">
           <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted); align-self: center; margin-right: 0.25rem;">
-            GARIS KORIDOR PETA:
+            {{ t('explore.corridorOverlayLabel') }}
           </span>
           <button
             type="button"
@@ -232,7 +237,7 @@ onMounted(() => {
             :class="{ 'is-active': selectedKoridorOverlay === '' }"
             @click="selectedKoridorOverlay = ''"
           >
-            Semua Titik
+            {{ t('explore.allPoints') }}
           </button>
           <button
             v-for="kor in koridorList"
@@ -248,14 +253,10 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- Airbnb Experiences Split-Screen Grid -->
     <div class="container split-explorer">
       <div>
-        <div
-          v-if="loading"
-          class="split-explorer__list"
-        >
-          <div v-for="n in 6" :key="n" class="dest-card" style="height: 340px; opacity: 0.4;"></div>
+        <div v-if="loading" class="split-explorer__list">
+          <div v-for="n in 6" :key="n" class="dest-card skeleton-box" style="height: 340px;"></div>
         </div>
 
         <template v-else-if="activeTab === 'wisata'">
@@ -264,12 +265,12 @@ onMounted(() => {
             class="form-card"
             style="text-align: center; padding: 3rem 1.5rem;"
           >
-            <h3>Tidak ada destinasi yang cocok</h3>
+            <h3>{{ t('explore.emptyWisataTitle') }}</h3>
             <p style="color: var(--ink-secondary); margin-top: 0.5rem;">
-              Coba longgarkan filter kabupaten, vibe, atau waktu terbaik Anda.
+              {{ t('explore.emptyWisataDesc') }}
             </p>
             <button type="button" class="btn btn--primary btn--sm" style="margin-top: 1rem;" @click="resetFilters">
-              Tampilkan Semua Destinasi
+              {{ t('explore.showAllWisata') }}
             </button>
           </div>
 
@@ -291,9 +292,9 @@ onMounted(() => {
             class="form-card"
             style="text-align: center; padding: 3rem 1.5rem;"
           >
-            <h3>Belum ada mitra UMKM sesuai filter</h3>
+            <h3>{{ t('explore.emptyUmkmTitle') }}</h3>
             <button type="button" class="btn btn--primary btn--sm" style="margin-top: 1rem;" @click="resetFilters">
-              Reset Filter
+              {{ t('explore.resetFilter') }}
             </button>
           </div>
 
@@ -310,8 +311,7 @@ onMounted(() => {
         </template>
       </div>
 
-      <!-- Sticky Leaflet Map Synchronized on Card Hover -->
-      <aside class="split-explorer__map" aria-label="Peta interaktif tersinkronisasi">
+      <aside class="split-explorer__map" :aria-label="isEn ? 'Synchronized interactive map' : 'Peta interaktif tersinkronisasi'">
         <LeafletMap
           :wisata-list="activeTab === 'wisata' ? wisataList : []"
           :umkm-list="activeTab === 'umkm' ? umkmList : []"

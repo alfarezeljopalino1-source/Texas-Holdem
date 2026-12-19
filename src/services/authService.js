@@ -3,6 +3,26 @@ const { query } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
 
 const sessions = new Map();
+let sessionTableReady = false;
+
+async function ensureSessionTable() {
+  if (sessionTableReady) return;
+  await query(`
+    CREATE TABLE IF NOT EXISTS user_sessions (
+      session_id   VARCHAR(64) NOT NULL,
+      wisatawan_id INT NOT NULL,
+      expires_at   DATETIME NOT NULL,
+      dibuat_pada  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (session_id),
+      KEY idx_session_user (wisatawan_id),
+      KEY idx_session_exp (expires_at),
+      CONSTRAINT fk_session_user
+        FOREIGN KEY (wisatawan_id) REFERENCES wisatawan (wisatawan_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+    ) ENGINE=InnoDB
+  `);
+  sessionTableReady = true;
+}
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -30,18 +50,59 @@ function mapUserRow(row) {
   };
 }
 
-function createSession(user) {
+async function createSession(user) {
   const sid = crypto.randomBytes(24).toString('hex');
-  sessions.set(sid, user);
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  sessions.set(sid, { user, expiresAt: expiresAt.getTime() });
+  try {
+    await ensureSessionTable();
+    await query('DELETE FROM user_sessions WHERE expires_at < NOW()');
+    await query(
+      'INSERT INTO user_sessions (session_id, wisatawan_id, expires_at) VALUES (?, ?, ?)',
+      [sid, user.id, expiresAt.toISOString().slice(0, 19).replace('T', ' ')]
+    );
+  } catch {
+    // fallback to in-memory session cache if DB write fails
+  }
   return sid;
 }
 
-function getSession(sid) {
-  return sessions.get(sid) || null;
+async function getSession(sid) {
+  if (!sid) return null;
+  const cached = sessions.get(sid);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.user;
+  }
+  if (cached) sessions.delete(sid);
+
+  try {
+    await ensureSessionTable();
+    const rows = await query(
+      `SELECT w.wisatawan_id, w.nama, w.email, w.peran, w.no_wa, w.kota_asal, s.expires_at
+       FROM user_sessions s
+       JOIN wisatawan w ON s.wisatawan_id = w.wisatawan_id
+       WHERE s.session_id = ? AND s.expires_at > NOW()
+       LIMIT 1`,
+      [sid]
+    );
+    if (!rows[0]) return null;
+    const user = mapUserRow(rows[0]);
+    sessions.set(sid, { user, expiresAt: new Date(rows[0].expires_at).getTime() });
+    return user;
+  } catch {
+    return null;
+  }
 }
 
-function destroySession(sid) {
-  if (sid) sessions.delete(sid);
+async function destroySession(sid) {
+  if (!sid) return;
+  sessions.delete(sid);
+  try {
+    await ensureSessionTable();
+    await query('DELETE FROM user_sessions WHERE session_id = ?', [sid]);
+  } catch {
+    // ignore cleanup error
+  }
 }
 
 async function login({ email, password }) {
@@ -64,7 +125,7 @@ async function login({ email, password }) {
   }
 
   const user = mapUserRow(found);
-  const sid = createSession(user);
+  const sid = await createSession(user);
   return { user, sid };
 }
 
@@ -111,7 +172,7 @@ async function register({ nama, email, password, noWa, role, peran, kotaAsal }) 
     asal: kotaAsal ? String(kotaAsal).trim() : 'Yogyakarta'
   };
 
-  const sid = createSession(user);
+  const sid = await createSession(user);
   return { user, sid };
 }
 

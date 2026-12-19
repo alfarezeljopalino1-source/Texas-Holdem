@@ -8,7 +8,16 @@ const initialized = ref(false);
 
 export function useAuth() {
   const isAuthenticated = computed(() => Boolean(user.value));
-  const isAdmin = computed(() => (user.value?.role || user.value?.peran) === 'Admin');
+  const role = computed(() => user.value?.role || user.value?.peran || '');
+  const isAdmin = computed(() => role.value === 'Admin');
+  const isMitra = computed(() => role.value === 'Mitra UMKM');
+  const isWisatawan = computed(() => role.value === 'Wisatawan');
+  const dashboardPath = computed(() => {
+    if (isAdmin.value) return '/admin';
+    if (isMitra.value) return '/mitra/dashboard';
+    if (isAuthenticated.value) return '/paspor';
+    return '/login';
+  });
 
   async function refreshAuth(force = false) {
     if (initialized.value && !force) return user.value;
@@ -59,7 +68,11 @@ export function useAuth() {
     loading,
     initialized,
     isAuthenticated,
+    role,
     isAdmin,
+    isMitra,
+    isWisatawan,
+    dashboardPath,
     refreshAuth,
     login,
     register,

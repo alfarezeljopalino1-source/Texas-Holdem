@@ -1,7 +1,11 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowRight } from 'lucide-vue-next';
+import { useI18n } from '../composables/useI18n';
+import { onImgError } from '../utils/format';
+
+const { t, isEn } = useI18n();
 
 const props = defineProps({
   meta: {
@@ -12,48 +16,77 @@ const props = defineProps({
 
 const router = useRouter();
 
-const slides = [
-  {
-    id: 'merapi',
-    eyebrow: 'GUNUNG MERAPI & KALIURANG · SLEMAN',
-    titlePrefix: 'Fajar di Kaki',
-    titleItalic: 'Gunung Merapi',
-    lead: 'Menyusuri lanskap vulkanik Kaliurang, arsip budaya Museum Ullen Sentalu, Obelix Village, hingga kopi arabika yang diseduh langsung warga lereng.',
-    image: '/assets/images/wisata-merapi.jpg',
-    location: 'Kaliurang, Sleman · 06.00 WIB',
-    shortLabel: 'Gunung Merapi'
-  },
-  {
-    id: 'prambanan',
-    eyebrow: 'PRAMBANAN & OBELIX HILLS · SLEMAN',
-    titlePrefix: 'Siluet Agung',
-    titleItalic: 'Candi Prambanan',
-    lead: 'Dari kemegahan batu andesit Candi Prambanan dan Tebing Breksi menuju senja modern di Obelix Hills bersama warung kuliner lokal Ring-1.',
-    image: '/assets/images/wisata-prambanan.jpg',
-    location: 'Prambanan, Sleman · 16.45 WIB',
-    shortLabel: 'Prambanan & Obelix Hills'
-  },
-  {
-    id: 'mangunan',
-    eyebrow: 'HUTAN PINUS MANGUNAN · BANTUL',
-    titlePrefix: 'Kabut Pagi',
-    titleItalic: 'Perbukitan Mangunan',
-    lead: 'Menyatu bersama teduhnya hutan pinus Imogiri, sentra gerabah Kasongan, Gumuk Pasir Parangkusumo, dan panorama laut selatan.',
-    image: '/assets/images/wisata-pinus.jpg',
-    location: 'Mangunan, Bantul · 07.15 WIB',
-    shortLabel: 'Hutan Pinus Mangunan'
-  },
-  {
-    id: 'obelix-seaview',
-    eyebrow: 'OBELIX SEA VIEW & PANTAI SELATAN · DIY',
-    titlePrefix: 'Senja Samudra',
-    titleItalic: 'Obelix Sea View',
-    lead: 'Menikmati panorama lepas Samudra Hindia dari tebing Obelix Sea View, HeHa Ocean View, dan gugusan pantai pasir putih Gunungkidul.',
-    image: '/assets/images/wisata-obelix-seaview.jpg',
-    location: 'Tebing Selatan DIY · 17.00 WIB',
-    shortLabel: 'Obelix Sea View'
-  }
-];
+const slides = computed(() =>
+  isEn.value
+    ? [
+        {
+          id: 'merapi',
+          titlePrefix: 'Dawn at the Foot of',
+          titleItalic: 'Mount Merapi',
+          lead: 'Explore Kaliurang volcanic ridges, Ullen Sentalu cultural archives, Obelix Village, and hillside Arabica coffee brewed by slope growers.',
+          image: '/assets/images/wisata-merapi.jpg',
+          shortLabel: 'Mount Merapi'
+        },
+        {
+          id: 'prambanan',
+          titlePrefix: 'Majestic Silhouette of',
+          titleItalic: 'Prambanan Temple',
+          lead: 'From ancient stone sanctuaries at Prambanan and Breksi Cliff to panoramic dusk at Obelix Hills beside Ring-1 local eateries.',
+          image: '/assets/images/wisata-prambanan.jpg',
+          shortLabel: 'Prambanan & Obelix Hills'
+        },
+        {
+          id: 'mangunan',
+          titlePrefix: 'Morning Mist in',
+          titleItalic: 'Mangunan Hills',
+          lead: 'Wander through cool Imogiri pine canopies, Kasongan terracotta workshops, Parangkusumo Sand Dunes, and southern sea cliffs.',
+          image: '/assets/images/wisata-pinus.jpg',
+          shortLabel: 'Mangunan Pine Forest'
+        },
+        {
+          id: 'obelix-seaview',
+          titlePrefix: 'Ocean Dusk at',
+          titleItalic: 'Obelix Sea View',
+          lead: 'Take in sweeping Indian Ocean horizons from Obelix Sea View, HeHa Ocean View, and Gunungkidul white-sand coves.',
+          image: '/assets/images/wisata-obelix-seaview.jpg',
+          shortLabel: 'Obelix Sea View'
+        }
+      ]
+    : [
+        {
+          id: 'merapi',
+          titlePrefix: 'Fajar di Kaki',
+          titleItalic: 'Gunung Merapi',
+          lead: 'Menyusuri lanskap vulkanik Kaliurang, arsip budaya Museum Ullen Sentalu, Obelix Village, hingga kopi arabika yang diseduh langsung warga lereng.',
+          image: '/assets/images/wisata-merapi.jpg',
+          shortLabel: 'Gunung Merapi'
+        },
+        {
+          id: 'prambanan',
+          titlePrefix: 'Siluet Agung',
+          titleItalic: 'Candi Prambanan',
+          lead: 'Dari kemegahan batu andesit Candi Prambanan dan Tebing Breksi menuju senja modern di Obelix Hills bersama warung kuliner lokal Ring-1.',
+          image: '/assets/images/wisata-prambanan.jpg',
+          shortLabel: 'Prambanan & Obelix Hills'
+        },
+        {
+          id: 'mangunan',
+          titlePrefix: 'Kabut Pagi',
+          titleItalic: 'Perbukitan Mangunan',
+          lead: 'Menyatu bersama teduhnya hutan pinus Imogiri, sentra gerabah Kasongan, Gumuk Pasir Parangkusumo, dan panorama laut selatan.',
+          image: '/assets/images/wisata-pinus.jpg',
+          shortLabel: 'Hutan Pinus Mangunan'
+        },
+        {
+          id: 'obelix-seaview',
+          titlePrefix: 'Senja Samudra',
+          titleItalic: 'Obelix Sea View',
+          lead: 'Menikmati panorama lepas Samudra Hindia dari tebing Obelix Sea View, HeHa Ocean View, dan gugusan pantai pasir putih Gunungkidul.',
+          image: '/assets/images/wisata-obelix-seaview.jpg',
+          shortLabel: 'Obelix Sea View'
+        }
+      ]
+);
 
 const activeIndex = ref(0);
 const selectedKabupaten = ref('Semua');
@@ -65,7 +98,7 @@ let timer = null;
 function startAutoplay() {
   stopAutoplay();
   timer = window.setInterval(() => {
-    activeIndex.value = (activeIndex.value + 1) % slides.length;
+    activeIndex.value = (activeIndex.value + 1) % slides.value.length;
   }, 6500);
 }
 
@@ -110,7 +143,7 @@ onUnmounted(() => {
         class="hero-slide"
         :class="{ 'is-active': idx === activeIndex }"
       >
-        <img :src="slide.image" :alt="slide.shortLabel" class="hero-slide__img" />
+        <img :src="slide.image" :alt="slide.shortLabel" class="hero-slide__img" @error="onImgError($event, '/assets/images/hero-jogja.jpg')" />
       </div>
     </div>
 
@@ -131,10 +164,10 @@ onUnmounted(() => {
       <!-- Floating Filter Dock -->
       <form class="filter-dock" @submit.prevent="submitFilter" aria-label="Filter cepat perjalanan">
         <label class="filter-dock__field">
-          <span class="filter-dock__label">Kabupaten / Kota</span>
+          <span class="filter-dock__label">{{ t('hero.regency') }}</span>
           <select v-model="selectedKabupaten" class="filter-dock__select">
-            <option value="Semua">Seluruh 5 Wilayah DIY</option>
-            <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+            <option value="Semua">{{ t('hero.allRegencies') }}</option>
+            <option value="Kota Yogyakarta">{{ isEn ? 'Yogyakarta City' : 'Kota Yogyakarta' }}</option>
             <option value="Sleman">Sleman</option>
             <option value="Bantul">Bantul</option>
             <option value="Gunungkidul">Gunungkidul</option>
@@ -143,37 +176,37 @@ onUnmounted(() => {
         </label>
 
         <label class="filter-dock__field">
-          <span class="filter-dock__label">Vibe / Waktu Terbaik</span>
+          <span class="filter-dock__label">{{ t('hero.vibeTime') }}</span>
           <select v-model="selectedVibeWaktu" class="filter-dock__select">
-            <option value="Semua">Semua Suasana &amp; Waktu</option>
-            <optgroup label="Berdasarkan Vibe">
-              <option value="vibe:Budaya">Vibe: Budaya &amp; Sejarah</option>
-              <option value="vibe:Kuliner">Vibe: Kuliner Lokal</option>
-              <option value="vibe:Alam">Vibe: Alam &amp; Lanskap</option>
-              <option value="vibe:Hidden Gem">Vibe: Hidden Gem</option>
+            <option value="Semua">{{ t('hero.allVibeTime') }}</option>
+            <optgroup :label="isEn ? 'By Vibe' : 'Berdasarkan Vibe'">
+              <option value="vibe:Budaya">{{ isEn ? 'Culture & History' : 'Budaya & Sejarah' }}</option>
+              <option value="vibe:Kuliner">{{ isEn ? 'Local Culinary' : 'Kuliner Lokal' }}</option>
+              <option value="vibe:Alam">{{ isEn ? 'Nature & Landscape' : 'Alam & Lanskap' }}</option>
+              <option value="vibe:Hidden Gem">Hidden Gem</option>
             </optgroup>
-            <optgroup label="Berdasarkan Waktu Terbaik">
-              <option value="waktu:Pagi/Sunrise">Waktu: Pagi / Sunrise</option>
-              <option value="waktu:Siang">Waktu: Siang Hari</option>
-              <option value="waktu:Sunset">Waktu: Sore / Sunset</option>
-              <option value="waktu:Malam">Waktu: Suasana Malam</option>
+            <optgroup :label="isEn ? 'By Best Time' : 'Berdasarkan Waktu Terbaik'">
+              <option value="waktu:Pagi/Sunrise">{{ isEn ? 'Morning / Sunrise' : 'Pagi / Sunrise' }}</option>
+              <option value="waktu:Siang">{{ isEn ? 'Midday' : 'Siang Hari' }}</option>
+              <option value="waktu:Sunset">{{ isEn ? 'Afternoon / Sunset' : 'Sore / Sunset' }}</option>
+              <option value="waktu:Malam">{{ isEn ? 'Evening / Night' : 'Suasana Malam' }}</option>
             </optgroup>
           </select>
         </label>
 
         <label class="filter-dock__field">
-          <span class="filter-dock__label">Budget Tiket</span>
+          <span class="filter-dock__label">{{ t('hero.budget') }}</span>
           <select v-model="selectedBudget" class="filter-dock__select">
-            <option value="semua">Semua Rentang Harga</option>
-            <option value="gratis">Gratis (Rp0)</option>
-            <option value="hemat">Hemat (≤ Rp20.000)</option>
-            <option value="menengah">Menengah (Rp21rb–50rb)</option>
-            <option value="eksklusif">Eksklusif (&gt; Rp50.000)</option>
+            <option value="semua">{{ t('hero.allBudget') }}</option>
+            <option value="gratis">{{ t('hero.free') }}</option>
+            <option value="hemat">{{ t('hero.hemat') }}</option>
+            <option value="menengah">{{ t('hero.menengah') }}</option>
+            <option value="eksklusif">{{ t('hero.eksklusif') }}</option>
           </select>
         </label>
 
         <button type="submit" class="btn btn--primary filter-dock__cta">
-          Jelajahi
+          {{ t('hero.exploreCta') }}
           <ArrowRight :size="17" />
         </button>
       </form>

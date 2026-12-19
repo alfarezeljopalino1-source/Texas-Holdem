@@ -13,9 +13,39 @@
     color: #111c24 !important;
   }
 
+  body.has-printable-pass #th-app {
+    display: none !important;
+  }
+
+  .printable-pass-modal {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .printable-pass-modal .pkt-modal-panel,
+  .printable-pass-modal .drawer-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .printable-pass-modal .pkt-modal__body,
+  .printable-pass-modal .drawer-panel__body {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
   .site-nav,
   .site-footer,
-  .drawer-backdrop,
+  .drawer-backdrop:not(.printable-pass-modal),
   .no-print,
   .paket-catalog-col,
   .section-header,

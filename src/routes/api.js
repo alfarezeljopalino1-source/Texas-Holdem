@@ -86,11 +86,14 @@ router.post(
   })
 );
 
-router.post('/auth/logout', (req, res) => {
-  authService.destroySession(req.sessionId);
-  res.setHeader('Set-Cookie', 'th_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
-  res.json({ message: 'Anda telah keluar.' });
-});
+router.post(
+  '/auth/logout',
+  asyncHandler(async (req, res) => {
+    await authService.destroySession(req.sessionId);
+    res.setHeader('Set-Cookie', 'th_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    res.json({ message: 'Anda telah keluar.' });
+  })
+);
 
 // --- PUBLIC CATALOG & CORRIDOR ROUTES ---
 router.get(
@@ -122,9 +125,48 @@ router.post(
   asyncHandler(async (req, res) => {
     const created = await umkmService.registerUmkm(req.body, req.user);
     res.status(201).json({
-      message: 'Pendaftaran mitra UMKM berhasil disimpan ke database! Profil gerai langsung tayang di katalog & peta.',
+      message: 'Pendaftaran mitra UMKM berhasil! Profil gerai langsung aktif di katalog & peta.',
       data: created
     });
+  })
+);
+
+// --- MITRA UMKM WORKSPACE ROUTES ---
+router.get(
+  '/mitra/overview',
+  requireRole('Mitra UMKM', 'Admin'),
+  asyncHandler(async (req, res) => {
+    const [myUmkm, allBookings] = await Promise.all([
+      umkmService.listUmkmByOwner(req.user.id),
+      bookingService.listBookings()
+    ]);
+
+    const kabSet = new Set(myUmkm.map((u) => u.kabupaten));
+    const relatedBookings = allBookings.filter((b) => kabSet.has(b.kabupaten));
+
+    res.json({
+      stats: {
+        totalGerai: myUmkm.length,
+        verifiedGerai: myUmkm.filter((u) => u.status === 'verified').length,
+        pendingGerai: myUmkm.filter((u) => u.status === 'pending').length,
+        avgDiskon:
+          myUmkm.length > 0
+            ? Math.round(myUmkm.reduce((acc, u) => acc + Number(u.diskonPersen || 15), 0) / myUmkm.length)
+            : 0,
+        relatedBookingsCount: relatedBookings.length
+      },
+      umkm: myUmkm,
+      relatedBookings: relatedBookings.slice(0, 8)
+    });
+  })
+);
+
+router.patch(
+  '/mitra/umkm/:id',
+  requireRole('Mitra UMKM', 'Admin'),
+  asyncHandler(async (req, res) => {
+    const updated = await umkmService.updateUmkmByOwner(req.params.id, req.body, req.user);
+    res.json({ message: 'Profil gerai UMKM berhasil diperbarui.', data: updated });
   })
 );
 
@@ -157,6 +199,15 @@ router.get(
   asyncHandler(async (req, res) => {
     const data = await guideService.listGuides(req.query);
     res.json(data);
+  })
+);
+
+router.get(
+  '/bookings/track',
+  asyncHandler(async (req, res) => {
+    const code = req.query.code || req.query.kode || '';
+    const record = await bookingService.findBookingByCode(code);
+    res.json({ data: record });
   })
 );
 

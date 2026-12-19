@@ -1,48 +1,117 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { ArrowRight } from 'lucide-vue-next';
+import { ArrowRight, MapPin, Tag, Compass, Ticket, Banknote, Utensils } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
-import { formatRupiahStrict } from '../utils/format';
+import { formatRupiahStrict, onImgError } from '../utils/format';
+import { useI18n } from '../composables/useI18n';
 import HeroSlider from '../components/HeroSlider.vue';
 import EditorialStatement from '../components/EditorialStatement.vue';
 import DestinationCard from '../components/DestinationCard.vue';
-import UmkmCard from '../components/UmkmCard.vue';
 import GuideCard from '../components/GuideCard.vue';
-import LeafletMap from '../components/LeafletMap.vue';
+import WaveDivider from '../components/WaveDivider.vue';
+import PackageBookingModal from '../components/PackageBookingModal.vue';
 
-const router = useRouter();
+const { t, isEn, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
 const meta = ref({
-  totalDestinasi: 52,
-  totalUmkm: 55,
-  totalKoridor: 6,
+  totalDestinasi: 57,
+  totalUmkm: 59,
+  totalKoridor: 8,
   totalGuide: 6,
   kabupaten: [
-    { nama: 'Kota Yogyakarta', totalDestinasi: 11 },
-    { nama: 'Sleman', totalDestinasi: 12 },
+    { nama: 'Kota Yogyakarta', totalDestinasi: 13 },
+    { nama: 'Sleman', totalDestinasi: 13 },
     { nama: 'Bantul', totalDestinasi: 10 },
-    { nama: 'Gunungkidul', totalDestinasi: 10 },
+    { nama: 'Gunungkidul', totalDestinasi: 12 },
     { nama: 'Kulon Progo', totalDestinasi: 9 }
   ]
 });
 const featuredDestinasi = ref([]);
 const paketKoridor = ref([]);
-const spotlightUmkm = ref([]);
+const allGuides = ref([]);
 const guides = ref([]);
-const activeKoridorIndex = ref(0);
 const loading = ref(true);
+const activeModalPaket = ref(null);
+const modalOpen = ref(false);
 
-const activePaket = computed(() => paketKoridor.value[activeKoridorIndex.value] || null);
+const localizedPaketList = computed(() => paketKoridor.value.map((p) => localizePaket(p)));
+const localizedGuides = computed(() => guides.value.map((g) => localizeGuide(g)));
+const workflowSteps = computed(() => [
+  {
+    num: '01',
+    icon: Compass,
+    title: t('home.step1Title'),
+    desc: t('home.step1Desc')
+  },
+  {
+    num: '02',
+    icon: Ticket,
+    title: t('home.step2Title'),
+    desc: t('home.step2Desc')
+  },
+  {
+    num: '03',
+    icon: Banknote,
+    title: t('home.step3Title'),
+    desc: t('home.step3Desc')
+  },
+  {
+    num: '04',
+    icon: Utensils,
+    title: t('home.step4Title'),
+    desc: t('home.step4Desc')
+  }
+]);
+
+function openPaketModal(pkt) {
+  const raw = paketKoridor.value.find((item) => item.id === pkt.id) || pkt;
+  activeModalPaket.value = raw;
+  modalOpen.value = true;
+}
+
+function durationHeadline(pkt) {
+  if (pkt.durasiTipe === 'half-day') {
+    return isEn.value ? 'HALF DAY' : 'HALF DAY';
+  }
+  return isEn.value ? '1 DAY' : '1 HARI';
+}
+
+function polaroidStops(pkt) {
+  const stops = Array.isArray(pkt.stops) ? pkt.stops : [];
+  const fallbacks = ['/assets/images/wisata-prambanan.jpg', '/assets/images/wisata-keraton.jpg'];
+  const unique = [];
+  const seen = new Set();
+
+  for (const s of stops) {
+    if (s.gambar && s.gambar !== pkt.gambar && !seen.has(s.gambar)) {
+      seen.add(s.gambar);
+      unique.push(s.gambar);
+    }
+  }
+  for (const s of stops) {
+    if (unique.length >= 2) break;
+    if (s.gambar && !seen.has(s.gambar)) {
+      seen.add(s.gambar);
+      unique.push(s.gambar);
+    }
+  }
+  for (const fb of fallbacks) {
+    if (unique.length >= 2) break;
+    if (!seen.has(fb)) {
+      seen.add(fb);
+      unique.push(fb);
+    }
+  }
+  return [unique[0], unique[1]];
+}
 
 async function loadHomeData() {
   loading.value = true;
   try {
-    const [metaRes, wisataRes, paketRes, umkmRes, guideRes] = await Promise.all([
+    const [metaRes, wisataRes, paketRes, guideRes] = await Promise.all([
       apiRequest('/api/meta'),
       apiRequest('/api/wisata?featured=1'),
       apiRequest('/api/koridor'),
-      apiRequest('/api/umkm'),
       apiRequest('/api/guides')
     ]);
     meta.value = metaRes;
@@ -64,33 +133,13 @@ async function loadHomeData() {
     });
     featuredDestinasi.value = sortedFeatured.slice(0, 9);
     paketKoridor.value = paketRes;
-    // Curate 6 diverse UMKM across kabupaten
-    const seenKab = new Set();
-    const picked = [];
-    for (const u of umkmRes) {
-      if (!seenKab.has(u.kabupaten) || picked.length < 6) {
-        if (!seenKab.has(u.kabupaten)) {
-          seenKab.add(u.kabupaten);
-          picked.push(u);
-        }
-      }
-      if (picked.length === 6) break;
-    }
-    for (const u of umkmRes) {
-      if (picked.length >= 6) break;
-      if (!picked.some((p) => p.id === u.id)) picked.push(u);
-    }
-    spotlightUmkm.value = picked;
+    allGuides.value = guideRes;
     guides.value = guideRes.slice(0, 3);
   } catch (err) {
     console.error('Gagal memuat data beranda:', err);
   } finally {
     loading.value = false;
   }
-}
-
-function openWisataFromMap(wisataId) {
-  router.push(`/destinasi/${wisataId}`);
 }
 
 onMounted(loadHomeData);
@@ -107,8 +156,8 @@ onMounted(loadHomeData);
         <div v-for="loop in 2" :key="loop" class="marquee__group" :aria-hidden="loop === 2">
           <template v-for="kab in meta.kabupaten" :key="`${loop}-${kab.nama}`">
             <span class="marquee__item">
-              <span>{{ kab.nama }}</span>
-              <span class="marquee__count">{{ kab.totalDestinasi }} Destinasi</span>
+              <span>{{ localizeRegion(kab.nama) }}</span>
+              <span class="marquee__count">{{ kab.totalDestinasi }} {{ t('home.destinationsCountLabel') }}</span>
             </span>
             <span class="marquee__dot" aria-hidden="true"></span>
           </template>
@@ -116,28 +165,30 @@ onMounted(loadHomeData);
       </div>
     </div>
 
-    <!-- Seamless Giant Typography Editorial Statement (NO box/card contrast) -->
+    <!-- Seamless Giant Typography Editorial Statement -->
     <EditorialStatement />
+
+    <!-- Tapered Brush Divider (Statement -> Featured Destinations) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" />
 
     <!-- Curated Featured Destinations Across 5 Kabupaten DIY -->
     <section class="section-pad--tight">
       <div class="container">
         <div class="section-header" v-reveal>
           <div>
-            <h2 class="section-header__title">Destinasi Unggulan Lintas Wilayah</h2>
+            <h2 class="section-header__title">{{ t('home.featuredTitle') }}</h2>
             <p class="section-header__desc">
-              Dipilih dari {{ meta.totalDestinasi }} titik nyata di Kota Yogyakarta, Sleman, Bantul,
-              Gunungkidul, dan Kulon Progo—lengkap dengan status buka otomatis dan UMKM Ring-1.
+              {{ t('home.featuredDesc') }}
             </p>
           </div>
           <RouterLink to="/beranda" class="btn btn--outline">
-            Lihat Semua {{ meta.totalDestinasi }} Destinasi
+            {{ t('home.viewAllDest') }} ({{ meta.totalDestinasi }})
             <ArrowRight :size="16" />
           </RouterLink>
         </div>
 
         <div v-if="loading" class="grid-3">
-          <div v-for="n in 6" :key="n" class="dest-card" style="height: 360px; opacity: 0.45;"></div>
+          <div v-for="n in 6" :key="n" class="dest-card skeleton-box" style="height: 360px;"></div>
         </div>
 
         <div v-else class="grid-3">
@@ -151,137 +202,213 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <!-- 6 Paket Koridor Satu Arah + Interactive Polyline Map Preview -->
-    <section class="section-pad section-surface-linen">
-      <div class="container">
+    <!-- Tapered Brush Divider (Featured Destinations -> Tour Packages Linen) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory-deep)" />
+
+    <!-- Photo-Driven Tour Package Cards Showcase (Polaroid Collage + Torn Paper Label) -->
+    <section id="paket-wisata" class="section-pad section-surface-linen paket-showcase-section">
+      <!-- Subtle Atmospheric Prambanan Photo Backdrop -->
+      <div class="paket-showcase-backdrop" aria-hidden="true">
+        <img
+          src="/assets/images/wisata-prambanan.jpg"
+          alt=""
+          class="paket-showcase-backdrop__img"
+          loading="lazy"
+        />
+        <div class="paket-showcase-backdrop__veil"></div>
+      </div>
+
+      <div class="container" style="position: relative; z-index: 2;">
         <div class="section-header" v-reveal>
           <div>
-            <h2 class="section-header__title">6 Rute Wisata Satu Arah di Yogyakarta</h2>
+            <h2 class="section-header__title">{{ t('home.corridorTitle') }}</h2>
             <p class="section-header__desc">
-              Setiap koridor merangkai 4 pemberhentian berurutan dari fajar hingga senja,
-              dilengkapi kalkulator budget real-time dan e-kupon diskon UMKM Ring-1.
+              {{ t('home.corridorDesc') }}
             </p>
           </div>
-          <RouterLink to="/paket" class="btn btn--primary">
-            Buka Kalkulator &amp; Reservasi
+          <RouterLink to="/paket" class="btn btn--outline">
+            {{ isEn ? 'Compare Map & Table' : 'Bandingkan & Peta Paket' }}
             <ArrowRight :size="16" />
           </RouterLink>
         </div>
 
-        <div v-if="paketKoridor.length > 0" class="corridor-showcase" v-reveal>
-          <div class="corridor-tabs" role="tablist" aria-label="Pilih koridor perjalanan">
-            <button
-              v-for="(pkt, idx) in paketKoridor"
-              :key="pkt.id"
-              type="button"
-              role="tab"
-              :aria-selected="idx === activeKoridorIndex"
-              class="corridor-tab"
-              :class="{ 'is-active': idx === activeKoridorIndex }"
-              @click="activeKoridorIndex = idx"
-            >
-              <div class="corridor-tab__top">
-                <span class="corridor-tab__name">{{ pkt.nama }}</span>
-                <span class="mono" style="font-size: 0.85rem; font-weight: 700;">
-                  {{ formatRupiahStrict(pkt.harga) }}/org
-                </span>
-              </div>
-              <div class="corridor-tab__meta">
-                {{ pkt.kabupaten }} · {{ pkt.durasi }} · {{ pkt.diskonLabel }}
-              </div>
-            </button>
-          </div>
+        <div v-if="loading" class="paket-photo-grid">
+          <div v-for="n in 6" :key="n" class="paket-photo-card skeleton-box" style="height: 320px;"></div>
+        </div>
 
-          <div v-if="activePaket" class="corridor-preview-card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
-              <div>
-                <span class="badge badge--terracotta">{{ activePaket.kabupaten }}</span>
-                <h3 style="font-size: 1.55rem; margin-top: 0.45rem;">{{ activePaket.nama }}</h3>
-                <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-top: 0.25rem;">
-                  {{ activePaket.ringkasan }}
-                </p>
-              </div>
-              <RouterLink
-                :to="{ path: '/paket', query: { id: activePaket.id } }"
-                class="btn btn--teal btn--sm"
-              >
-                Pilih Paket Ini
-                <ArrowRight :size="15" />
-              </RouterLink>
+        <div v-else class="paket-photo-grid" v-reveal>
+          <button
+            v-for="pkt in localizedPaketList"
+            :key="pkt.id"
+            type="button"
+            class="paket-photo-card"
+            :aria-label="pkt.nama"
+            @click="openPaketModal(pkt)"
+          >
+            <!-- Top Center Brand Crest Medallion -->
+            <div class="paket-photo-card__crest" aria-hidden="true">
+              <img src="/assets/images/logo.svg" alt="" />
             </div>
 
-            <div style="height: 310px;">
-              <LeafletMap
-                :corridor-stops="activePaket.stops"
-                height="310px"
-                @select-wisata="openWisataFromMap"
+            <!-- Hero Photo + Hover Reveal CTA -->
+            <div class="paket-photo-card__media">
+              <img
+                :src="pkt.gambar"
+                :alt="pkt.nama"
+                class="paket-photo-card__img"
+                loading="lazy"
+                @error="onImgError($event, '/assets/images/wisata-prambanan.jpg')"
               />
+              <div class="paket-photo-card__scrim"></div>
+
+              <span class="paket-photo-card__region-pill">
+                <MapPin :size="12" />
+                {{ pkt.kabupaten }}
+              </span>
+
+              <div class="paket-photo-card__hover-cta">
+                <span>{{ isEn ? 'View Details & Book' : 'Lihat Rincian & Pesan' }}</span>
+                <ArrowRight :size="16" />
+              </div>
             </div>
 
-            <div class="corridor-stops-strip">
-              <div v-for="stop in activePaket.stops" :key="stop.urutan" class="corridor-stop-pill">
-                <span class="mono" style="color: var(--accent-terracotta); font-weight: 700;">
-                  0{{ stop.urutan }} · {{ stop.waktuSlot }}
+            <!-- Torn Paper Organic Bottom Strip + Tilted Stop Polaroids -->
+            <div class="paket-photo-card__paper">
+              <svg
+                class="paket-photo-card__tear"
+                viewBox="0 0 400 18"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M0 10 Q16 3 34 9 T70 8 T108 11 T146 6 T186 10 T224 7 T264 11 T302 6 T342 10 T378 7 L400 9 L400 18 L0 18 Z"
+                  fill="#FFFFFF"
+                />
+              </svg>
+
+              <!-- 2 Tilted Mini Polaroids from Route Stops -->
+              <div class="paket-photo-card__polaroids" aria-hidden="true">
+                <div class="paket-polaroid paket-polaroid--back">
+                  <img
+                    :src="polaroidStops(pkt)[1]"
+                    alt=""
+                    loading="lazy"
+                    @error="onImgError($event, '/assets/images/wisata-keraton.jpg')"
+                  />
+                </div>
+                <div class="paket-polaroid paket-polaroid--front">
+                  <img
+                    :src="polaroidStops(pkt)[0]"
+                    alt=""
+                    loading="lazy"
+                    @error="onImgError($event, '/assets/images/wisata-prambanan.jpg')"
+                  />
+                </div>
+              </div>
+
+              <!-- Bold Package Banner Typography -->
+              <div class="paket-photo-card__label-row">
+                <span class="paket-photo-card__paket-word">{{ isEn ? 'TOUR' : 'PAKET' }}</span>
+                <div class="paket-photo-card__duration-stack">
+                  <strong>{{ durationHeadline(pkt) }}</strong>
+                  <span>{{ isEn ? 'PACKAGE' : 'WISATA' }}</span>
+                </div>
+              </div>
+
+              <h3 class="paket-photo-card__title">{{ pkt.nama }}</h3>
+
+              <div class="paket-photo-card__footer">
+                <span class="mono paket-photo-card__price">
+                  {{ formatRupiahStrict(pkt.harga) }}<span>/{{ isEn ? 'pax' : 'org' }}</span>
                 </span>
-                <strong>{{ stop.namaWisata }}</strong>
-                <span class="mono" style="color: var(--ink-muted); font-size: 0.72rem;">
-                  {{ stop.jamLabel }}
+                <span class="paket-photo-card__coupon">
+                  <Tag :size="11" />
+                  {{ pkt.diskonLabel }}
                 </span>
               </div>
             </div>
-          </div>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Ring-1 Verified UMKM Spotlight -->
+    <!-- Tapered Brush Divider (Tour Packages Linen -> UMKM Ivory) -->
+    <WaveDivider top-bg="var(--bg-ivory-deep)" bottom-bg="var(--bg-ivory)" :flip="true" />
+
+    <!-- How Corridor Packages & On-Site E-Coupons Work -->
     <section class="section-pad">
       <div class="container">
         <div class="section-header" v-reveal>
           <div>
-            <h2 class="section-header__title">Warung, Perajin &amp; Oleh-Oleh Asli Warga</h2>
+            <h2 class="section-header__title">{{ t('home.workflowTitle') }}</h2>
             <p class="section-header__desc">
-              Dukung langsung pelaku usaha kecil di sekitar objek wisata dengan potongan e-kupon
-              tanpa biaya admin payment gateway.
+              {{ t('home.workflowDesc') }}
             </p>
           </div>
           <RouterLink to="/daftar-mitra" class="btn btn--outline">
-            Daftarkan Gerai UMKM Anda
+            {{ t('home.registerUmkmCta') }}
             <ArrowRight :size="16" />
           </RouterLink>
         </div>
 
-        <div class="grid-3">
-          <UmkmCard
-            v-for="(u, idx) in spotlightUmkm"
-            :key="u.id"
-            v-reveal="(idx % 3) * 80"
-            :umkm="u"
-          />
+        <div class="grid-4 workflow-grid" v-reveal>
+          <article v-for="step in workflowSteps" :key="step.num" class="workflow-card">
+            <div class="workflow-card__top">
+              <span class="mono workflow-card__num">{{ step.num }}</span>
+              <span class="workflow-card__icon" aria-hidden="true">
+                <component :is="step.icon" :size="18" />
+              </span>
+            </div>
+            <h3 class="workflow-card__title">{{ step.title }}</h3>
+            <p class="workflow-card__desc">{{ step.desc }}</p>
+          </article>
+        </div>
+
+        <div class="region-links-bar" v-reveal>
+          <div class="region-links-bar__label mono">
+            {{ t('home.regionStripLabel') }}
+          </div>
+          <div class="region-links-bar__pills">
+            <RouterLink
+              v-for="kab in meta.kabupaten"
+              :key="kab.nama"
+              :to="{ path: '/beranda', query: { kabupaten: kab.nama } }"
+              class="region-pill"
+            >
+              <span>{{ localizeRegion(kab.nama) }}</span>
+              <span class="mono region-pill__count">{{ kab.totalDestinasi }}</span>
+            </RouterLink>
+            <RouterLink to="/beranda?tab=umkm" class="region-pill region-pill--accent">
+              <span>{{ t('home.directoryLink') }} ({{ meta.totalUmkm }})</span>
+              <ArrowRight :size="13" />
+            </RouterLink>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- Tapered Brush Divider (UMKM -> Local Guides) -->
+    <WaveDivider top-bg="var(--bg-ivory)" bottom-bg="var(--bg-ivory)" :flip="true" />
 
     <!-- Local Tour Guides Editorial Section -->
     <section class="section-pad--tight">
       <div class="container">
         <div class="section-header" v-reveal>
           <div>
-            <h2 class="section-header__title">Rekomendasi Otomatis per Koridor</h2>
+            <h2 class="section-header__title">{{ t('home.guidesTitle') }}</h2>
             <p class="section-header__desc">
-              Setiap halaman destinasi dan koridor secara otomatis mencocokkan pemandu spesialis
-              wilayah dengan pesan WhatsApp yang telah terisi konteks rute Anda.
+              {{ t('home.guidesDesc') }}
             </p>
           </div>
           <RouterLink to="/paket" class="btn btn--outline">
-            Lihat 6 Pemandu Koridor
+            {{ t('home.viewGuidesCta') }}
             <ArrowRight :size="16" />
           </RouterLink>
         </div>
 
         <div class="grid-3">
           <GuideCard
-            v-for="(g, idx) in guides"
+            v-for="(g, idx) in localizedGuides"
             :key="g.id"
             v-reveal="idx * 90"
             :guide="g"
@@ -289,5 +416,11 @@ onMounted(loadHomeData);
         </div>
       </div>
     </section>
+
+    <PackageBookingModal
+      v-model="modalOpen"
+      :paket="activeModalPaket"
+      :guides="allGuides"
+    />
   </div>
 </template>

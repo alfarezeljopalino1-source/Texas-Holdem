@@ -15,6 +15,22 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scrollbar-color: rgba(17, 28, 36, 0.25) transparent;
+}
+
+::selection {
+  background-color: var(--accent-terracotta-soft);
+  color: var(--ink-slate);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--accent-terracotta);
+}
+
+a {
+  text-underline-offset: 0.22em;
 }
 
 body {
@@ -111,8 +127,6 @@ p {
 
 .section-surface-linen {
   background-color: var(--bg-ivory-deep);
-  border-top: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
 }
 
 .section-surface-slate {
@@ -190,11 +204,37 @@ p {
 
   .marquee__track,
   .hero-slide__img,
-  .hero-progress__fill {
+  .hero-progress__fill,
+  .skeleton-box {
     animation: none !important;
   }
 
   * {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Loading Skeleton & Visible Focus */
+.skeleton-box {
+  background: linear-gradient(90deg, var(--bg-ivory-deep) 25%, #f5f2eb 50%, var(--bg-ivory-deep) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s infinite linear;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-terracotta);
+  outline-offset: 2px;
 }
