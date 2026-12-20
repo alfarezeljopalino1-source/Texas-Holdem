@@ -578,6 +578,9 @@ onMounted(loadData);
                   </span>
                   <strong>{{ stop.namaWisata }}</strong>
                   <span class="mono" style="font-size: 0.7rem; color: var(--ink-muted);">{{ stop.jamLabel }}</span>
+                  <span v-if="stop.umkmList && stop.umkmList.length > 0" style="display: block; font-size: 0.7rem; color: var(--accent-teal); font-weight: 600; margin-top: 0.15rem;">
+                    {{ stop.umkmList.length }} UMKM tersedia
+                  </span>
                 </RouterLink>
               </div>
 
@@ -630,8 +633,11 @@ onMounted(loadData);
           <div v-if="selectedPaket.coupons?.length" class="inspector-coupons">
             <div class="inspector-coupons__title">
               <Tag :size="13" />
-              <span>{{ t('paket.couponsIncludedTitle') }}</span>
+              <span>1× Voucher UMKM Bebas Pilih</span>
             </div>
+            <p style="font-size: 0.76rem; color: var(--ink-secondary); margin-bottom: 0.45rem;">
+              Tersedia {{ selectedPaket.totalUmkmRute || selectedPaket.coupons.length }} UMKM di sepanjang pemberhentian rute. Berlaku 1 kali tukar selama perjalanan paket.
+            </p>
             <div class="inspector-coupons__list">
               <div v-for="cp in selectedPaket.coupons.slice(0, 4)" :key="cp.kodeKupon" class="inspector-coupon-pill">
                 <div>

@@ -2,6 +2,20 @@ const { query, withTransaction } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
 const { formatWaNumber, toDateOnly } = require('../utils/helpers');
 
+function formatDateTime(value) {
+  if (!value) return null;
+  if (typeof value === 'string') return value.slice(0, 16).replace('T', ' ');
+  if (value instanceof Date) {
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, '0');
+    const d = String(value.getDate()).padStart(2, '0');
+    const hh = String(value.getHours()).padStart(2, '0');
+    const mm = String(value.getMinutes()).padStart(2, '0');
+    return `${y}-${m}-${d} ${hh}:${mm}`;
+  }
+  return String(value).slice(0, 16);
+}
+
 function mapBookingRow(row) {
   return {
     bookingId: row.kode_booking,
@@ -26,12 +40,21 @@ function mapBookingRow(row) {
     guideFee: Number(row.biaya_guide || 0),
     totalEstimasi: Number(row.total_bayar),
     status: row.status_booking,
+    statusKupon: row.status_kupon || 'aktif',
+    ditukarUmkm: row.ditukar_umkm_nama
+      ? { id: row.ditukar_umkm_kode || '', nama: row.ditukar_umkm_nama }
+      : null,
+    ditukarWisata: row.ditukar_wisata_nama
+      ? { id: row.ditukar_wisata_kode || '', nama: row.ditukar_wisata_nama }
+      : null,
+    ditukarPada: formatDateTime(row.ditukar_pada),
     catatan: row.catatan_khusus || '-',
     guide: row.guide_nama
       ? { nama: row.guide_nama, noWa: row.guide_wa, koridor: row.koridor || '', tarifPerSesi: Number(row.guide_tarif || 0) }
       : null,
     fasilitasKupon: row.fasilitas || [],
     stops: row.stops || [],
+    eligibleUmkm: row.eligibleUmkm || [],
     createdAt: row.dibuat_pada
   };
 }
@@ -39,15 +62,35 @@ function mapBookingRow(row) {
 async function hydrateBookingRows(rows) {
   if (rows.length === 0) return [];
 
-  const [fasRows, stopRows] = await Promise.all([
+  const [fasRows, stopRows, stopUmkmRows] = await Promise.all([
     query('SELECT paket_id, deskripsi FROM paket_fasilitas ORDER BY paket_id ASC, urutan ASC'),
     query(`
-      SELECT prs.paket_id, prs.urutan, prs.waktu_slot, prs.jam_label, dw.kode_wisata, dw.nama_wisata
+      SELECT prs.paket_id, prs.destinasi_id, prs.urutan, prs.waktu_slot, prs.jam_label, dw.kode_wisata, dw.nama_wisata
       FROM paket_rute_stop prs
       JOIN destinasi_wisata dw ON prs.destinasi_id = dw.destinasi_id
       ORDER BY prs.paket_id ASC, prs.urutan ASC
+    `),
+    query(`
+      SELECT wus.destinasi_id, wus.jarak_meter, u.kode_umkm, u.nama_usaha, u.jenis_usaha, u.diskon_persen
+      FROM wisata_umkm_sekitar wus
+      JOIN umkm u ON wus.umkm_id = u.umkm_id
+      WHERE u.status_mitra = 'verified'
+      ORDER BY wus.destinasi_id ASC, wus.jarak_meter ASC
     `)
   ]);
+
+  const umkmByDest = new Map();
+  for (const r of stopUmkmRows) {
+    if (!umkmByDest.has(r.destinasi_id)) umkmByDest.set(r.destinasi_id, []);
+    umkmByDest.get(r.destinasi_id).push({
+      id: r.kode_umkm,
+      nama: r.nama_usaha,
+      kategori: r.jenis_usaha,
+      diskonPersen: Number(r.diskon_persen || 15),
+      diskonKupon: `${r.diskon_persen || 15}%`,
+      jarakMeter: Number(r.jarak_meter || 400)
+    });
+  }
 
   const fasMap = new Map();
   for (const r of fasRows) {
@@ -55,22 +98,38 @@ async function hydrateBookingRows(rows) {
     fasMap.get(r.paket_id).push(r.deskripsi);
   }
   const stopMap = new Map();
+  const eligibleMap = new Map();
+  const eligibleSeen = new Map();
   for (const r of stopRows) {
     if (!stopMap.has(r.paket_id)) stopMap.set(r.paket_id, []);
+    if (!eligibleMap.has(r.paket_id)) {
+      eligibleMap.set(r.paket_id, []);
+      eligibleSeen.set(r.paket_id, new Set());
+    }
+    const list = umkmByDest.get(r.destinasi_id) || [];
     stopMap.get(r.paket_id).push({
       urutan: Number(r.urutan),
       waktuSlot: r.waktu_slot,
       jamLabel: r.jam_label,
       wisataId: r.kode_wisata,
-      namaWisata: r.nama_wisata
+      namaWisata: r.nama_wisata,
+      umkmList: list
     });
+    const seen = eligibleSeen.get(r.paket_id);
+    for (const u of list) {
+      if (!seen.has(u.id)) {
+        seen.add(u.id);
+        eligibleMap.get(r.paket_id).push({ ...u, wisataId: r.kode_wisata, namaWisata: r.nama_wisata });
+      }
+    }
   }
 
   return rows.map((r) =>
     mapBookingRow({
       ...r,
       fasilitas: fasMap.get(r.paket_id) || [],
-      stops: stopMap.get(r.paket_id) || []
+      stops: stopMap.get(r.paket_id) || [],
+      eligibleUmkm: eligibleMap.get(r.paket_id) || []
     })
   );
 }
@@ -78,11 +137,15 @@ async function hydrateBookingRows(rows) {
 const BOOKING_SELECT_BASE = `
   SELECT bp.*, pw.kode_paket, pw.nama_paket, pw.koridor, pw.kabupaten, pw.durasi,
          pw.diskon_label, pw.estimasi_makan, pw.rata_diskon_persen, pw.harga_paket, dw.nama_wisata,
-         tg.nama AS guide_nama, tg.no_wa AS guide_wa, tg.tarif_per_sesi AS guide_tarif
+         tg.nama AS guide_nama, tg.no_wa AS guide_wa, tg.tarif_per_sesi AS guide_tarif,
+         du.kode_umkm AS ditukar_umkm_kode, du.nama_usaha AS ditukar_umkm_nama,
+         dw2.kode_wisata AS ditukar_wisata_kode, dw2.nama_wisata AS ditukar_wisata_nama
   FROM booking_paket bp
   JOIN paket_wisata pw ON bp.paket_id = pw.paket_id
   JOIN destinasi_wisata dw ON pw.destinasi_id = dw.destinasi_id
   LEFT JOIN tour_guide tg ON bp.guide_id = tg.guide_id
+  LEFT JOIN umkm du ON bp.ditukar_umkm_id = du.umkm_id
+  LEFT JOIN destinasi_wisata dw2 ON bp.ditukar_wisata_id = dw2.destinasi_id
 `;
 
 async function listBookings({ wisatawanId = null } = {}) {
@@ -149,7 +212,7 @@ async function createBooking(payload, sessionUser = null) {
         selectedPaket.paket_id
       ]),
       conn.execute(
-        `SELECT prs.urutan, prs.waktu_slot, prs.jam_label, dw.kode_wisata, dw.nama_wisata
+        `SELECT prs.destinasi_id, prs.urutan, prs.waktu_slot, prs.jam_label, dw.kode_wisata, dw.nama_wisata
          FROM paket_rute_stop prs
          JOIN destinasi_wisata dw ON prs.destinasi_id = dw.destinasi_id
          WHERE prs.paket_id = ?
@@ -162,13 +225,49 @@ async function createBooking(payload, sessionUser = null) {
     ]);
 
     const fasilitas = fasilitasRows.map((f) => f.deskripsi);
-    const stops = stopRows.map((s) => ({
-      urutan: Number(s.urutan),
-      waktuSlot: s.waktu_slot,
-      jamLabel: s.jam_label,
-      wisataId: s.kode_wisata,
-      namaWisata: s.nama_wisata
-    }));
+    const destIds = stopRows.map((s) => s.destinasi_id);
+    const umkmByDest = new Map();
+    if (destIds.length > 0) {
+      const ph = destIds.map(() => '?').join(',');
+      const [uRows] = await conn.execute(
+        `SELECT wus.destinasi_id, wus.jarak_meter, u.kode_umkm, u.nama_usaha, u.jenis_usaha, u.diskon_persen
+         FROM wisata_umkm_sekitar wus
+         JOIN umkm u ON wus.umkm_id = u.umkm_id
+         WHERE u.status_mitra = 'verified' AND wus.destinasi_id IN (${ph})
+         ORDER BY wus.jarak_meter ASC`,
+        destIds
+      );
+      for (const r of uRows) {
+        if (!umkmByDest.has(r.destinasi_id)) umkmByDest.set(r.destinasi_id, []);
+        umkmByDest.get(r.destinasi_id).push({
+          id: r.kode_umkm,
+          nama: r.nama_usaha,
+          kategori: r.jenis_usaha,
+          diskonPersen: Number(r.diskon_persen || 15),
+          diskonKupon: `${r.diskon_persen || 15}%`,
+          jarakMeter: Number(r.jarak_meter || 400)
+        });
+      }
+    }
+    const eligibleUmkm = [];
+    const seenUmkm = new Set();
+    const stops = stopRows.map((s) => {
+      const list = umkmByDest.get(s.destinasi_id) || [];
+      for (const u of list) {
+        if (!seenUmkm.has(u.id)) {
+          seenUmkm.add(u.id);
+          eligibleUmkm.push({ ...u, wisataId: s.kode_wisata, namaWisata: s.nama_wisata });
+        }
+      }
+      return {
+        urutan: Number(s.urutan),
+        waktuSlot: s.waktu_slot,
+        jamLabel: s.jam_label,
+        wisataId: s.kode_wisata,
+        namaWisata: s.nama_wisata,
+        umkmList: list
+      };
+    });
     const assignedGuide = guideRows[0] || null;
 
     let wisatawanId = sessionUser ? sessionUser.id : null;
@@ -243,13 +342,102 @@ async function createBooking(payload, sessionUser = null) {
       biaya_guide: guideFee,
       total_bayar: totalEstimasi,
       status_booking: 'confirmed',
+      status_kupon: 'aktif',
+      ditukar_umkm_id: null,
+      ditukar_wisata_id: null,
+      ditukar_pada: null,
       catatan_khusus: catatan && String(catatan).trim() ? String(catatan).trim() : null,
       guide_nama: assignedGuide?.nama || null,
       guide_wa: assignedGuide?.no_wa || null,
       guide_tarif: assignedGuide?.tarif_per_sesi || 0,
       fasilitas,
-      stops
+      stops,
+      eligibleUmkm
     });
+  });
+}
+
+async function redeemVoucher(code, { umkmKode } = {}, sessionUser = null) {
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode || cleanCode.length < 5) {
+    throw new AppError(400, 'Masukkan kode E-Kupon atau kode reservasi yang valid.');
+  }
+  const cleanUmkmKode = String(umkmKode || '').trim();
+  if (!cleanUmkmKode) {
+    throw new AppError(400, 'Pilih gerai UMKM tempat voucher ditukarkan.');
+  }
+
+  return withTransaction(async (conn) => {
+    const [bRows] = await conn.execute(
+      `SELECT bp.booking_id, bp.kode_booking, bp.kode_kupon, bp.paket_id, bp.status_kupon, bp.ditukar_pada,
+              du.nama_usaha AS ditukar_umkm_nama, dw2.nama_wisata AS ditukar_wisata_nama
+       FROM booking_paket bp
+       LEFT JOIN umkm du ON bp.ditukar_umkm_id = du.umkm_id
+       LEFT JOIN destinasi_wisata dw2 ON bp.ditukar_wisata_id = dw2.destinasi_id
+       WHERE UPPER(bp.kode_kupon) = ? OR UPPER(bp.kode_booking) = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [cleanCode, cleanCode]
+    );
+
+    const booking = bRows[0];
+    if (!booking) {
+      throw new AppError(404, 'Kode E-Kupon atau reservasi tidak ditemukan.');
+    }
+
+    if (booking.status_kupon === 'terpakai') {
+      const tempat = booking.ditukar_umkm_nama || 'mitra UMKM';
+      const lokasi = booking.ditukar_wisata_nama ? ` (${booking.ditukar_wisata_nama})` : '';
+      const waktu = booking.ditukar_pada ? ` pada ${formatDateTime(booking.ditukar_pada)}` : '';
+      throw new AppError(
+        409,
+        `Voucher ${booking.kode_kupon} sudah pernah ditukarkan di ${tempat}${lokasi}${waktu} dan tidak dapat digunakan lagi.`
+      );
+    }
+
+    const [uRows] = await conn.execute(
+      `SELECT u.umkm_id, u.kode_umkm, u.nama_usaha, u.pemilik_id, u.status_mitra,
+              prs.destinasi_id, dw.nama_wisata
+       FROM umkm u
+       JOIN wisata_umkm_sekitar wus ON u.umkm_id = wus.umkm_id
+       JOIN paket_rute_stop prs ON prs.destinasi_id = wus.destinasi_id AND prs.paket_id = ?
+       JOIN destinasi_wisata dw ON prs.destinasi_id = dw.destinasi_id
+       WHERE u.kode_umkm = ? AND u.status_mitra = 'verified'
+       ORDER BY wus.jarak_meter ASC
+       LIMIT 1`,
+      [booking.paket_id, cleanUmkmKode]
+    );
+
+    const target = uRows[0];
+    if (!target) {
+      throw new AppError(
+        400,
+        'Gerai UMKM tersebut tidak berada di rute pemberhentian paket wisata ini atau belum disetujui Admin.'
+      );
+    }
+
+    const isAdmin = sessionUser && (sessionUser.role === 'Admin' || sessionUser.peran === 'Admin');
+    const isOwner = sessionUser && target.pemilik_id && Number(target.pemilik_id) === Number(sessionUser.id);
+    if (!isAdmin && !isOwner) {
+      throw new AppError(403, 'Anda hanya dapat menukarkan voucher untuk gerai UMKM milik akun Anda.');
+    }
+
+    const [upd] = await conn.execute(
+      `UPDATE booking_paket
+       SET status_kupon = 'terpakai', ditukar_umkm_id = ?, ditukar_wisata_id = ?, ditukar_pada = NOW()
+       WHERE booking_id = ? AND status_kupon = 'aktif'`,
+      [target.umkm_id, target.destinasi_id, booking.booking_id]
+    );
+
+    if (upd.affectedRows === 0) {
+      throw new AppError(409, 'Voucher ini sudah ditukarkan dan tidak dapat digunakan lagi.');
+    }
+
+    const [fullRows] = await conn.execute(
+      `${BOOKING_SELECT_BASE} WHERE bp.booking_id = ? LIMIT 1`,
+      [booking.booking_id]
+    );
+    return (await hydrateBookingRows(fullRows))[0];
   });
 }
 
@@ -272,5 +460,6 @@ module.exports = {
   listBookings,
   findBookingByCode,
   createBooking,
+  redeemVoucher,
   updateBookingStatus
 };

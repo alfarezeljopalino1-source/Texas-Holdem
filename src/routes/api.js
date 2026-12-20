@@ -157,7 +157,10 @@ router.get(
         kabupaten: b.kabupaten,
         tanggalKunjungan: b.tanggalKunjungan,
         jumlahOrang: b.jumlahOrang,
-        status: b.status
+        status: b.status,
+        statusKupon: b.statusKupon || 'aktif',
+        ditukarUmkm: b.ditukarUmkm || null,
+        ditukarPada: b.ditukarPada || null
       }));
 
     res.json({
@@ -229,11 +232,27 @@ router.get(
 );
 
 router.post(
+  '/bookings/:code/redeem',
+  requireRole('Mitra UMKM', 'Admin'),
+  asyncHandler(async (req, res) => {
+    const updated = await bookingService.redeemVoucher(
+      req.params.code,
+      { umkmKode: req.body?.umkmId || req.body?.umkmKode },
+      req.user
+    );
+    res.json({
+      message: 'Voucher berhasil ditukarkan (1× pakai). Kode ini sekarang sudah nonaktif dan tidak dapat digunakan lagi.',
+      data: updated
+    });
+  })
+);
+
+router.post(
   '/bookings',
   asyncHandler(async (req, res) => {
     const record = await bookingService.createBooking(req.body, req.user);
     res.status(201).json({
-      message: 'Reservasi dan e-kupon diskon berhasil diterbitkan.',
+      message: 'Reservasi berhasil dibuat. 1 E-Kupon UMKM bebas pilih (berlaku 1× pakai) telah diterbitkan.',
       data: record
     });
   })

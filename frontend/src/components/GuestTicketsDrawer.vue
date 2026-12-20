@@ -44,6 +44,14 @@ function goOrderPackage() {
   router.push('/#paket-wisata');
 }
 
+async function openPassDetail(item) {
+  activePass.value = item;
+  try {
+    await lookupBookingByCode(item.bookingId);
+  } catch {
+  }
+}
+
 watch(
   [drawerOpen, localizedActivePass],
   ([open, pass]) => {
@@ -152,6 +160,13 @@ onUnmounted(() => {
                   <span class="mono" style="font-size: 0.72rem; color: var(--accent-terracotta); font-weight: 700;">
                     {{ item.kodeKupon }} · {{ String(localizeBookingStatus(item.status)).toUpperCase() }}
                   </span>
+                  <span
+                    class="badge"
+                    :class="item.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                    style="margin-left: 0.35rem; font-size: 0.66rem;"
+                  >
+                    {{ item.statusKupon === 'terpakai' ? 'Voucher Terpakai' : 'Voucher Aktif 1×' }}
+                  </span>
                   <strong style="display: block; font-size: 0.98rem; margin-top: 0.15rem;">
                     {{ item.namaPaket }}
                   </strong>
@@ -171,7 +186,7 @@ onUnmounted(() => {
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.65rem;">
                 <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">ID {{ item.bookingId }}</span>
-                <button type="button" class="btn btn--primary btn--sm" @click="activePass = item">
+                <button type="button" class="btn btn--primary btn--sm" @click="openPassDetail(item)">
                   <Ticket :size="14" />
                   <span>{{ 'Buka QR Pass' }}</span>
                 </button>

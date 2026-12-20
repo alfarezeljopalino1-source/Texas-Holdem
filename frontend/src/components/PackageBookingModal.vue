@@ -316,9 +316,9 @@ onUnmounted(() => {
                     <strong class="mono">{{ activePaket.stops?.length || 0 }} {{ 'destinasi' }}</strong>
                   </div>
                   <div class="pkt-fact">
-                    <span>{{ 'Kupon Makan Sekitar' }}</span>
+                    <span>{{ 'Voucher UMKM Rute' }}</span>
                     <strong style="color: var(--accent-teal);">
-                      {{ activePaket.coupons?.length || 0 }} {{ 'warung' }} (-{{ activePaket.rataDiskonPersen }}%)
+                      1× pakai · {{ activePaket.totalUmkmRute || activePaket.coupons?.length || 0 }} UMKM pilihan
                     </strong>
                   </div>
                 </div>
@@ -330,9 +330,7 @@ onUnmounted(() => {
                   <span>{{ 'Rangkaian Perjalanan Searah' }}</span>
                 </div>
                 <p class="pkt-modal__subdesc">
-                  {{
-                    'Rute disusun searah dari awal hingga akhir agar waktu liburan maksimal tanpa bolak-balik lintas wilayah.'
-                  }}
+                  Satu paket mencakup beberapa tempat wisata searah. Setiap pemberhentian memiliki mitra UMKM, dan 1 voucher Anda bebas ditukar sekali di wisata mana pun (hanya berlaku 1× pakai).
                 </p>
 
                 <div class="pkt-timeline">
@@ -369,6 +367,16 @@ onUnmounted(() => {
                         <p v-if="stop.catatanRute" class="pkt-timeline__note">
                           {{ stop.catatanRute }}
                         </p>
+                        <div v-if="stop.umkmList && stop.umkmList.length > 0" class="pkt-stop-umkm">
+                          <span class="pkt-stop-umkm__label mono">UMKM di titik ini:</span>
+                          <span
+                            v-for="u in stop.umkmList.slice(0, 3)"
+                            :key="u.id"
+                            class="pkt-stop-umkm__chip"
+                          >
+                            {{ u.nama }} (-{{ u.diskonPersen }}%)
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -407,10 +415,13 @@ onUnmounted(() => {
                 </div>
 
                 <div v-if="activePaket.coupons?.length" class="pkt-coupons-box">
-                  <div class="inspector-coupons__title" style="margin-bottom: 0.65rem;">
+                  <div class="inspector-coupons__title" style="margin-bottom: 0.45rem;">
                     <Tag :size="14" />
-                    <span>{{ t('paket.couponsIncludedTitle') }}</span>
+                    <span>Pilihan UMKM &amp; Aturan 1× Voucher</span>
                   </div>
+                  <p style="font-size: 0.8rem; color: var(--ink-secondary); margin-bottom: 0.65rem;">
+                    1 kode voucher diterbitkan per reservasi paket. Bebas ditukarkan di salah satu UMKM di pemberhentian wisata mana pun—setelah dipakai 1 kali, voucher tidak berlaku lagi.
+                  </p>
                   <div class="pkt-coupons-grid">
                     <div v-for="cp in activePaket.coupons" :key="cp.kodeKupon" class="pkt-coupon-tile">
                       <div>

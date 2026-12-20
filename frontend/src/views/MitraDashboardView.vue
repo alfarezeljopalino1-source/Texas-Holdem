@@ -31,6 +31,13 @@ const loading = ref(true);
 const overview = ref({ stats: {}, umkm: [], relatedBookings: [] });
 const wisataList = ref([]);
 
+const voucherCode = ref('');
+const voucherUmkmId = ref('');
+const voucherChecked = ref(null);
+const voucherMsg = ref('');
+const voucherErr = ref('');
+const voucherBusy = ref(false);
+
 const editingUmkm = ref(null);
 const editSaving = ref(false);
 const editForm = ref({
@@ -105,6 +112,10 @@ async function loadData() {
     if (!newForm.value.noWa && user.value?.noWa) {
       newForm.value.noWa = user.value.noWa;
     }
+    const verifiedMine = (ov.umkm || []).filter((u) => u.status === 'verified');
+    if (!voucherUmkmId.value && verifiedMine.length > 0) {
+      voucherUmkmId.value = verifiedMine[0].id;
+    }
   } catch (err) {
     showToast(err.message || 'Gagal memuat portal mitra.', 'error');
   } finally {
@@ -171,6 +182,46 @@ async function submitNewStore() {
     addError.value = err.message || 'Gagal mendaftarkan gerai.';
   } finally {
     addSubmitting.value = false;
+  }
+}
+
+async function handleCheckVoucher() {
+  voucherErr.value = '';
+  voucherMsg.value = '';
+  voucherChecked.value = null;
+  if (!voucherCode.value.trim()) {
+    voucherErr.value = 'Masukkan kode E-Kupon atau kode reservasi terlebih dahulu.';
+    return;
+  }
+  voucherBusy.value = true;
+  try {
+    const res = await apiRequest(`/api/bookings/track?code=${encodeURIComponent(voucherCode.value.trim())}`);
+    voucherChecked.value = res.data;
+  } catch (err) {
+    voucherErr.value = err.message || 'Kode voucher tidak ditemukan.';
+  } finally {
+    voucherBusy.value = false;
+  }
+}
+
+async function handleRedeemVoucher() {
+  if (!voucherChecked.value || !voucherUmkmId.value) return;
+  voucherErr.value = '';
+  voucherMsg.value = '';
+  voucherBusy.value = true;
+  try {
+    const res = await apiRequest(`/api/bookings/${encodeURIComponent(voucherChecked.value.kodeKupon)}/redeem`, {
+      method: 'POST',
+      body: { umkmId: voucherUmkmId.value }
+    });
+    voucherChecked.value = res.data;
+    voucherMsg.value = res.message || 'Voucher berhasil ditukarkan (1× pakai)!';
+    showToast('Voucher berhasil ditukarkan dan kini terkunci.');
+    await loadData();
+  } catch (err) {
+    voucherErr.value = err.message || 'Voucher gagal ditukarkan.';
+  } finally {
+    voucherBusy.value = false;
   }
 }
 
@@ -533,35 +584,107 @@ onMounted(loadData);
           </aside>
         </div>
 
-        <div v-else class="form-card">
-          <h2 style="font-size: 1.4rem; margin-bottom: 1rem;">
-            {{ 'Reservasi Wisatawan di Wilayah Gerai Anda' }}
-          </h2>
-          <div v-if="!overview.relatedBookings || overview.relatedBookings.length === 0" class="ws-empty">
-            <Ticket :size="32" style="opacity: 0.4; margin-inline: auto;" />
-            <p>{{ 'Belum ada reservasi aktif di kabupaten gerai Anda.' }}</p>
+        <div v-else style="display: grid; gap: 1.25rem;">
+          <div class="form-card" style="display: grid; gap: 0.9rem;">
+            <div>
+              <h2 style="font-size: 1.4rem;">Verifikasi &amp; Tukar E-Kupon Wisatawan (1× Pakai)</h2>
+              <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: 0.2rem;">
+                Cek kode voucher tamu dari paket wisata yang melewati gerai Anda. Setiap voucher hanya dapat ditukarkan 1 kali selama perjalanan.
+              </p>
+            </div>
+
+            <form class="form-grid-2" @submit.prevent="handleCheckVoucher">
+              <div class="field">
+                <label class="field__label">Kode E-Kupon / Kode Booking</label>
+                <input v-model="voucherCode" type="text" class="field__input mono" placeholder="TH-YOG-... atau RES-..." />
+              </div>
+              <div class="field">
+                <label class="field__label">Gerai UMKM yang Menerima</label>
+                <select v-model="voucherUmkmId" class="field__select">
+                  <option
+                    v-for="u in (overview.umkm || []).filter((item) => item.status === 'verified')"
+                    :key="u.id"
+                    :value="u.id"
+                  >
+                    {{ u.nama }} ({{ u.diskonKupon }})
+                  </option>
+                </select>
+              </div>
+              <div style="grid-column: 1 / -1; display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <button type="submit" class="btn btn--outline btn--sm" :disabled="voucherBusy">
+                  Cek Status Voucher
+                </button>
+                <button
+                  v-if="voucherChecked && voucherChecked.statusKupon !== 'terpakai' && voucherUmkmId"
+                  type="button"
+                  class="btn btn--primary btn--sm"
+                  :disabled="voucherBusy"
+                  @click="handleRedeemVoucher"
+                >
+                  Tandai Sudah Ditukarkan (1× Pakai)
+                </button>
+              </div>
+            </form>
+
+            <div v-if="voucherErr" class="alert alert--error">{{ voucherErr }}</div>
+            <div v-if="voucherMsg" class="alert alert--success">{{ voucherMsg }}</div>
+
+            <div
+              v-if="voucherChecked"
+              class="voucher-status-banner"
+              :class="voucherChecked.statusKupon === 'terpakai' ? 'voucher-status-banner--used' : 'voucher-status-banner--active'"
+            >
+              <div style="display: grid; gap: 0.25rem; font-size: 0.86rem;">
+                <strong>
+                  {{ voucherChecked.kodeKupon }} —
+                  {{ voucherChecked.statusKupon === 'terpakai' ? 'SUDAH DITUKARKAN (NONAKTIF)' : 'AKTIF (BELUM DITUKAR · 1× PAKAI)' }}
+                </strong>
+                <div>
+                  Paket: {{ voucherChecked.namaPaket }} · {{ voucherChecked.tanggalKunjungan }} · {{ voucherChecked.jumlahOrang }} org
+                </div>
+                <div v-if="voucherChecked.statusKupon === 'terpakai'">
+                  Ditukarkan di: <strong>{{ voucherChecked.ditukarUmkm?.nama || 'Mitra UMKM' }}</strong>
+                  <span v-if="voucherChecked.ditukarWisata?.nama"> ({{ voucherChecked.ditukarWisata.nama }})</span>
+                  <span v-if="voucherChecked.ditukarPada" class="mono"> · {{ voucherChecked.ditukarPada }}</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div v-else class="table-wrap">
-            <table class="editorial-table">
-              <thead>
-                <tr>
-                  <th>{{ 'Kupon' }}</th>
-                  <th>{{ 'Paket Wisata' }}</th>
-                  <th>{{ 'Tanggal & Pax' }}</th>
-                  <th>{{ 'Kabupaten' }}</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="bk in overview.relatedBookings" :key="bk.bookingId">
-                  <td class="mono" style="font-weight: 700; color: var(--accent-terracotta);">{{ bk.kodeKupon }}</td>
-                  <td>{{ bk.namaPaket }}</td>
-                  <td class="mono">{{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }}</td>
-                  <td>{{ bk.kabupaten }}</td>
-                  <td><span class="badge badge--teal">{{ localizeBookingStatus(bk.status) }}</span></td>
-                </tr>
-              </tbody>
-            </table>
+
+          <div class="form-card">
+            <h2 style="font-size: 1.4rem; margin-bottom: 1rem;">
+              {{ 'Reservasi Wisatawan di Wilayah Gerai Anda' }}
+            </h2>
+            <div v-if="!overview.relatedBookings || overview.relatedBookings.length === 0" class="ws-empty">
+              <Ticket :size="32" style="opacity: 0.4; margin-inline: auto;" />
+              <p>{{ 'Belum ada reservasi aktif di kabupaten gerai Anda.' }}</p>
+            </div>
+            <div v-else class="table-wrap">
+              <table class="editorial-table">
+                <thead>
+                  <tr>
+                    <th>{{ 'Kupon' }}</th>
+                    <th>{{ 'Paket Wisata' }}</th>
+                    <th>{{ 'Tanggal & Pax' }}</th>
+                    <th>{{ 'Kabupaten' }}</th>
+                    <th>Status Kupon</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="bk in overview.relatedBookings" :key="bk.bookingId">
+                    <td class="mono" style="font-weight: 700; color: var(--accent-terracotta);">{{ bk.kodeKupon }}</td>
+                    <td>{{ bk.namaPaket }}</td>
+                    <td class="mono">{{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }}</td>
+                    <td>{{ bk.kabupaten }}</td>
+                    <td>
+                      <span class="badge" :class="bk.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'">
+                        {{ bk.statusKupon === 'terpakai' ? 'Terpakai' : 'Aktif 1×' }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

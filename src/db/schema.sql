@@ -239,6 +239,10 @@ CREATE TABLE booking_paket (
   biaya_guide       DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   total_bayar       DECIMAL(12,2) NOT NULL,
   status_booking    ENUM('pending', 'confirmed', 'selesai') NOT NULL DEFAULT 'confirmed',
+  status_kupon      ENUM('aktif', 'terpakai') NOT NULL DEFAULT 'aktif',
+  ditukar_umkm_id   INT DEFAULT NULL,
+  ditukar_wisata_id INT DEFAULT NULL,
+  ditukar_pada      DATETIME DEFAULT NULL,
   catatan_khusus    VARCHAR(255) DEFAULT NULL,
   dibuat_pada       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (booking_id),
@@ -254,5 +258,11 @@ CREATE TABLE booking_paket (
     ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_booking_guide
     FOREIGN KEY (guide_id) REFERENCES tour_guide (guide_id)
+    ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_booking_ditukar_umkm
+    FOREIGN KEY (ditukar_umkm_id) REFERENCES umkm (umkm_id)
+    ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT fk_booking_ditukar_wisata
+    FOREIGN KEY (ditukar_wisata_id) REFERENCES destinasi_wisata (destinasi_id)
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;

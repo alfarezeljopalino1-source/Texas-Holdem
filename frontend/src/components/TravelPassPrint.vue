@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watchEffect } from 'vue';
 import QRCode from 'qrcode';
-import { Printer, Copy, Check, MessageCircle, CalendarPlus, MapPin, UserCheck } from 'lucide-vue-next';
+import { Printer, Copy, Check, MessageCircle, CalendarPlus, MapPin, UserCheck, ShieldCheck, Lock } from 'lucide-vue-next';
 import { formatRupiahStrict, buildWhatsAppUrl, downloadBookingIcs } from '../utils/format';
 import { useToast } from '../composables/useToast';
 import { useI18n } from '../composables/useI18n';
@@ -127,6 +127,30 @@ const confirmWaHref = computed(() => {
       </div>
 
       <div
+        class="voucher-status-banner"
+        :class="localizedBooking.statusKupon === 'terpakai' ? 'voucher-status-banner--used' : 'voucher-status-banner--active'"
+      >
+        <Lock v-if="localizedBooking.statusKupon === 'terpakai'" :size="17" />
+        <ShieldCheck v-else :size="17" />
+        <div>
+          <strong v-if="localizedBooking.statusKupon === 'terpakai'">
+            Voucher Sudah Ditukarkan (Tidak Berlaku Lagi)
+          </strong>
+          <strong v-else>
+            Voucher Aktif · Berlaku 1× Pakai (Bebas Pilih UMKM di Rute Paket)
+          </strong>
+          <div v-if="localizedBooking.statusKupon === 'terpakai'" style="font-size: 0.8rem; margin-top: 0.15rem;">
+            Dipakai di <strong>{{ localizedBooking.ditukarUmkm?.nama || 'Mitra UMKM' }}</strong>
+            <span v-if="localizedBooking.ditukarWisata?.nama"> · Sekitar {{ localizedBooking.ditukarWisata.nama }}</span>
+            <span v-if="localizedBooking.ditukarPada" class="mono"> · {{ localizedBooking.ditukarPada }}</span>
+          </div>
+          <div v-else style="font-size: 0.8rem; margin-top: 0.15rem;">
+            Tunjukkan QR/kode ini ke salah satu warung UMKM di pemberhentian wisata mana pun pada rute paket. Setelah ditukar sekali, kode otomatis nonaktif.
+          </div>
+        </div>
+      </div>
+
+      <div
         v-if="booking.includeGuide && booking.guide"
         style="display: flex; align-items: center; gap: 0.65rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--accent-teal-soft); color: var(--accent-teal); font-size: 0.88rem; font-weight: 600;"
       >
@@ -170,6 +194,9 @@ const confirmWaHref = computed(() => {
             </div>
             <div class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">
               {{ stop.jamLabel }}
+            </div>
+            <div v-if="stop.umkmList && stop.umkmList.length > 0" style="font-size: 0.72rem; color: var(--accent-teal); margin-top: 0.25rem; font-weight: 600;">
+              {{ stop.umkmList.length }} UMKM tersedia di titik ini
             </div>
           </div>
         </div>

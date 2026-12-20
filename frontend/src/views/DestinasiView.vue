@@ -153,6 +153,14 @@ onMounted(loadDestination);
                 </p>
               </div>
 
+              <div class="voucher-status-banner voucher-status-banner--active">
+                <Sparkles :size="16" />
+                <div style="font-size: 0.84rem;">
+                  <strong>Bagian dari Paket Perjalanan Multi-Wisata.</strong>
+                  Website ini tidak menjual tiket 1 wisata satuan—pilih paket yang melewati titik ini untuk menikmati beberapa destinasi sekaligus + <strong>1× E-Kupon UMKM bebas pilih</strong> (berlaku sekali selama perjalanan).
+                </div>
+              </div>
+
               <div class="dest-practical-pills">
                 <span class="badge badge--teal">
                   {{ dest.vibe === 'Hidden Gem' ? ('Akses Motor & Mobil') : ('Ramah Keluarga & Rombongan') }}
