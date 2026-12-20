@@ -576,12 +576,11 @@
   }
 
   .atlas-divider__label {
-    font-size: 0.58rem;
-    letter-spacing: 0.1em;
+    font-size: 0.82rem;
   }
 
-  .atlas-divider__emblem {
-    gap: 0.45rem;
+  .atlas-divider__mark {
+    gap: 0.35rem;
   }
 
   .stat-card {

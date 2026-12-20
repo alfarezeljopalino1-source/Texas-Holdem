@@ -88,7 +88,7 @@ Akses aplikasi lengkap di **http://localhost:3000** (Express v5 melayani hasil b
 
 | Peran | Email | Kata Sandi | Akses Utama |
 | :--- | :--- | :--- | :--- |
-| **Wisatawan** | `rinda@uii.ac.id` | `jogja123` | Paspor perjalanan, riwayat booking, cetak Travel Pass PDF |
+| **Wisatawan** | `dimas@uii.ac.id` | `jogja123` | Paspor perjalanan, riwayat booking, cetak Travel Pass PDF |
 | **Mitra UMKM** | `mitra@wijilan.id` | `mitra123` | Pendaftaran & pratinjau gerai UMKM Ring-1 |
 | **Admin** | `admin@texasholdem.id` | `admin123` | Panel Admin `/admin` (verifikasi UMKM & status booking) |
 

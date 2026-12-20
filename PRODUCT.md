@@ -29,7 +29,7 @@ Atlas spasial wisata interaktif (berbasis Leaflet / OpenStreetMap) yang menghubu
 
 - **6 Halaman Terintegrasi:** Beranda & Peta (`/`, peta interaktif, katalog destinasi & UMKM, panduan tour guide), Detail Destinasi (`/destinasi`), Paket Wisata & Generator E-Kupon (`/paket`), Registrasi Mitra UMKM (`/daftar-mitra`), Autentikasi Multi-Peran (`/login`), dan Panel Admin (`/admin`).
 - **Arsitektur Kode Modular:** Vanilla HTML/CSS/ES Modules tanpa bundler rumit atau 3D WebGL agar struktur mudah dibaca, dipelajari, dan dipelihara tim.
-- **Akun Demo Teruji:** Wisatawan (`rinda@uii.ac.id`), Mitra UMKM (`mitra@wijilan.id`), dan Admin (`admin@texasholdem.id`).
+- **Akun Demo Teruji:** Wisatawan (`dimas@uii.ac.id`), Mitra UMKM (`mitra@wijilan.id`), dan Admin (`admin@texasholdem.id`).
 
 ## Brand Commitments
 

@@ -33,7 +33,7 @@ Proyek ini merupakan tindak lanjut proses bisnis rantai nilai pariwisata Daerah 
 
 | Peran | Kredensial Demo | Kebutuhan Utama |
 | :--- | :--- | :--- |
-| **Wisatawan** | `rinda@uii.ac.id` / `jogja123` | Menjelajahi 52 destinasi + peta Split-Screen, menyaring vibe/waktu terbaik, menyimpan wishlist, menghitung budget koridor real-time, menerbitkan e-kupon `TH-YOG-...`, dan mencetak PDF Travel Pass. |
+| **Wisatawan** | `dimas@uii.ac.id` / `jogja123` | Menjelajahi 52 destinasi + peta Split-Screen, menyaring vibe/waktu terbaik, menyimpan wishlist, menghitung budget koridor real-time, menerbitkan e-kupon `TH-YOG-...`, dan mencetak PDF Travel Pass. |
 | **Mitra UMKM** | `mitra@wijilan.id` / `mitra123` | Mendaftarkan gerai usaha secara mandiri (`UC-04`) ke salah satu dari 52 destinasi DIY agar langsung tayang di katalog & peta Leaflet. |
 | **Admin** | `admin@texasholdem.id` / `admin123` | Memantau statistik 5 Kabupaten DIY, memverifikasi gerai UMKM (`pending` ↔ `verified`), dan memperbarui status reservasi paket koridor di Panel Admin (`/admin`). |
 

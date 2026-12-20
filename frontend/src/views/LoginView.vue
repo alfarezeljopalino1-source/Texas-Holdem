@@ -38,8 +38,8 @@ const errorMsg = ref('');
 
 const demoAccounts = [
   {
-    label: 'Rinda Aditia',
-    email: 'rinda@uii.ac.id',
+    label: 'Dimas Pratama',
+    email: 'dimas@uii.ac.id',
     pass: 'jogja123',
     role: 'Wisatawan',
     descId: 'Paspor perjalanan, daftar simpan & Travel Pass QR',

@@ -253,7 +253,7 @@ onMounted(loadHomeData);
       </div>
     </section>
 
-    <WaveDivider top-bg="#FFFDF9" bottom-bg="var(--bg-ivory)" label="E-KUPON" />
+    <WaveDivider top-bg="#FFFDF9" bottom-bg="var(--bg-ivory)" :flip="true" label="E-KUPON" />
 
     <section class="section-pad">
       <div class="container">

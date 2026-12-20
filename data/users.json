@@ -1,8 +1,8 @@
 [
   {
     "id": "usr-01",
-    "nama": "Rinda Aditia",
-    "email": "rinda@uii.ac.id",
+    "nama": "Dimas Pratama",
+    "email": "dimas@uii.ac.id",
     "passwordHash": "salt1:8f3f9a7c2e4b1d80e2c3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5",
     "plainDemo": "jogja123",
     "noWa": "6281234567890",

@@ -70,7 +70,7 @@ INSERT INTO tour_guide (guide_id, kode_guide, nama, wilayah_tugas, bahasa_dikuas
  (5, 'guide-05', 'Agung Nugroho', 'Cangkringan & Merapi', 'Indonesia, Jawa', 125000, '6281392001005');
 
 INSERT INTO wisatawan (wisatawan_id, nama, email, no_wa, kota_asal) VALUES
- (1, 'Rinda Aditia', 'rinda@uii.ac.id', '6281234567890', 'Jambi'),
+ (1, 'Dimas Pratama', 'dimas@uii.ac.id', '6281234567890', 'Jambi'),
  (2, 'Naufal Hakim', 'naufal.hakim@gmail.com', '6281234567891', 'Bandung'),
  (3, 'Clarissa Putri', 'clarissa.putri@yahoo.com', '6281234567892', 'Jakarta'),
  (4, 'Bima Pratama', 'bima.pratama@gmail.com', '6281234567893', 'Surabaya'),

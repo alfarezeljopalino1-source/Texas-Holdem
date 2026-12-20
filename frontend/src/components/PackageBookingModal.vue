@@ -548,7 +548,7 @@ onUnmounted(() => {
                       type="text"
                       required
                       class="field__input"
-                      placeholder="Rinda Aditia"
+                      placeholder="Dimas Pratama"
                     />
                   </div>
 
