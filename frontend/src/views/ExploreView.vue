@@ -237,7 +237,7 @@ onMounted(() => {
                 Klik salah satu paket di daftar untuk melihat urutan pemberhentian, warung UMKM di tiap wisata, dan pesan 1× voucher bebas pilih.
               </template>
               <template v-else>
-                Pilih kategori atau wilayah, lalu klik warung UMKM di daftar maupun pin oranye pada peta untuk melihat katalog harga &amp; rute Maps.
+                Pilih kategori atau wilayah, lalu klik warung UMKM di daftar maupun pin oranye pada peta untuk melihat penjelasan gerai &amp; katalog harga.
               </template>
             </p>
           </div>
@@ -560,7 +560,7 @@ onMounted(() => {
             <Store :size="14" />
             <span>
               Menampilkan <strong>{{ umkmList.length }}</strong> UMKM terverifikasi.
-              Klik titik pada peta atau tombol <strong>Detail</strong> untuk melihat daftar harga produk &amp; arah Google Maps.
+              Klik titik pada peta atau tombol <strong>Detail</strong> untuk melihat penjelasan gerai, katalog harga produk &amp; info e-kupon.
             </span>
           </p>
           <button

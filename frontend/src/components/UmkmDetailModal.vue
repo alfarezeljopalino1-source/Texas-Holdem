@@ -7,7 +7,6 @@ import {
   Tag,
   Copy,
   Check,
-  ExternalLink,
   Instagram,
   ShoppingBag,
   Compass,
@@ -376,31 +375,15 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <footer class="umkm-dossier__footer">
-          <div class="umkm-dossier__footer-secondary">
-            <a
-              v-if="detail.instagram"
-              :href="detail.instagram"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn--outline btn--sm"
-            >
-              <Instagram :size="15" />
-              Instagram UMKM
-            </a>
-            <span v-else class="umkm-dossier__footer-hint">
-              Arah rute menuju gerai dibuka lewat Google Maps.
-            </span>
-          </div>
-
+        <footer v-if="detail.instagram" class="umkm-dossier__footer">
           <a
-            :href="detail.googleMapsUrl"
+            :href="detail.instagram"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn--primary umkm-dossier__cta"
+            class="btn btn--outline btn--sm umkm-dossier__ig-btn"
           >
-            <ExternalLink :size="16" />
-            Petunjuk Arah Google Maps
+            <Instagram :size="15" />
+            Kunjungi Instagram UMKM
           </a>
         </footer>
       </div>
