@@ -140,7 +140,7 @@ onMounted(loadHomeData);
             </p>
           </div>
           <RouterLink to="/paket" class="btn btn--outline">
-            {{ 'Bandingkan & Peta Paket' }}
+            {{ 'Lihat Semua Paket' }}
             <ArrowRight :size="16" />
           </RouterLink>
         </div>

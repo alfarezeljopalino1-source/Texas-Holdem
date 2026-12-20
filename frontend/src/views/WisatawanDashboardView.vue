@@ -70,7 +70,7 @@ const topbarTitle = computed(() => {
 
 const topbarSubtitle = computed(() => {
   if (activeTab.value === 'packages') {
-    return 'Bandingkan paket setengah hari & 1 hari penuh, lihat peta koridor interaktif, simulasi budget rombongan, dan terbitkan Travel Pass langsung di sini.';
+    return 'Pilih paket perjalanan multi-wisata dan langsung pesan lengkap dengan 1× voucher UMKM bebas pilih.';
   }
   if (activeTab.value === 'passes') {
     return 'Tunjukkan QR Code atau cetak PDF saat berkunjung untuk klaim diskon UMKM langsung di lokasi.';
@@ -282,12 +282,12 @@ onMounted(async () => {
               <h2>{{ 'Mulai Pilih Paket Liburan Anda' }}</h2>
               <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-top: 0.25rem;">
                 {{
-                  'Pilih tipe perjalanan yang paling pas—bandingkan rute, kupon UMKM Ring-1, dan kalkulator budget langsung di dalam portal.'
+                  'Pilih paket perjalanan yang paling pas dan langsung pesan untuk menerima QR Travel Pass & 1× voucher UMKM.'
                 }}
               </p>
             </div>
             <button type="button" class="btn btn--primary btn--sm" @click="openPackageChooser()">
-              {{ 'Bandingkan Semua 8 Paket' }}
+              {{ 'Lihat Semua 14 Paket' }}
               <ArrowRight :size="14" />
             </button>
           </div>

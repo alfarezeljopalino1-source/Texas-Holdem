@@ -547,9 +547,6 @@ onMounted(() => {
               <span>Bebas tukar <strong>1 voucher</strong> di salah satu UMKM pemberhentian mana pun (hanya berlaku 1 kali pakai).</span>
             </p>
             <div class="atlas-flap__actions">
-              <RouterLink :to="{ path: '/paket', query: { id: selectedPaket.id } }" class="btn btn--outline btn--sm">
-                Bandingkan
-              </RouterLink>
               <button type="button" class="btn btn--primary btn--sm" @click="openBookingModal">
                 Pesan Paket
                 <ArrowRight :size="14" />

@@ -233,14 +233,6 @@ onUnmounted(() => {
           <div class="pkt-modal__head-actions">
             <button
               type="button"
-              class="btn btn--outline btn--sm"
-              @click="navigateFromModal({ path: '/paket', query: { id: activePaket.id } })"
-            >
-              <span>{{ 'Bandingkan di Peta' }}</span>
-              <ArrowUpRight :size="14" />
-            </button>
-            <button
-              type="button"
               class="nav-icon-btn pkt-modal__close"
               :aria-label="'Tutup rincian paket'"
               @click="closeModal"

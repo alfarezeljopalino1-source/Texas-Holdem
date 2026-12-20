@@ -1,23 +1,30 @@
 <script setup>
 import { useRoute } from 'vue-router';
-import { useI18n } from '../composables/useI18n';
 import PackagePlannerStudio from '../components/PackagePlannerStudio.vue';
 
 const route = useRoute();
-const { t } = useI18n();
 </script>
 
 <template>
-  <div class="page-shell">
+  <div class="page-shell paket-catalog-page">
+    <section class="paket-hero-bar no-print">
+      <div class="container">
+        <div class="paket-hero-bar__row">
+          <div>
+            <h1 class="paket-hero-bar__title">Paket Perjalanan Yogyakarta</h1>
+            <p class="paket-hero-bar__desc">
+              Setiap paket mencakup beberapa tempat wisata sekaligus. Klik <strong>Pesan Paket</strong> untuk langsung mengisi data &amp; menerima 1× voucher UMKM bebas pilih.
+            </p>
+          </div>
+          <RouterLink to="/beranda" class="btn btn--outline btn--sm">
+            Lihat di Peta Rute
+          </RouterLink>
+        </div>
+      </div>
+    </section>
+
     <section class="section-pad--tight">
       <div class="container">
-        <div class="section-header no-print">
-          <div>
-            <h1 class="section-header__title">{{ t('paket.title') }}</h1>
-            <p class="section-header__desc">{{ t('paket.desc') }}</p>
-          </div>
-        </div>
-
         <PackagePlannerStudio
           :portal-mode="false"
           :initial-paket-id="String(route.query.id || '')"
