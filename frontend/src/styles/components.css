@@ -301,8 +301,7 @@
   height: 40px;
   padding: 0 0.9rem;
   border-radius: var(--radius-pill);
-  border: 1px solid currentColor;
-  border-color: var(--border-strong);
+  border: 1px solid var(--border-strong);
   background: transparent;
   font-size: 0.84rem;
   font-weight: 600;
@@ -348,35 +347,6 @@
 
 .site-nav--transparent .nav-mobile-toggle {
   border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff;
-}
-
-.nav-lang-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  height: 36px;
-  padding: 0 0.72rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: transparent;
-  color: var(--ink-slate);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all var(--dur-fast);
-}
-
-.site-nav--transparent .nav-lang-btn,
-.nav-lang-btn--light {
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff;
-}
-
-.nav-lang-btn:hover {
-  border-color: var(--accent-terracotta);
-  background-color: var(--accent-terracotta);
   color: #ffffff;
 }
 
@@ -458,6 +428,7 @@
 }
 
 .hero-editorial__title em {
+  display: inline-block;
   font-style: italic;
   font-weight: 500;
   color: #f6cfa9;
@@ -824,6 +795,7 @@
 .umkm-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   background-color: var(--bg-paper);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -906,6 +878,7 @@
 }
 
 .umkm-card__promo {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -917,11 +890,20 @@
 }
 
 .umkm-card__actions {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.55rem;
+  padding-top: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.umkm-card__btn-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.umkm-card__btn-icon {
+  padding-inline: 0.55rem;
+  flex-shrink: 0;
 }
 
 .guide-card {

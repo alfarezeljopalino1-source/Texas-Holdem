@@ -189,7 +189,7 @@ const messages = {
   },
   mitra: {
     title: 'Gabung ke Jaringan Ring-1 Destinasi DIY',
-    desc: 'Gratis tanpa komisi penjualan. Daftarkan warung kuliner, studio kerajinan, atau toko oleh-oleh Anda agar tampil otomatis setelah disetujui Admin.',
+    desc: 'Gratis tanpa komisi penjualan. Daftarkan usaha kuliner, kerajinan, oleh-oleh, fesyen, atau jasa wisata Anda agar tampil otomatis setelah disetujui Admin.',
     managePortalBtn: 'Kelola Gerai di Portal Mitra',
     formHeading: 'Informasi Usaha & Lokasi',
     previewHeading: 'Tampilan Kartu di Atlas Wisata',
@@ -259,6 +259,14 @@ function localizeDurationType(durasiTipe) {
   return durasiTipe === 'half-day' ? messages.paket.halfDay : messages.paket.fullDay;
 }
 
+function localizeTier(tier) {
+  const s = String(tier || '').toLowerCase();
+  if (s === 'hemat') return 'Hemat';
+  if (s === 'menengah') return 'Menengah';
+  if (s === 'eksklusif') return 'Eksklusif';
+  return tier;
+}
+
 const sameValue = (v) => v;
 
 export function useI18n() {
@@ -266,7 +274,7 @@ export function useI18n() {
     locale,
     isEn,
     t,
-    localizeTier: sameValue,
+    localizeTier,
     localizeDurationType,
     localizeSlot: sameValue,
     localizeVibe: sameValue,

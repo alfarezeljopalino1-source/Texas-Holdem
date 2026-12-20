@@ -20,7 +20,13 @@ const scrolled = ref(false);
 const scrollProgress = ref(0);
 const mobileMenuOpen = ref(false);
 
-const isTransparent = computed(() => route.path === '/' && !scrolled.value && !mobileMenuOpen.value);
+const isHomeRoute = computed(() =>
+  route.matched.length > 0
+    ? route.path === '/'
+    : typeof window !== 'undefined' && window.location.pathname === '/'
+);
+
+const isTransparent = computed(() => isHomeRoute.value && !scrolled.value && !mobileMenuOpen.value);
 
 const workspaceLabel = computed(() => {
   if (isAdmin.value) return t('nav.adminConsole');

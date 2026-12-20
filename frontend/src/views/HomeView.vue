@@ -14,7 +14,7 @@ const { t, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
 const meta = ref({
   totalDestinasi: 75,
-  totalUmkm: 68,
+  totalUmkm: 72,
   totalKoridor: 14,
   totalGuide: 6,
   kabupaten: [

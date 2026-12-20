@@ -149,7 +149,7 @@ onMounted(loadWisata);
           </RouterLink>
         </div>
 
-        <div class="approval-flow-strip" v-reveal>
+        <div class="approval-flow-strip">
           <div class="approval-step">
             <span class="approval-step__icon"><FileCheck2 :size="16" /></span>
             <div>

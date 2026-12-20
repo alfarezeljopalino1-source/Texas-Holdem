@@ -44,9 +44,9 @@ const fallbackImg = computed(
 
       <span class="umkm-card__ribbon">{{ t('umkmCard.discountPrefix') }} {{ displayUmkm.diskonKupon }}</span>
 
-      <span class="umkm-card__walk">
+      <span class="umkm-card__walk" :title="`Dekat ${displayUmkm.namaWisata || displayUmkm.kabupaten}`">
         <Footprints :size="13" />
-        ±{{ walkMinutes }} {{ t('umkmCard.walkSuffix') }} · {{ distanceText }}
+        ±{{ walkMinutes }} mnt · {{ distanceText }}
       </span>
     </div>
 
@@ -81,39 +81,38 @@ const fallbackImg = computed(
         <strong class="mono" style="color: var(--accent-terracotta);">{{ umkm.kodePromo }}</strong>
       </div>
 
-      <div class="umkm-card__actions" :class="{ 'umkm-card__actions--split': umkm.id !== 'preview' }">
+      <div class="umkm-card__actions">
         <button
           v-if="umkm.id !== 'preview'"
           type="button"
-          class="btn btn--primary btn--sm"
+          class="btn btn--primary btn--sm umkm-card__btn-main"
           @click="emit('select', umkm)"
         >
           <ShoppingBag :size="14" />
           Produk &amp; Info
         </button>
 
-        <div style="display: flex; gap: 0.45rem;">
-          <a
-            :href="umkm.googleMapsUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--outline btn--sm btn--full"
-          >
-            <ExternalLink :size="14" />
-            Maps
-          </a>
-          <a
-            v-if="umkm.instagram"
-            :href="umkm.instagram"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--outline btn--sm"
-            aria-label="Instagram UMKM"
-            title="Instagram UMKM"
-          >
-            <Instagram :size="14" />
-          </a>
-        </div>
+        <a
+          :href="umkm.googleMapsUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--outline btn--sm"
+          :class="{ 'btn--full': umkm.id === 'preview' && !umkm.instagram }"
+        >
+          <ExternalLink :size="14" />
+          Maps
+        </a>
+        <a
+          v-if="umkm.instagram"
+          :href="umkm.instagram"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--outline btn--sm umkm-card__btn-icon"
+          aria-label="Instagram UMKM"
+          title="Instagram UMKM"
+        >
+          <Instagram :size="14" />
+        </a>
       </div>
     </div>
   </article>

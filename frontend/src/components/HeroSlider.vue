@@ -10,7 +10,7 @@ const { t } = useI18n();
 const props = defineProps({
   meta: {
     type: Object,
-    default: () => ({ totalDestinasi: 57, totalUmkm: 56, totalKoridor: 6 })
+    default: () => ({ totalDestinasi: 75, totalUmkm: 72, totalKoridor: 14 })
   }
 });
 
@@ -61,7 +61,7 @@ let timer = null;
 function startAutoplay() {
   stopAutoplay();
   timer = window.setInterval(() => {
-    activeIndex.value = (activeIndex.value + 1) % slides.value.length;
+    activeIndex.value = (activeIndex.value + 1) % slides.length;
   }, 6500);
 }
 

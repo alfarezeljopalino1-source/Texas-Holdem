@@ -116,9 +116,6 @@ async function fetchUmkm() {
 
 function switchTab(tab) {
   activeTab.value = tab;
-  if (tab === 'umkm' && umkmList.value.length === 0) {
-    fetchUmkm();
-  }
 }
 
 function resetFilters() {
@@ -412,6 +409,7 @@ onMounted(() => {
           <div
             v-for="u in umkmList"
             :key="u.id"
+            class="umkm-card-wrap"
             :class="{ 'umkm-card-wrap--active': highlightedUmkmId === u.id }"
             @mouseenter="highlightedUmkmId = u.id"
           >

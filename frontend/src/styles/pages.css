@@ -144,6 +144,10 @@
   align-items: center;
 }
 
+.explore-filters > * {
+  min-width: 0;
+}
+
 .explore-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -157,6 +161,12 @@
   gap: 0.4rem;
 }
 
+.umkm-card-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .umkm-card-wrap--active .umkm-card {
   border-color: var(--accent-terracotta);
   box-shadow: var(--shadow-card);
@@ -166,10 +176,6 @@
   font-size: 0.72rem;
   color: var(--accent-teal);
   font-weight: 600;
-}
-
-.umkm-card__actions--split {
-  grid-template-columns: 1fr;
 }
 
 .umkm-detail-panel {
@@ -1183,7 +1189,7 @@
 .studio-toolbar__controls {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
