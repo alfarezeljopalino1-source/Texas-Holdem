@@ -719,7 +719,7 @@
   }
 
   .umkm-dossier__content {
-    padding: 1.15rem 1rem 1.35rem;
+    padding: 1.15rem 1rem max(1.35rem, env(safe-area-inset-bottom));
     gap: 1.15rem;
     overflow: visible;
     flex-shrink: 0;
@@ -735,15 +735,6 @@
 
   .umkm-nearby-list {
     grid-template-columns: 1fr;
-  }
-
-  .umkm-dossier__footer {
-    padding: 0.85rem 1rem max(1rem, env(safe-area-inset-bottom));
-  }
-
-  .umkm-dossier__ig-btn {
-    width: 100%;
-    justify-content: center;
   }
 
   .drawer-panel {

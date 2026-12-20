@@ -7,7 +7,6 @@ import {
   Tag,
   Copy,
   Check,
-  Instagram,
   ShoppingBag,
   Compass,
   Footprints,
@@ -374,18 +373,6 @@ onUnmounted(() => {
             </section>
           </div>
         </div>
-
-        <footer v-if="detail.instagram" class="umkm-dossier__footer">
-          <a
-            :href="detail.instagram"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--outline btn--sm umkm-dossier__ig-btn"
-          >
-            <Instagram :size="15" />
-            Kunjungi Instagram UMKM
-          </a>
-        </footer>
       </div>
     </div>
   </Teleport>
