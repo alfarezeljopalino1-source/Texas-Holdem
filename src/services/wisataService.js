@@ -1,5 +1,6 @@
 const { query } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
+const { attachProduk } = require('./umkmService');
 
 function calcWalkingMinutes(jarakMeter) {
   const meters = Number(jarakMeter || 400);
@@ -55,6 +56,8 @@ function mapUmkmSummary(row) {
     gambar: row.gambar_url,
     googleMapsUrl:
       row.tautan_maps || `https://www.google.com/maps/search/?api=1&query=${row.latitude},${row.longitude}`,
+    instagram: row.instagram || null,
+    produkList: [],
     status: row.status_mitra
   };
 }
@@ -195,9 +198,11 @@ async function getWisataByKode(kodeWisata) {
     )
   ]);
 
+  const umkmList = await attachProduk(nearbyRows.map(mapUmkmSummary));
+
   return {
-    ...mapWisataRow({ ...dest, jumlah_umkm: nearbyRows.length }),
-    umkmList: nearbyRows.map(mapUmkmSummary),
+    ...mapWisataRow({ ...dest, jumlah_umkm: umkmList.length }),
+    umkmList,
     recommendedGuides: guideRows.map(mapGuideRow),
     relatedPackages: relatedPaketRows.map((p) => ({
       id: p.kode_paket,

@@ -230,7 +230,8 @@ const messages = {
     srv4: 'Peta Rute Paket',
     srv5: 'Kemitraan Gerai UMKM',
     navHeading: 'Navigasi',
-    copyright: '© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta. Seluruh hak cipta dilindungi.'
+    copyright: '© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta. Seluruh hak cipta dilindungi.',
+    attribution: 'Kemitraan Disperindagkop UKM DIY · Didukung Pemda DIY · Kelompok 8 Informatika UII'
   }
 };
 

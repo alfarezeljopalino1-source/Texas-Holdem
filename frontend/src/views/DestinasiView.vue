@@ -15,6 +15,7 @@ import { useWishlist } from '../composables/useWishlist';
 import { useI18n } from '../composables/useI18n';
 import LeafletMap from '../components/LeafletMap.vue';
 import UmkmCard from '../components/UmkmCard.vue';
+import UmkmDetailModal from '../components/UmkmDetailModal.vue';
 import GuideCard from '../components/GuideCard.vue';
 
 const route = useRoute();
@@ -24,6 +25,7 @@ const { t, localizeVibe, localizeBestTime, localizePaket, localizeGuide, localiz
 const dest = ref(null);
 const loading = ref(true);
 const errorMsg = ref('');
+const activeUmkmDetail = ref(null);
 
 const displayDest = computed(() => (dest.value ? localizeDestination(dest.value) : null));
 const openStatus = computed(() => getOpenStatus(dest.value?.jamBuka || ''));
@@ -226,6 +228,7 @@ onMounted(loadDestination);
               :key="u.id"
               :umkm="u"
               :context-destination="displayDest.nama"
+              @select="activeUmkmDetail = $event"
             />
           </div>
         </div>
@@ -254,5 +257,7 @@ onMounted(loadDestination);
         </div>
       </section>
     </template>
+
+    <UmkmDetailModal :umkm="activeUmkmDetail" @close="activeUmkmDetail = null" />
   </div>
 </template>

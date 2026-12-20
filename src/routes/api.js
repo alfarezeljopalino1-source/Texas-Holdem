@@ -118,6 +118,14 @@ router.get(
   })
 );
 
+router.get(
+  '/umkm/:id',
+  asyncHandler(async (req, res) => {
+    const data = await umkmService.getUmkmDetail(req.params.id);
+    res.json(data);
+  })
+);
+
 router.post(
   '/umkm',
   asyncHandler(async (req, res) => {

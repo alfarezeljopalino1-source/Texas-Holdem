@@ -99,6 +99,7 @@ const { isAuthenticated, dashboardPath } = useAuth();
 
       <div class="footer-bottom">
         <span>{{ t('footer.copyright') }}</span>
+        <span>{{ t('footer.attribution') }}</span>
       </div>
     </div>
   </footer>

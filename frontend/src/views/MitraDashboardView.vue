@@ -18,7 +18,7 @@ import { apiRequest } from '../services/api';
 import { useAuth } from '../composables/useAuth';
 import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
-import { formatRupiahStrict, UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
+import { formatRupiahStrict, UMKM_CATEGORIES, UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
 import UmkmCard from '../components/UmkmCard.vue';
 
 const router = useRouter();
@@ -42,7 +42,8 @@ const editForm = ref({
   diskonKupon: 15,
   jamBuka: '',
   noWa: '',
-  googleMapsUrl: ''
+  googleMapsUrl: '',
+  instagram: ''
 });
 
 const addSubmitting = ref(false);
@@ -57,7 +58,8 @@ const newForm = ref({
   diskonKupon: 15,
   jamBuka: '08.00 - 20.00 WIB',
   noWa: '',
-  googleMapsUrl: ''
+  googleMapsUrl: '',
+  instagram: ''
 });
 
 const groupedWisata = computed(() => groupWisataByKabupaten(wisataList.value));
@@ -121,7 +123,8 @@ function startEdit(u) {
     diskonKupon: u.diskonPersen || 15,
     jamBuka: u.jamBuka,
     noWa: u.noWa,
-    googleMapsUrl: u.googleMapsUrl
+    googleMapsUrl: u.googleMapsUrl,
+    instagram: u.instagram || ''
   };
 }
 
@@ -161,6 +164,7 @@ async function submitNewStore() {
     newForm.value.alamat = '';
     newForm.value.menuAndalan = '';
     newForm.value.googleMapsUrl = '';
+    newForm.value.instagram = '';
     activeTab.value = 'stores';
     await loadData();
   } catch (err) {
@@ -351,9 +355,7 @@ onMounted(loadData);
                 <div class="field">
                   <label class="field__label">{{ 'Kategori' }}</label>
                   <select v-model="editForm.kategori" class="field__select">
-                    <option value="Kuliner">{{ localizeUmkmCategory('Kuliner') }}</option>
-                    <option value="Kerajinan">{{ localizeUmkmCategory('Kerajinan') }}</option>
-                    <option value="Oleh-oleh">{{ localizeUmkmCategory('Oleh-oleh') }}</option>
+                    <option v-for="cat in UMKM_CATEGORIES" :key="cat" :value="cat">{{ localizeUmkmCategory(cat) }}</option>
                   </select>
                 </div>
               </div>
@@ -387,6 +389,11 @@ onMounted(loadData);
               <div class="field">
                 <label class="field__label">{{ 'Alamat Gerai' }}</label>
                 <input v-model="editForm.alamat" type="text" required class="field__input" />
+              </div>
+
+              <div class="field">
+                <label class="field__label">Instagram (opsional)</label>
+                <input v-model="editForm.instagram" type="text" class="field__input" placeholder="@namagerai" />
               </div>
 
               <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
@@ -454,9 +461,7 @@ onMounted(loadData);
               <div class="field">
                 <label class="field__label">{{ 'Kategori Usaha *' }}</label>
                 <select v-model="newForm.kategori" class="field__select">
-                  <option value="Kuliner">{{ localizeUmkmCategory('Kuliner') }}</option>
-                  <option value="Kerajinan">{{ localizeUmkmCategory('Kerajinan') }}</option>
-                  <option value="Oleh-oleh">{{ localizeUmkmCategory('Oleh-oleh') }}</option>
+                  <option v-for="cat in UMKM_CATEGORIES" :key="cat" :value="cat">{{ localizeUmkmCategory(cat) }}</option>
                 </select>
               </div>
             </div>
@@ -506,6 +511,11 @@ onMounted(loadData);
                 <label class="field__label">{{ 'Tautan Google Maps *' }}</label>
                 <input v-model="newForm.googleMapsUrl" type="url" required class="field__input" placeholder="https://maps.google.com/?q=-7.8052,110.3642" />
               </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label">Instagram / Media Sosial (opsional)</label>
+              <input v-model="newForm.instagram" type="text" class="field__input" placeholder="@namagerai atau https://instagram.com/namagerai" />
             </div>
 
             <button type="submit" class="btn btn--primary btn--full" :disabled="addSubmitting">

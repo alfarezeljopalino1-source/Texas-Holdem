@@ -1,14 +1,23 @@
 const { query, withTransaction } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
-const { formatWaNumber, clampDiscount, makePromoCode, isSafeImageUrl } = require('../utils/helpers');
+const {
+  formatWaNumber,
+  clampDiscount,
+  makePromoCode,
+  isSafeImageUrl,
+  normalizeInstagramUrl,
+  parseProdukList
+} = require('../utils/helpers');
 
 const FALLBACK_IMAGES = {
   Kuliner: '/assets/images/umkm-gudeg.jpg',
   Kerajinan: '/assets/images/umkm-batik.jpg',
-  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg'
+  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg',
+  Fesyen: '/assets/images/umkm-batik.jpg',
+  'Jasa Wisata': '/assets/images/wisata-merapi.jpg'
 };
 
-const ALLOWED_TYPES = ['Kuliner', 'Kerajinan', 'Oleh-oleh'];
+const ALLOWED_TYPES = ['Kuliner', 'Kerajinan', 'Oleh-oleh', 'Fesyen', 'Jasa Wisata'];
 
 const UMKM_SELECT_BASE = `
   SELECT u.*,
@@ -49,16 +58,68 @@ function mapUmkmRow(row) {
     gambar: row.gambar_url,
     googleMapsUrl:
       row.tautan_maps || `https://www.google.com/maps/search/?api=1&query=${row.latitude},${row.longitude}`,
+    instagram: row.instagram || null,
+    produkList: [],
     status: row.status_mitra,
     pemilikId: row.pemilik_id || null,
     createdAt: row.dibuat_pada
   };
 }
 
+async function attachProduk(list, executor = null) {
+  if (!Array.isArray(list) || list.length === 0) return list;
+  const ids = list.map((u) => Number(u.dbId)).filter((n) => Number.isFinite(n) && n > 0);
+  if (ids.length === 0) return list;
+  const placeholders = ids.map(() => '?').join(',');
+  const sql = `SELECT produk_id, umkm_id, nama_produk, harga FROM produk_umkm WHERE umkm_id IN (${placeholders}) ORDER BY produk_id ASC`;
+  const rows = executor ? (await executor.execute(sql, ids))[0] : await query(sql, ids);
+  const byUmkm = new Map();
+  for (const r of rows) {
+    const key = Number(r.umkm_id);
+    if (!byUmkm.has(key)) byUmkm.set(key, []);
+    byUmkm.get(key).push({
+      id: r.produk_id,
+      nama: r.nama_produk,
+      harga: Number(r.harga)
+    });
+  }
+  for (const item of list) {
+    item.produkList = byUmkm.get(Number(item.dbId)) || [];
+  }
+  return list;
+}
+
 async function getUmkmByKode(kodeUmkm, executor = null) {
   const sql = `${UMKM_SELECT_BASE} WHERE u.kode_umkm = ? GROUP BY u.umkm_id LIMIT 1`;
   const rows = executor ? (await executor.execute(sql, [kodeUmkm]))[0] : await query(sql, [kodeUmkm]);
-  return rows[0] ? mapUmkmRow(rows[0]) : null;
+  if (!rows[0]) return null;
+  const item = mapUmkmRow(rows[0]);
+  await attachProduk([item], executor);
+  return item;
+}
+
+async function getUmkmDetail(kodeUmkm) {
+  const item = await getUmkmByKode(kodeUmkm);
+  if (!item || item.status !== 'verified') {
+    throw new AppError(404, 'Gerai UMKM tidak ditemukan atau belum tayang.');
+  }
+  const nearRows = await query(
+    `SELECT dw.kode_wisata, dw.nama_wisata, dw.kabupaten, wus.jarak_meter, wus.rute_catatan
+     FROM wisata_umkm_sekitar wus
+     JOIN destinasi_wisata dw ON wus.destinasi_id = dw.destinasi_id
+     WHERE wus.umkm_id = ?
+     ORDER BY wus.jarak_meter ASC`,
+    [item.dbId]
+  );
+  item.nearbyWisata = nearRows.map((r) => ({
+    id: r.kode_wisata,
+    nama: r.nama_wisata,
+    kabupaten: r.kabupaten,
+    jarakMeter: Number(r.jarak_meter),
+    walkingMinutes: calcWalkingMinutes(r.jarak_meter),
+    catatan: r.rute_catatan || ''
+  }));
+  return item;
 }
 
 async function listUmkm({ q, kategori, kabupaten, wisataId, includePending = false } = {}) {
@@ -81,17 +142,22 @@ async function listUmkm({ q, kategori, kabupaten, wisataId, includePending = fal
   if (q && String(q).trim()) {
     const term = `%${String(q).trim().toLowerCase()}%`;
     where.push(
-      '(LOWER(u.nama_usaha) LIKE ? OR LOWER(u.menu_unggulan) LIKE ? OR LOWER(u.alamat) LIKE ? OR LOWER(u.kabupaten) LIKE ?)'
+      `(LOWER(u.nama_usaha) LIKE ? OR LOWER(u.menu_unggulan) LIKE ? OR LOWER(u.alamat) LIKE ? OR LOWER(u.kabupaten) LIKE ?
+        OR EXISTS (SELECT 1 FROM produk_umkm p WHERE p.umkm_id = u.umkm_id AND LOWER(p.nama_produk) LIKE ?))`
     );
-    params.push(term, term, term, term);
+    params.push(term, term, term, term, term);
   }
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
+  const orderSql = wisataId
+    ? 'ORDER BY MIN(wus.jarak_meter) ASC, u.umkm_id ASC'
+    : 'ORDER BY u.status_mitra DESC, u.umkm_id ASC';
   const rows = await query(
-    `${UMKM_SELECT_BASE} ${whereSql} GROUP BY u.umkm_id ORDER BY u.status_mitra DESC, u.umkm_id ASC`,
+    `${UMKM_SELECT_BASE} ${whereSql} GROUP BY u.umkm_id ${orderSql}`,
     params
   );
-  return rows.map(mapUmkmRow);
+  const mapped = rows.map(mapUmkmRow);
+  return attachProduk(mapped);
 }
 
 async function listUmkmByOwner(ownerId) {
@@ -99,7 +165,7 @@ async function listUmkmByOwner(ownerId) {
     `${UMKM_SELECT_BASE} WHERE u.pemilik_id = ? GROUP BY u.umkm_id ORDER BY u.dibuat_pada DESC, u.umkm_id ASC`,
     [ownerId]
   );
-  return rows.map(mapUmkmRow);
+  return attachProduk(rows.map(mapUmkmRow));
 }
 
 function getOffsetCoords(baseLat, baseLng) {
@@ -109,8 +175,21 @@ function getOffsetCoords(baseLat, baseLng) {
 }
 
 async function registerUmkm(payload, sessionUser = null) {
-  const { nama, kategori, wisataId, alamat, menuAndalan, hargaRataRata, diskonKupon, jamBuka, noWa, googleMapsUrl, gambar } =
-    payload;
+  const {
+    nama,
+    kategori,
+    wisataId,
+    alamat,
+    menuAndalan,
+    hargaRataRata,
+    diskonKupon,
+    jamBuka,
+    noWa,
+    googleMapsUrl,
+    instagram,
+    produkList,
+    gambar
+  } = payload;
 
   if (!nama || !kategori || !wisataId || !alamat || !menuAndalan || !noWa || !googleMapsUrl) {
     throw new AppError(400, 'Semua kolom wajib harus diisi dengan lengkap.');
@@ -127,6 +206,8 @@ async function registerUmkm(payload, sessionUser = null) {
   const promoCode = makePromoCode(nama, diskonNum);
   const imgUrl = isSafeImageUrl(gambar) ? String(gambar).trim() : FALLBACK_IMAGES[kategori];
   const openHours = String(jamBuka || '').trim() || '08.00 - 20.00 WIB';
+  const igUrl = normalizeInstagramUrl(instagram);
+  const products = parseProdukList(produkList);
 
   return withTransaction(async (conn) => {
     const [destRows] = await conn.execute(
@@ -152,8 +233,8 @@ async function registerUmkm(payload, sessionUser = null) {
     const [insertRes] = await conn.execute(
       `INSERT INTO umkm
         (kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan,
-         harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, gambar_url, status_mitra, pemilik_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+         harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, instagram, gambar_url, status_mitra, pemilik_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
       [
         kodeUmkm,
         String(nama).trim(),
@@ -169,6 +250,7 @@ async function registerUmkm(payload, sessionUser = null) {
         openHours,
         formattedWa,
         String(googleMapsUrl).trim(),
+        igUrl,
         imgUrl,
         sessionUser ? sessionUser.id : null
       ]
@@ -179,6 +261,14 @@ async function registerUmkm(payload, sessionUser = null) {
        VALUES (?, ?, ?, ?)`,
       [parentWisata.destinasi_id, insertRes.insertId, jarakMeter, `Mitra baru di Ring-1 ${parentWisata.nama_wisata}`]
     );
+
+    for (const p of products) {
+      await conn.execute('INSERT INTO produk_umkm (umkm_id, nama_produk, harga) VALUES (?, ?, ?)', [
+        insertRes.insertId,
+        p.nama,
+        p.harga
+      ]);
+    }
 
     return getUmkmByKode(kodeUmkm, conn);
   });
@@ -197,7 +287,7 @@ async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
     throw new AppError(403, 'Anda tidak memiliki akses untuk mengubah gerai ini.');
   }
 
-  const { nama, kategori, alamat, menuAndalan, hargaRataRata, diskonKupon, jamBuka, noWa, googleMapsUrl } = payload;
+  const { nama, kategori, alamat, menuAndalan, hargaRataRata, diskonKupon, jamBuka, noWa, googleMapsUrl, instagram } = payload;
   if (!nama || !alamat || !menuAndalan || !noWa) {
     throw new AppError(400, 'Nama usaha, alamat, menu andalan, dan nomor WhatsApp wajib diisi.');
   }
@@ -207,28 +297,53 @@ async function updateUmkmByOwner(kodeUmkm, payload, sessionUser) {
   const diskonNum = clampDiscount(diskonKupon);
   const promoCode = makePromoCode(nama, diskonNum);
   const mapsUrl = /^https?:\/\//i.test(String(googleMapsUrl || '').trim()) ? String(googleMapsUrl).trim() : null;
+  const igUrl = instagram !== undefined ? normalizeInstagramUrl(instagram) : undefined;
   const nextStatus = existing.status_mitra === 'rejected' && !isAdmin ? 'pending' : existing.status_mitra;
 
-  await query(
-    `UPDATE umkm
-     SET nama_usaha = ?, jenis_usaha = ?, alamat = ?, menu_unggulan = ?,
-         harga_rata_rata = ?, diskon_persen = ?, kode_promo = ?, jam_buka = ?, no_wa = ?, tautan_maps = ?, status_mitra = ?
-     WHERE kode_umkm = ?`,
-    [
-      String(nama).trim(),
-      nextKategori,
-      String(alamat).trim(),
-      String(menuAndalan).trim(),
-      Number(hargaRataRata) || 25000,
-      diskonNum,
-      promoCode,
-      String(jamBuka || '').trim() || '08.00 - 20.00 WIB',
-      formattedWa,
-      mapsUrl,
-      nextStatus,
-      kodeUmkm
-    ]
-  );
+  if (igUrl !== undefined) {
+    await query(
+      `UPDATE umkm
+       SET nama_usaha = ?, jenis_usaha = ?, alamat = ?, menu_unggulan = ?,
+           harga_rata_rata = ?, diskon_persen = ?, kode_promo = ?, jam_buka = ?, no_wa = ?, tautan_maps = ?, instagram = ?, status_mitra = ?
+       WHERE kode_umkm = ?`,
+      [
+        String(nama).trim(),
+        nextKategori,
+        String(alamat).trim(),
+        String(menuAndalan).trim(),
+        Number(hargaRataRata) || 25000,
+        diskonNum,
+        promoCode,
+        String(jamBuka || '').trim() || '08.00 - 20.00 WIB',
+        formattedWa,
+        mapsUrl,
+        igUrl,
+        nextStatus,
+        kodeUmkm
+      ]
+    );
+  } else {
+    await query(
+      `UPDATE umkm
+       SET nama_usaha = ?, jenis_usaha = ?, alamat = ?, menu_unggulan = ?,
+           harga_rata_rata = ?, diskon_persen = ?, kode_promo = ?, jam_buka = ?, no_wa = ?, tautan_maps = ?, status_mitra = ?
+       WHERE kode_umkm = ?`,
+      [
+        String(nama).trim(),
+        nextKategori,
+        String(alamat).trim(),
+        String(menuAndalan).trim(),
+        Number(hargaRataRata) || 25000,
+        diskonNum,
+        promoCode,
+        String(jamBuka || '').trim() || '08.00 - 20.00 WIB',
+        formattedWa,
+        mapsUrl,
+        nextStatus,
+        kodeUmkm
+      ]
+    );
+  }
 
   return getUmkmByKode(kodeUmkm);
 }
@@ -248,6 +363,8 @@ async function updateUmkmStatus(kodeUmkm, nextStatus) {
 module.exports = {
   listUmkm,
   listUmkmByOwner,
+  getUmkmDetail,
+  attachProduk,
   registerUmkm,
   updateUmkmByOwner,
   updateUmkmStatus

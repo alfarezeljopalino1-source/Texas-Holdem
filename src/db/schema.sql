@@ -74,7 +74,7 @@ CREATE TABLE umkm (
   umkm_id         INT NOT NULL AUTO_INCREMENT,
   kode_umkm       VARCHAR(20) NOT NULL,
   nama_usaha      VARCHAR(140) NOT NULL,
-  jenis_usaha     ENUM('Kuliner', 'Kerajinan', 'Oleh-oleh') NOT NULL,
+  jenis_usaha     ENUM('Kuliner', 'Kerajinan', 'Oleh-oleh', 'Fesyen', 'Jasa Wisata') NOT NULL,
   kabupaten       ENUM('Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo') NOT NULL DEFAULT 'Kota Yogyakarta',
   alamat          VARCHAR(220) NOT NULL,
   latitude        DECIMAL(9,6) NOT NULL,
@@ -86,6 +86,7 @@ CREATE TABLE umkm (
   jam_buka        VARCHAR(60) NOT NULL DEFAULT '08.00 - 20.00 WIB',
   no_wa           VARCHAR(20) NOT NULL,
   tautan_maps     VARCHAR(255) DEFAULT NULL,
+  instagram       VARCHAR(160) DEFAULT NULL,
   gambar_url      VARCHAR(255) NOT NULL,
   status_mitra    ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending',
   pemilik_id      INT DEFAULT NULL,
@@ -98,6 +99,19 @@ CREATE TABLE umkm (
   CONSTRAINT fk_umkm_pemilik
     FOREIGN KEY (pemilik_id) REFERENCES wisatawan (wisatawan_id)
     ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE produk_umkm (
+  produk_id   INT NOT NULL AUTO_INCREMENT,
+  umkm_id     INT NOT NULL,
+  nama_produk VARCHAR(120) NOT NULL,
+  harga       DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (produk_id),
+  KEY idx_produk_umkm (umkm_id),
+  CONSTRAINT chk_harga_produk CHECK (harga >= 0),
+  CONSTRAINT fk_produk_umkm
+    FOREIGN KEY (umkm_id) REFERENCES umkm (umkm_id)
+    ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE wisata_umkm_sekitar (

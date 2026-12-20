@@ -1,7 +1,11 @@
+export const UMKM_CATEGORIES = ['Kuliner', 'Kerajinan', 'Oleh-oleh', 'Fesyen', 'Jasa Wisata'];
+
 export const UMKM_FALLBACK_IMAGES = {
   Kuliner: '/assets/images/umkm-gudeg.jpg',
   Kerajinan: '/assets/images/umkm-batik.jpg',
-  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg'
+  'Oleh-oleh': '/assets/images/umkm-bakpia.jpg',
+  Fesyen: '/assets/images/umkm-batik.jpg',
+  'Jasa Wisata': '/assets/images/wisata-merapi.jpg'
 };
 
 export function groupWisataByKabupaten(list = []) {

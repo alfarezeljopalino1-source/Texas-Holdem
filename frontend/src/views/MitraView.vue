@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { Clock, ArrowRight, LayoutDashboard, ShieldCheck, FileCheck2, MapPin } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
-import { UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
+import { UMKM_CATEGORIES, UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
 import { useAuth } from '../composables/useAuth';
 import { useToast } from '../composables/useToast';
 import { useI18n } from '../composables/useI18n';
@@ -25,7 +25,13 @@ const form = ref({
   diskonKupon: 15,
   jamBuka: '08.00 - 20.00 WIB',
   noWa: '',
-  googleMapsUrl: ''
+  googleMapsUrl: '',
+  instagram: '',
+  produkList: [
+    { nama: '', harga: '' },
+    { nama: '', harga: '' },
+    { nama: '', harga: '' }
+  ]
 });
 
 const submitting = ref(false);
@@ -56,6 +62,12 @@ const previewUmkm = computed(() => ({
   noWa: form.value.noWa || '6281227001101',
   gambar: UMKM_FALLBACK_IMAGES[form.value.kategori] || UMKM_FALLBACK_IMAGES.Kuliner,
   googleMapsUrl: form.value.googleMapsUrl || 'https://maps.google.com/?q=-7.8052,110.3642',
+  instagram: form.value.instagram
+    ? form.value.instagram.startsWith('http')
+      ? form.value.instagram
+      : `https://instagram.com/${form.value.instagram.replace(/^@/, '')}`
+    : null,
+  produkList: form.value.produkList.filter((p) => p.nama.trim()),
   status: 'pending'
 }));
 
@@ -91,7 +103,10 @@ async function handleSubmit() {
       body: {
         ...form.value,
         hargaRataRata: Number(form.value.hargaRataRata) || 25000,
-        diskonKupon: Number(form.value.diskonKupon) || 15
+        diskonKupon: Number(form.value.diskonKupon) || 15,
+        produkList: form.value.produkList
+          .filter((p) => String(p.nama || '').trim())
+          .map((p) => ({ nama: String(p.nama).trim(), harga: Number(p.harga) || 0 }))
       }
     });
     createdUmkm.value = res.data;
@@ -103,6 +118,12 @@ async function handleSubmit() {
     form.value.menuAndalan = '';
     form.value.noWa = '';
     form.value.googleMapsUrl = '';
+    form.value.instagram = '';
+    form.value.produkList = [
+      { nama: '', harga: '' },
+      { nama: '', harga: '' },
+      { nama: '', harga: '' }
+    ];
   } catch (err) {
     errorMsg.value = err.message || ('Gagal mendaftarkan mitra UMKM.');
   } finally {
@@ -210,9 +231,9 @@ onMounted(loadWisata);
                   {{ 'Kategori Usaha *' }}
                 </label>
                 <select id="umkm-kategori" v-model="form.kategori" class="field__select">
-                  <option value="Kuliner">{{ localizeUmkmCategory('Kuliner') }}</option>
-                  <option value="Kerajinan">{{ localizeUmkmCategory('Kerajinan') }}</option>
-                  <option value="Oleh-oleh">{{ localizeUmkmCategory('Oleh-oleh') }}</option>
+                  <option v-for="cat in UMKM_CATEGORIES" :key="cat" :value="cat">
+                    {{ localizeUmkmCategory(cat) }}
+                  </option>
                 </select>
               </div>
             </div>
@@ -338,6 +359,45 @@ onMounted(loadWisata);
                   required
                   class="field__input"
                   placeholder="https://maps.google.com/?q=-7.8052,110.3642"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="umkm-ig">
+                Instagram / Media Sosial (opsional)
+              </label>
+              <input
+                id="umkm-ig"
+                v-model="form.instagram"
+                type="text"
+                class="field__input"
+                placeholder="@namagerai atau https://instagram.com/namagerai"
+              />
+            </div>
+
+            <div class="field" style="gap: 0.55rem;">
+              <label class="field__label">
+                Katalog Produk &amp; Daftar Harga (opsional, maks. 3 item)
+              </label>
+              <div
+                v-for="(prod, idx) in form.produkList"
+                :key="idx"
+                class="form-grid-2"
+              >
+                <input
+                  v-model="prod.nama"
+                  type="text"
+                  class="field__input"
+                  :placeholder="`Nama produk ${idx + 1}`"
+                />
+                <input
+                  v-model.number="prod.harga"
+                  type="number"
+                  min="0"
+                  step="1000"
+                  class="field__input"
+                  placeholder="Harga (Rp)"
                 />
               </div>
             </div>

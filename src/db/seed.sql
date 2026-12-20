@@ -584,3 +584,68 @@ INSERT INTO paket_kupon_umkm (paket_id, umkm_id, kode_kupon, diskon_persen) VALU
   (13, 9, 'SEWU-PRB20', 20),
   (14, 55, 'PESISIR-YGN15', 15),
   (14, 54, 'PESISIR-BTK10', 10);
+
+INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan, harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, instagram, gambar_url, status_mitra, pemilik_id) VALUES
+  (72, 'umkm-70', 'Rumah Lurik & Busana Batik Prawiro', 'Fesyen', 'Kota Yogyakarta', 'Jl. Malioboro No. 54, Suryatmajan, Danurejan, Yogyakarta', -7.79245, 110.36598, 'Kemeja Tenun Lurik & Outer Batik Modern', 135000, 15, 'LURIKMOD15', '09.00 - 21.00 WIB', '6281227001170', 'https://www.google.com/maps/search/?api=1&query=-7.792450,110.365980', 'https://instagram.com/lurikprawiro.jogja', '/assets/images/umkm-batik.jpg', 'verified', NULL),
+  (73, 'umkm-71', 'Tenun & Ecoprint Sekar Jagad Bantul', 'Fesyen', 'Bantul', 'Dusun Wukirsari, Imogiri, Bantul, DIY', -7.91265, 110.40085, 'Busana Ecoprint Daun Jati & Scarf Sogan', 145000, 15, 'SEKARJGD15', '08.30 - 17.00 WIB', '6281227001171', 'https://www.google.com/maps/search/?api=1&query=-7.912650,110.400850', 'https://instagram.com/sekarjagad.bantul', '/assets/images/umkm-batik.jpg', 'verified', NULL),
+  (74, 'umkm-72', 'Jeep Merapi Lava Tour Kinahrejo', 'Jasa Wisata', 'Sleman', 'Jl. Bebeng, Umbulharjo, Cangkringan, Sleman', -7.60085, 110.44812, 'Sewa Jeep Short & Medium Route Merapi', 350000, 10, 'JEEPLAVA10', '05.00 - 17.00 WIB', '6281227001172', 'https://www.google.com/maps/search/?api=1&query=-7.600850,110.448120', 'https://instagram.com/jeeplavatour.kinahrejo', '/assets/images/wisata-merapi.jpg', 'verified', NULL),
+  (75, 'umkm-73', 'Onthel Heritage Tour Alun-Alun Jogja', 'Jasa Wisata', 'Kota Yogyakarta', 'Jl. Alun-Alun Utara No. 6, Panembahan, Kraton, Yogyakarta', -7.80495, 110.36462, 'Sewa Sepeda Onthel & Tur Foto Pagi Keraton', 45000, 15, 'ONTHEL15', '06.00 - 20.00 WIB', '6281227001173', 'https://www.google.com/maps/search/?api=1&query=-7.804950,110.364620', 'https://instagram.com/onthelheritage.jogja', '/assets/images/wisata-alunalun.jpg', 'verified', NULL);
+
+UPDATE umkm SET instagram = 'https://instagram.com/gudegwijilan.jogja' WHERE kode_umkm = 'umkm-01';
+UPDATE umkm SET instagram = 'https://instagram.com/batiksastrokraton' WHERE kode_umkm = 'umkm-03';
+UPDATE umkm SET instagram = 'https://instagram.com/bakpiabuwarni.pathok' WHERE kode_umkm = 'umkm-05';
+UPDATE umkm SET instagram = 'https://instagram.com/wedangkopiprambanan' WHERE kode_umkm = 'umkm-09';
+UPDATE umkm SET instagram = 'https://instagram.com/perakharyanto.kotagede' WHERE kode_umkm = 'umkm-11';
+UPDATE umkm SET instagram = 'https://instagram.com/waroengkopiklotok' WHERE kode_umkm = 'umkm-25';
+UPDATE umkm SET instagram = 'https://instagram.com/tempogelato.prawirotaman' WHERE kode_umkm = 'umkm-60';
+
+INSERT INTO wisata_umkm_sekitar (destinasi_id, umkm_id, jarak_meter, rute_catatan) VALUES
+  (5, 72, 240, 'Butik busana lurik & batik modern tepi Malioboro'),
+  (58, 72, 520, 'Arah utara dari kawasan Titik Nol Kilometer'),
+  (31, 73, 720, 'Searah jalur pulang Makam Imogiri'),
+  (32, 73, 280, 'Workshop & butik fesyen ecoprint alami Wukirsari'),
+  (19, 74, 320, 'Titik kumpul armada jeep resmi lereng selatan Merapi'),
+  (61, 74, 680, 'Dekat gerbang The Lost World Castle'),
+  (1, 75, 220, 'Start point sepeda onthel sisi barat Alun-Alun Utara'),
+  (2, 75, 690, 'Rute santai ke lorong Taman Sari');
+
+INSERT INTO produk_umkm (umkm_id, nama_produk, harga) VALUES
+  (1, 'Nasi Gudeg Krecek Ayam Kampung', 28000),
+  (1, 'Gudeg Kendil Paket Keluarga (Porsi 5)', 125000),
+  (1, 'Telur Pindang & Tahu Bacem Tambahan', 12000),
+  (2, 'Es Gosrok Gula Jawa Ori', 12000),
+  (2, 'Wedang Ronde Jahe Bakar', 14000),
+  (2, 'Wedang Uwuh Madu Hangat', 15000),
+  (3, 'Kain Batik Tulis Motif Parang (2 m)', 285000),
+  (3, 'Syal Ecoprint Daun Jati', 85000),
+  (3, 'Paket Belajar Membatik Pemula (2 Jam)', 75000),
+  (4, 'Nasi Brongkos Koyor Sapi', 24000),
+  (4, 'Nasi Brongkos Telur Pindang', 20000),
+  (4, 'Es Teh Gula Batu', 6000),
+  (5, 'Bakpia Kacang Hijau Hangat (Isi 15)', 32000),
+  (5, 'Bakpia Kumbu Hitam (Isi 15)', 35000),
+  (5, 'Bakpia Keju Susu Spesial (Isi 15)', 38000),
+  (9, 'Paket Brongkos + Gereh Lombok Ijo', 28000),
+  (9, 'Pisang Goreng Madu Hangat', 18000),
+  (9, 'Kopi Klothok Tubruk Prambanan', 12000),
+  (11, 'Cincin Perak Filigree 925', 145000),
+  (11, 'Bros Mataram Lapis Perak', 120000),
+  (11, 'Gelang Anyam Kotagede Custom', 165000),
+  (25, 'Paket Sayur Lodeh & Nasi Sepuasnya', 15000),
+  (25, 'Telur Dadar Krispi Legendaris', 6500),
+  (25, 'Pisang Goreng Panas (Porsi 2)', 6500),
+  (60, 'Gelato Cup 2 Rasa (Medium)', 30000),
+  (60, 'Gelato Cone 3 Rasa (Large)', 45000),
+  (60, 'Affogato Espresso Kopi Lokal', 35000),
+  (72, 'Kemeja Tenun Lurik Pria Lengan Pendek', 135000),
+  (72, 'Outer Kimono Batik Cap Modern', 165000),
+  (72, 'Selendang Batik Viscose Motif Kawung', 75000),
+  (73, 'Blouse Ecoprint Daun Jati Katun Primisima', 185000),
+  (73, 'Scarf Ecoprint Sutra Campur', 110000),
+  (73, 'Tote Bag Kanvas Pewarna Alam', 65000),
+  (74, 'Paket Jeep Short Route (1,5 Jam, maks 4 org)', 350000),
+  (74, 'Paket Jeep Medium Route (2,5 Jam, maks 4 org)', 450000),
+  (74, 'Paket Sunrise Jeep + Bunker Kaliadem', 550000),
+  (75, 'Sewa Sepeda Onthel Klasik (3 Jam)', 45000),
+  (75, 'Tur Sepeda Pagi Keraton–Kotagede + Pemandu', 120000),
+  (75, 'Sesi Foto Busana Jawa + Properti Onthel', 95000);

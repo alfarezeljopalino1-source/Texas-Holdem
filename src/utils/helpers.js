@@ -34,10 +34,36 @@ function isSafeImageUrl(url) {
   return /^https?:\/\//i.test(clean) || clean.startsWith('/assets/');
 }
 
+function normalizeInstagramUrl(raw) {
+  const clean = String(raw || '').trim();
+  if (!clean) return null;
+  if (/^https?:\/\/(www\.)?instagram\.com\/[a-zA-Z0-9._-]+\/?/i.test(clean)) {
+    return clean;
+  }
+  const handle = clean.replace(/^@/, '').trim();
+  if (/^[a-zA-Z0-9._]{2,40}$/.test(handle)) {
+    return `https://instagram.com/${handle}`;
+  }
+  throw new AppError(400, 'Format Instagram tidak valid. Gunakan @username atau tautan https://instagram.com/...');
+}
+
+function parseProdukList(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((p) => ({
+      nama: String(p?.nama || p?.namaProduk || '').trim().slice(0, 120),
+      harga: Math.max(0, Math.round(Number(p?.harga || 0)))
+    }))
+    .filter((p) => p.nama.length > 0)
+    .slice(0, 10);
+}
+
 module.exports = {
   formatWaNumber,
   clampDiscount,
   makePromoCode,
   toDateOnly,
-  isSafeImageUrl
+  isSafeImageUrl,
+  normalizeInstagramUrl,
+  parseProdukList
 };
