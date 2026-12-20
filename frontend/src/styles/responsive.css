@@ -273,6 +273,22 @@
   .travel-pass__stops {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .umkm-dossier__layout {
+    grid-template-columns: minmax(255px, 300px) minmax(0, 1fr);
+  }
+
+  .umkm-dossier__content {
+    padding: 1.35rem 1.35rem 1.5rem;
+  }
+
+  .umkm-menu-row__leader {
+    display: none;
+  }
+
+  .umkm-nearby-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 680px) {
@@ -653,6 +669,90 @@
   .pkt-timeline__img {
     width: 100%;
     height: 140px;
+  }
+
+  .umkm-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .umkm-dossier {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+  }
+
+  .umkm-dossier__layout {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .umkm-dossier__layout::-webkit-scrollbar {
+    display: none;
+  }
+
+  .umkm-dossier__aside {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 0;
+    gap: 0;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  .umkm-dossier__media {
+    height: 205px;
+    border-radius: 0;
+    border: none;
+  }
+
+  .umkm-voucher-stub {
+    margin: 0.95rem 1rem 0;
+  }
+
+  .umkm-aside-info {
+    padding: 0.85rem 1rem 1rem;
+    border-top: none;
+  }
+
+  .umkm-dossier__content {
+    padding: 1.15rem 1rem 1.35rem;
+    gap: 1.15rem;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  .umkm-dossier__head {
+    padding-right: 0;
+  }
+
+  .umkm-menu-row__leader {
+    display: none;
+  }
+
+  .umkm-nearby-list {
+    grid-template-columns: 1fr;
+  }
+
+  .umkm-dossier__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 0.85rem 1rem max(1rem, env(safe-area-inset-bottom));
+    gap: 0.55rem;
+  }
+
+  .umkm-dossier__footer-secondary,
+  .umkm-dossier__footer-secondary .btn,
+  .umkm-dossier__cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .umkm-dossier__footer-hint {
+    display: none;
   }
 
   .drawer-panel {
