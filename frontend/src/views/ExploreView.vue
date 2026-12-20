@@ -1,24 +1,42 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Search, RotateCcw, MapPin, Tag, Clock, ArrowRight, Compass, Store } from 'lucide-vue-next';
+import {
+  Search,
+  MapPin,
+  Clock,
+  ArrowRight,
+  Compass,
+  Store,
+  Ticket,
+  RotateCcw,
+  ShoppingBag,
+  ChevronRight
+} from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
-import { formatRupiahStrict, onImgError, UMKM_CATEGORIES, groupWisataByKabupaten } from '../utils/format';
+import {
+  formatRupiahStrict,
+  onImgError,
+  getOpenStatus,
+  UMKM_CATEGORIES,
+  UMKM_FALLBACK_IMAGES,
+  groupWisataByKabupaten
+} from '../utils/format';
 import { useI18n } from '../composables/useI18n';
 import LeafletMap from '../components/LeafletMap.vue';
-import UmkmCard from '../components/UmkmCard.vue';
 import UmkmDetailModal from '../components/UmkmDetailModal.vue';
+import PackageBookingModal from '../components/PackageBookingModal.vue';
 
 const route = useRoute();
 const router = useRouter();
-const { t, localizeTier, localizeDurationType, localizeRegion, localizePaket } = useI18n();
+const { localizeTier, localizeDurationType, localizeRegion, localizePaket } = useI18n();
 
 const activeTab = ref('paket');
 const searchQuery = ref('');
 const selectedKabupaten = ref('Semua');
 const selectedDurasi = ref('semua');
-const selectedTier = ref('semua');
-const activePaketId = ref('');
+const selectedPaketId = ref('');
+const selectedStopId = ref('');
 
 const umkmQuery = ref('');
 const umkmKabupaten = ref('Semua');
@@ -27,7 +45,9 @@ const umkmWisataId = ref('');
 const highlightedUmkmId = ref('');
 const activeUmkmDetail = ref(null);
 
+const bookingModalOpen = ref(false);
 const paketList = ref([]);
+const guidesList = ref([]);
 const umkmList = ref([]);
 const wisataList = ref([]);
 const loadingPaket = ref(true);
@@ -36,14 +56,13 @@ const loadingUmkm = ref(true);
 const kabupatenOptions = ['Semua', 'Kota Yogyakarta', 'Sleman', 'Bantul', 'Gunungkidul', 'Kulon Progo'];
 const groupedWisata = computed(() => groupWisataByKabupaten(wisataList.value));
 
-const localizedPaketList = computed(() => {
+const filteredPaketList = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   return paketList.value
     .map((p) => localizePaket(p))
     .filter((p) => {
       if (selectedKabupaten.value !== 'Semua' && p.kabupaten !== selectedKabupaten.value) return false;
       if (selectedDurasi.value !== 'semua' && (p.durasiTipe || 'full-day') !== selectedDurasi.value) return false;
-      if (selectedTier.value !== 'semua' && p.tierBudget !== selectedTier.value) return false;
       if (q) {
         const stopNames = (p.stops || []).map((s) => s.namaWisata).join(' ');
         const hay = `${p.nama} ${p.koridor} ${p.kabupaten} ${p.ringkasan} ${stopNames}`.toLowerCase();
@@ -55,42 +74,81 @@ const localizedPaketList = computed(() => {
 
 const selectedPaket = computed(
   () =>
-    localizedPaketList.value.find((p) => p.id === activePaketId.value) ||
-    localizedPaketList.value[0] ||
+    filteredPaketList.value.find((p) => p.id === selectedPaketId.value) ||
+    filteredPaketList.value[0] ||
     null
 );
 
-const activeCorridorStops = computed(() => selectedPaket.value?.stops || []);
+const activeStops = computed(() => selectedPaket.value?.stops || []);
+
+const activeStop = computed(
+  () =>
+    activeStops.value.find((s) => s.wisataId === selectedStopId.value) ||
+    activeStops.value[0] ||
+    null
+);
 
 const selectedWisataObj = computed(() =>
   umkmWisataId.value ? wisataList.value.find((w) => w.id === umkmWisataId.value) || null : null
 );
 
+function selectPaket(pkt) {
+  selectedPaketId.value = pkt.id;
+  selectedStopId.value = pkt.stops?.[0]?.wisataId || '';
+}
+
+function selectStopById(wisataId) {
+  selectedStopId.value = wisataId;
+}
+
+function openStopUmkm(u) {
+  activeUmkmDetail.value = {
+    ...u,
+    kabupaten: selectedPaket.value?.kabupaten || 'Yogyakarta',
+    namaWisata: activeStop.value?.namaWisata || '',
+    gambar: UMKM_FALLBACK_IMAGES[u.kategori] || UMKM_FALLBACK_IMAGES.Kuliner
+  };
+}
+
+function openBookingModal() {
+  if (!selectedPaket.value) return;
+  bookingModalOpen.value = true;
+}
+
 function syncFromRouteQuery() {
   activeTab.value = route.query.tab === 'umkm' ? 'umkm' : 'paket';
-  searchQuery.value = String(route.query.q || '');
-  selectedKabupaten.value = String(route.query.kabupaten || 'Semua');
-  selectedDurasi.value = String(route.query.durasi || 'semua');
-  selectedTier.value = String(route.query.tier || 'semua');
-  if (route.query.tab === 'umkm') {
-    umkmQuery.value = String(route.query.q || '');
-    umkmKabupaten.value = String(route.query.kabupaten || 'Semua');
-    umkmKategori.value = String(route.query.kategori || 'Semua');
-    umkmWisataId.value = String(route.query.wisata || '');
+  if (route.query.q) {
+    if (activeTab.value === 'umkm') umkmQuery.value = String(route.query.q);
+    else searchQuery.value = String(route.query.q);
   }
+  if (route.query.kabupaten) {
+    if (activeTab.value === 'umkm') umkmKabupaten.value = String(route.query.kabupaten);
+    else selectedKabupaten.value = String(route.query.kabupaten);
+  }
+  if (route.query.durasi) selectedDurasi.value = String(route.query.durasi);
+  if (route.query.kategori) umkmKategori.value = String(route.query.kategori);
+  if (route.query.wisata) umkmWisataId.value = String(route.query.wisata);
+  if (route.query.id) selectedPaketId.value = String(route.query.id);
 }
 
 async function fetchInitial() {
   loadingPaket.value = true;
   try {
-    const [pRes, wRes] = await Promise.all([apiRequest('/api/koridor'), apiRequest('/api/wisata')]);
+    const [pRes, wRes, gRes] = await Promise.all([
+      apiRequest('/api/koridor'),
+      apiRequest('/api/wisata'),
+      apiRequest('/api/guides')
+    ]);
     paketList.value = pRes;
     wisataList.value = wRes;
-    if (!activePaketId.value && pRes.length > 0) {
-      activePaketId.value = pRes[0].id;
+    guidesList.value = gRes;
+    if (pRes.length > 0 && !selectedPaketId.value) {
+      selectPaket(pRes[0]);
+    } else if (selectedPaket.value) {
+      selectedStopId.value = selectedPaket.value.stops?.[0]?.wisataId || '';
     }
   } catch (err) {
-    console.error('Gagal memuat daftar paket:', err);
+    console.error('Gagal memuat data peta rute:', err);
   } finally {
     loadingPaket.value = false;
   }
@@ -114,16 +172,11 @@ async function fetchUmkm() {
   }
 }
 
-function switchTab(tab) {
-  activeTab.value = tab;
-}
-
-function resetFilters() {
+function resetPaketFilters() {
   searchQuery.value = '';
   selectedKabupaten.value = 'Semua';
   selectedDurasi.value = 'semua';
-  selectedTier.value = 'semua';
-  activePaketId.value = paketList.value[0]?.id || '';
+  if (paketList.value.length > 0) selectPaket(paketList.value[0]);
   router.replace({ path: '/beranda' });
 }
 
@@ -136,8 +189,8 @@ function resetUmkmFilters() {
   router.replace({ path: '/beranda', query: { tab: 'umkm' } });
 }
 
-function openPaket(pktId) {
-  router.push({ path: '/paket', query: { id: pktId } });
+function handleSelectUmkmRow(u) {
+  highlightedUmkmId.value = u.id;
 }
 
 function handleMapSelectUmkm(umkmId) {
@@ -147,6 +200,12 @@ function handleMapSelectUmkm(umkmId) {
 }
 
 watch(() => route.query, syncFromRouteQuery);
+
+watch(selectedPaket, (next) => {
+  if (next && (!next.stops || !next.stops.some((s) => s.wisataId === selectedStopId.value))) {
+    selectedStopId.value = next.stops?.[0]?.wisataId || '';
+  }
+});
 
 watch([umkmKabupaten, umkmKategori, umkmWisataId], () => {
   fetchUmkm();
@@ -165,275 +224,365 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="page-shell">
-    <section class="explore-header">
+  <div class="page-shell atlas-page">
+    <section class="atlas-header">
       <div class="container">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;">
+        <div class="atlas-header__top">
           <div>
-            <h1 style="font-size: var(--text-3xl);">
-              {{ activeTab === 'paket' ? t('explore.title') : 'Peta & Pencarian UMKM Wisata DIY' }}
+            <h1 class="atlas-header__title">
+              {{ activeTab === 'paket' ? 'Peta Perjalanan Multi-Wisata' : 'Peta & Pencarian UMKM Jogja' }}
             </h1>
-            <div class="explore-tabs" role="tablist" aria-label="Mode pencarian peta">
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="activeTab === 'paket'"
-                class="filter-chip"
-                :class="{ 'is-active': activeTab === 'paket' }"
-                @click="switchTab('paket')"
-              >
-                <Compass :size="14" />
-                Paket Wisata ({{ localizedPaketList.length }})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="activeTab === 'umkm'"
-                class="filter-chip"
-                :class="{ 'is-active': activeTab === 'umkm' }"
-                @click="switchTab('umkm')"
-              >
-                <Store :size="14" />
-                Cari UMKM ({{ umkmList.length }})
-              </button>
-            </div>
+            <p class="atlas-header__hint">
+              <template v-if="activeTab === 'paket'">
+                Klik salah satu paket di daftar untuk melihat urutan pemberhentian, warung UMKM di tiap wisata, dan pesan 1× voucher bebas pilih.
+              </template>
+              <template v-else>
+                Pilih kategori atau wilayah, lalu klik warung UMKM di daftar maupun pin oranye pada peta untuk melihat katalog harga &amp; rute Maps.
+              </template>
+            </p>
           </div>
 
-          <span class="badge badge--teal mono">
-            {{ activeTab === 'paket' ? `${localizedPaketList.length} Paket Tersedia` : `${umkmList.length} UMKM Terverifikasi` }}
+          <div class="atlas-mode-switch" role="tablist" aria-label="Pilih mode peta">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'paket'"
+              class="atlas-mode-btn"
+              :class="{ 'is-active': activeTab === 'paket' }"
+              @click="activeTab = 'paket'"
+            >
+              <Compass :size="15" />
+              <span>Rute Paket</span>
+              <span class="atlas-mode-count mono">{{ filteredPaketList.length }}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'umkm'"
+              class="atlas-mode-btn"
+              :class="{ 'is-active': activeTab === 'umkm' }"
+              @click="activeTab = 'umkm'"
+            >
+              <Store :size="15" />
+              <span>Cari UMKM</span>
+              <span class="atlas-mode-count mono">{{ umkmList.length }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="activeTab === 'paket'" class="atlas-bar">
+          <div class="chip-bar atlas-chips">
+            <button
+              v-for="kab in kabupatenOptions"
+              :key="kab"
+              type="button"
+              class="filter-chip"
+              :class="{ 'is-active': selectedKabupaten === kab }"
+              @click="selectedKabupaten = kab"
+            >
+              {{ kab === 'Semua' ? 'Semua Wilayah' : localizeRegion(kab) }}
+            </button>
+          </div>
+
+          <div class="atlas-bar__right">
+            <select v-model="selectedDurasi" class="field__select atlas-select" aria-label="Filter durasi paket">
+              <option value="semua">Semua Durasi</option>
+              <option value="full-day">1 Hari Penuh</option>
+              <option value="half-day">Half-Day</option>
+            </select>
+
+            <div class="atlas-search">
+              <Search :size="15" class="atlas-search__icon" />
+              <input
+                v-model="searchQuery"
+                type="search"
+                class="field__input atlas-search__input"
+                placeholder="Cari paket / wisata..."
+                aria-label="Cari paket atau destinasi"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="atlas-bar">
+          <div class="chip-bar atlas-chips">
+            <button
+              type="button"
+              class="filter-chip"
+              :class="{ 'is-active': umkmKategori === 'Semua' }"
+              @click="umkmKategori = 'Semua'"
+            >
+              Semua Kategori
+            </button>
+            <button
+              v-for="cat in UMKM_CATEGORIES"
+              :key="cat"
+              type="button"
+              class="filter-chip"
+              :class="{ 'is-active': umkmKategori === cat }"
+              @click="umkmKategori = cat"
+            >
+              {{ cat }}
+            </button>
+          </div>
+
+          <div class="atlas-bar__right">
+            <select v-model="umkmKabupaten" class="field__select atlas-select" aria-label="Filter kabupaten UMKM">
+              <option v-for="kab in kabupatenOptions" :key="kab" :value="kab">
+                {{ kab === 'Semua' ? '5 Kabupaten' : localizeRegion(kab) }}
+              </option>
+            </select>
+
+            <select v-model="umkmWisataId" class="field__select atlas-select" aria-label="Filter kedekatan destinasi">
+              <option value="">Dekat Semua Wisata</option>
+              <optgroup v-for="group in groupedWisata" :key="group.kabupaten" :label="group.kabupaten">
+                <option v-for="w in group.items" :key="w.id" :value="w.id">{{ w.nama }}</option>
+              </optgroup>
+            </select>
+
+            <div class="atlas-search">
+              <Search :size="15" class="atlas-search__icon" />
+              <input
+                v-model="umkmQuery"
+                type="search"
+                class="field__input atlas-search__input"
+                placeholder="Cari UMKM / produk..."
+                aria-label="Cari usaha atau produk UMKM"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container atlas-workbench">
+      <div class="atlas-rail" :class="{ 'atlas-rail--empty': activeTab === 'paket' ? filteredPaketList.length === 0 : umkmList.length === 0 }">
+        <template v-if="activeTab === 'paket'">
+          <div v-if="loadingPaket" class="atlas-rail__skeletons">
+            <div v-for="n in 5" :key="n" class="skeleton-box" style="height: 82px; border-radius: var(--radius-md);"></div>
+          </div>
+
+          <div v-else-if="filteredPaketList.length === 0" class="atlas-empty">
+            <Compass :size="28" style="opacity: 0.45;" />
+            <strong>Belum ada paket yang cocok</strong>
+            <button type="button" class="btn btn--outline btn--sm" @click="resetPaketFilters">
+              <RotateCcw :size="14" /> Reset filter
+            </button>
+          </div>
+
+          <button
+            v-for="pkt in filteredPaketList"
+            :key="pkt.id"
+            type="button"
+            class="atlas-item"
+            :class="{ 'is-selected': selectedPaket?.id === pkt.id }"
+            @click="selectPaket(pkt)"
+          >
+            <img
+              :src="pkt.gambar"
+              :alt="pkt.nama"
+              class="atlas-item__thumb"
+              loading="lazy"
+              @error="onImgError($event, '/assets/images/wisata-prambanan.jpg')"
+            />
+            <div class="atlas-item__body">
+              <div class="atlas-item__meta">
+                <span>{{ localizeRegion(pkt.kabupaten) }}</span>
+                <span>{{ localizeDurationType(pkt.durasiTipe) }}</span>
+              </div>
+              <strong class="atlas-item__title">{{ pkt.nama }}</strong>
+              <div class="atlas-item__foot">
+                <span class="atlas-item__stat">{{ (pkt.stops || []).length }} wisata · {{ pkt.totalUmkmRute || 0 }} UMKM</span>
+                <span class="mono atlas-item__price">{{ formatRupiahStrict(pkt.harga) }}</span>
+              </div>
+            </div>
+          </button>
+        </template>
+
+        <template v-else>
+          <div v-if="loadingUmkm" class="atlas-rail__skeletons">
+            <div v-for="n in 5" :key="n" class="skeleton-box" style="height: 82px; border-radius: var(--radius-md);"></div>
+          </div>
+
+          <div v-else-if="umkmList.length === 0" class="atlas-empty">
+            <Store :size="28" style="opacity: 0.45;" />
+            <strong>Belum ada UMKM yang cocok</strong>
+            <button type="button" class="btn btn--outline btn--sm" @click="resetUmkmFilters">
+              <RotateCcw :size="14" /> Reset filter
+            </button>
+          </div>
+
+          <div
+            v-for="u in umkmList"
+            :key="u.id"
+            class="atlas-item atlas-item--umkm"
+            :class="{ 'is-selected': highlightedUmkmId === u.id }"
+            @click="handleSelectUmkmRow(u)"
+          >
+            <img
+              :src="u.gambar || UMKM_FALLBACK_IMAGES[u.kategori] || UMKM_FALLBACK_IMAGES.Kuliner"
+              :alt="u.nama"
+              class="atlas-item__thumb"
+              loading="lazy"
+              @error="onImgError($event, UMKM_FALLBACK_IMAGES[u.kategori] || '/assets/images/umkm-gudeg.jpg')"
+            />
+            <div class="atlas-item__body">
+              <div class="atlas-item__meta">
+                <span>{{ u.kategori }} · -{{ u.diskonPersen || 15 }}%</span>
+                <span :class="getOpenStatus(u.jamBuka).isOpen ? 'atlas-dot--open' : 'atlas-dot--closed'">
+                  {{ getOpenStatus(u.jamBuka).label }}
+                </span>
+              </div>
+              <strong class="atlas-item__title">{{ u.nama }}</strong>
+              <div class="atlas-item__foot">
+                <span class="atlas-item__stat">{{ u.kabupaten }}</span>
+                <button
+                  type="button"
+                  class="atlas-item__action"
+                  @click.stop="activeUmkmDetail = u"
+                >
+                  <ShoppingBag :size="12" /> Detail
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="atlas-stage">
+        <div v-if="activeTab === 'paket' && selectedPaket" class="atlas-stage__head">
+          <div style="min-width: 0;">
+            <div class="atlas-stage__eyebrow">
+              <span>{{ localizeRegion(selectedPaket.kabupaten) }}</span>
+              <span>{{ localizeTier(selectedPaket.tierBudget) }}</span>
+              <span>{{ (selectedPaket.stops || []).length }} pemberhentian</span>
+            </div>
+            <h2 class="atlas-stage__title">{{ selectedPaket.nama }}</h2>
+          </div>
+
+          <span class="atlas-voucher-pill">
+            <Ticket :size="14" />
+            <span>1× voucher · {{ selectedPaket.totalUmkmRute || 0 }} UMKM</span>
           </span>
         </div>
 
-        <div v-if="activeTab === 'paket'" class="explore-filters">
-          <div style="position: relative;">
-            <Search
-              :size="16"
-              style="position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--ink-muted);"
-            />
-            <input
-              v-model="searchQuery"
-              type="search"
-              class="field__input"
-              style="padding-left: 2.5rem;"
-              :placeholder="t('explore.searchPlaceholder')"
-              :aria-label="t('explore.searchPlaceholder')"
-            />
-          </div>
-
-          <select v-model="selectedKabupaten" class="field__select" :aria-label="t('hero.regency')">
-            <option v-for="kab in kabupatenOptions" :key="kab" :value="kab">
-              {{ kab === 'Semua' ? t('explore.allRegencies') : localizeRegion(kab) }}
-            </option>
-          </select>
-
-          <select v-model="selectedDurasi" class="field__select" :aria-label="t('hero.duration')">
-            <option value="semua">{{ t('hero.allDurations') }}</option>
-            <option value="full-day">{{ t('paket.fullDay') }}</option>
-            <option value="half-day">{{ t('paket.halfDay') }}</option>
-          </select>
-
-          <select v-model="selectedTier" class="field__select" :aria-label="t('hero.budget')">
-            <option value="semua">{{ t('explore.allBudgets') }}</option>
-            <option value="hemat">{{ t('paket.hemat') }}</option>
-            <option value="menengah">{{ t('paket.menengah') }}</option>
-            <option value="eksklusif">{{ t('paket.eksklusif') }}</option>
-          </select>
-
-          <button type="button" class="btn btn--outline btn--sm" @click="resetFilters">
-            <RotateCcw :size="14" />
-            {{ t('explore.reset') }}
-          </button>
+        <div class="atlas-stage__map">
+          <LeafletMap
+            v-if="activeTab === 'paket'"
+            :wisata-list="[]"
+            :umkm-list="[]"
+            :corridor-stops="activeStops"
+            :highlighted-id="activeStop?.wisataId || ''"
+            :focus-pan="true"
+            height="100%"
+            @select-wisata="selectStopById"
+          />
+          <LeafletMap
+            v-else
+            :wisata-list="selectedWisataObj ? [selectedWisataObj] : []"
+            :umkm-list="umkmList"
+            :ring-center="selectedWisataObj ? selectedWisataObj.koordinat : null"
+            :highlighted-id="highlightedUmkmId"
+            :focus-pan="true"
+            height="100%"
+            @select-umkm="handleMapSelectUmkm"
+          />
         </div>
 
-        <div v-else class="explore-filters">
-          <div style="position: relative;">
-            <Search
-              :size="16"
-              style="position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--ink-muted);"
-            />
-            <input
-              v-model="umkmQuery"
-              type="search"
-              class="field__input"
-              style="padding-left: 2.5rem;"
-              placeholder="Cari nama usaha, menu, produk, atau alamat..."
-              aria-label="Cari UMKM wisata"
-            />
+        <div v-if="activeTab === 'paket' && selectedPaket" class="atlas-flap">
+          <div class="atlas-stops-row" role="tablist" aria-label="Urutan pemberhentian wisata">
+            <template v-for="(stop, idx) in activeStops" :key="stop.wisataId">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeStop?.wisataId === stop.wisataId"
+                class="atlas-stop-btn"
+                :class="{ 'is-active': activeStop?.wisataId === stop.wisataId }"
+                @click="selectStopById(stop.wisataId)"
+              >
+                <span class="atlas-stop-btn__num mono">0{{ stop.urutan }}</span>
+                <span class="atlas-stop-btn__name">{{ stop.namaWisata }}</span>
+              </button>
+              <ChevronRight v-if="idx < activeStops.length - 1" :size="14" class="atlas-stop-arrow" aria-hidden="true" />
+            </template>
           </div>
 
-          <select v-model="umkmKabupaten" class="field__select" aria-label="Filter kabupaten UMKM">
-            <option v-for="kab in kabupatenOptions" :key="kab" :value="kab">
-              {{ kab === 'Semua' ? 'Semua Kabupaten (5 DIY)' : localizeRegion(kab) }}
-            </option>
-          </select>
+          <div v-if="activeStop" class="atlas-stop-detail">
+            <img
+              :src="activeStop.gambar"
+              :alt="activeStop.namaWisata"
+              class="atlas-stop-detail__img"
+              loading="lazy"
+              @error="onImgError($event, '/assets/images/wisata-keraton.jpg')"
+            />
+            <div class="atlas-stop-detail__body">
+              <div class="atlas-stop-detail__head">
+                <strong>{{ activeStop.namaWisata }}</strong>
+                <span class="mono atlas-stop-detail__time">
+                  <Clock :size="12" /> {{ activeStop.waktuSlot }} · {{ activeStop.jamLabel }}
+                </span>
+              </div>
+              <p class="atlas-stop-detail__note">{{ activeStop.catatanRute }}</p>
 
-          <select v-model="umkmKategori" class="field__select" aria-label="Filter kategori UMKM">
-            <option value="Semua">Semua Kategori</option>
-            <option v-for="cat in UMKM_CATEGORIES" :key="cat" :value="cat">{{ cat }}</option>
-          </select>
+              <div v-if="activeStop.umkmList && activeStop.umkmList.length > 0" class="atlas-stop-umkm">
+                <span class="atlas-stop-umkm__label">UMKM di sekitar titik ini:</span>
+                <button
+                  v-for="u in activeStop.umkmList"
+                  :key="u.id"
+                  type="button"
+                  class="atlas-umkm-chip"
+                  @click="openStopUmkm(u)"
+                >
+                  <Store :size="11" />
+                  <span>{{ u.nama }}</span>
+                  <span class="mono atlas-umkm-chip__disc">-{{ u.diskonPersen }}%</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
-          <select v-model="umkmWisataId" class="field__select" aria-label="Filter kedekatan destinasi">
-            <option value="">Dekat Semua Destinasi</option>
-            <optgroup v-for="group in groupedWisata" :key="group.kabupaten" :label="group.kabupaten">
-              <option v-for="w in group.items" :key="w.id" :value="w.id">{{ w.nama }}</option>
-            </optgroup>
-          </select>
+          <div class="atlas-flap__foot">
+            <p class="atlas-flap__rule">
+              <MapPin :size="14" />
+              <span>Bebas tukar <strong>1 voucher</strong> di salah satu UMKM pemberhentian mana pun (hanya berlaku 1 kali pakai).</span>
+            </p>
+            <div class="atlas-flap__actions">
+              <RouterLink :to="{ path: '/paket', query: { id: selectedPaket.id } }" class="btn btn--outline btn--sm">
+                Bandingkan
+              </RouterLink>
+              <button type="button" class="btn btn--primary btn--sm" @click="openBookingModal">
+                Pesan Paket
+                <ArrowRight :size="14" />
+              </button>
+            </div>
+          </div>
+        </div>
 
-          <button type="button" class="btn btn--outline btn--sm" @click="resetUmkmFilters">
-            <RotateCcw :size="14" />
-            {{ t('explore.reset') }}
+        <div v-else-if="activeTab === 'umkm'" class="atlas-flap atlas-flap--compact">
+          <p class="atlas-flap__rule">
+            <Store :size="14" />
+            <span>
+              Menampilkan <strong>{{ umkmList.length }}</strong> UMKM terverifikasi.
+              Klik titik pada peta atau tombol <strong>Detail</strong> untuk melihat daftar harga produk &amp; arah Google Maps.
+            </span>
+          </p>
+          <button
+            v-if="umkmKategori !== 'Semua' || umkmKabupaten !== 'Semua' || umkmWisataId || umkmQuery"
+            type="button"
+            class="btn btn--outline btn--sm"
+            @click="resetUmkmFilters"
+          >
+            <RotateCcw :size="14" /> Reset
           </button>
         </div>
       </div>
     </section>
 
-    <div v-if="activeTab === 'paket'" class="container split-explorer">
-      <div>
-        <div v-if="loadingPaket" class="split-explorer__list">
-          <div v-for="n in 4" :key="n" class="dest-card skeleton-box" style="height: 290px;"></div>
-        </div>
-
-        <div
-          v-else-if="localizedPaketList.length === 0"
-          class="form-card"
-          style="text-align: center; padding: 3rem 1.5rem;"
-        >
-          <h3>{{ t('paket.emptyTitle') }}</h3>
-          <p style="color: var(--ink-secondary); margin-top: 0.5rem;">
-            {{ t('paket.emptyDesc') }}
-          </p>
-          <button type="button" class="btn btn--primary btn--sm" style="margin-top: 1rem;" @click="resetFilters">
-            {{ t('explore.resetFilter') }}
-          </button>
-        </div>
-
-        <div v-else class="split-explorer__list">
-          <article
-            v-for="pkt in localizedPaketList"
-            :key="pkt.id"
-            class="dest-card"
-            :class="{ 'is-highlighted': selectedPaket?.id === pkt.id }"
-            style="cursor: pointer;"
-            @mouseenter="activePaketId = pkt.id"
-            @click="activePaketId = pkt.id"
-          >
-            <div class="dest-card__media" style="aspect-ratio: 16 / 9;">
-              <img
-                :src="pkt.gambar"
-                :alt="pkt.nama"
-                class="dest-card__img"
-                loading="lazy"
-                @error="onImgError($event, '/assets/images/wisata-prambanan.jpg')"
-              />
-              <div class="dest-card__overlay-top">
-                <span class="badge badge--slate">
-                  <MapPin :size="11" />
-                  {{ localizeRegion(pkt.kabupaten) }}
-                </span>
-                <span class="badge badge--teal">{{ localizeTier(pkt.tierBudget) }}</span>
-              </div>
-            </div>
-
-            <div class="dest-card__body">
-              <div class="dest-card__meta-row">
-                <span style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--ink-muted);">
-                  <Clock :size="13" />
-                  {{ localizeDurationType(pkt.durasiTipe) }} · {{ (pkt.stops || []).length }} titik rute
-                </span>
-                <span class="badge badge--vibe">
-                  <Tag :size="11" />
-                  {{ pkt.coupons?.length || 0 }} kupon makan termasuk
-                </span>
-              </div>
-
-              <h3 class="dest-card__title">{{ pkt.nama }}</h3>
-              <p class="dest-card__summary">{{ pkt.ringkasan }}</p>
-
-              <div class="dest-card__tags" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
-                <span
-                  v-for="stop in pkt.stops || []"
-                  :key="`${pkt.id}-${stop.urutan}`"
-                  class="badge badge--vibe"
-                  style="font-size: 0.7rem;"
-                >
-                  {{ stop.urutan }}. {{ stop.namaWisata }}
-                </span>
-              </div>
-
-              <div class="dest-card__footer">
-                <span class="dest-card__price mono">
-                  {{ formatRupiahStrict(pkt.harga) }}
-                  <span style="font-family: var(--font-sans); font-size: 0.75rem; color: var(--ink-muted); font-weight: 500;">/org</span>
-                </span>
-                <button type="button" class="btn btn--primary btn--sm" @click.stop="openPaket(pkt.id)">
-                  Pesan Paket
-                  <ArrowRight :size="14" />
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <aside class="split-explorer__map" aria-label="Peta rute paket tersinkronisasi">
-        <LeafletMap
-          :wisata-list="[]"
-          :umkm-list="[]"
-          :corridor-stops="activeCorridorStops"
-          height="100%"
-        />
-      </aside>
-    </div>
-
-    <div v-else class="container split-explorer">
-      <div>
-        <div v-if="loadingUmkm" class="split-explorer__list">
-          <div v-for="n in 4" :key="n" class="dest-card skeleton-box" style="height: 310px;"></div>
-        </div>
-
-        <div
-          v-else-if="umkmList.length === 0"
-          class="form-card"
-          style="text-align: center; padding: 3rem 1.5rem;"
-        >
-          <h3>{{ t('explore.emptyUmkmTitle') }}</h3>
-          <p style="color: var(--ink-secondary); margin-top: 0.5rem;">
-            Coba ubah kata kunci pencarian, kategori usaha, atau pilihan kabupaten.
-          </p>
-          <button type="button" class="btn btn--primary btn--sm" style="margin-top: 1rem;" @click="resetUmkmFilters">
-            {{ t('explore.resetFilter') }}
-          </button>
-        </div>
-
-        <div v-else class="split-explorer__list">
-          <div
-            v-for="u in umkmList"
-            :key="u.id"
-            class="umkm-card-wrap"
-            :class="{ 'umkm-card-wrap--active': highlightedUmkmId === u.id }"
-            @mouseenter="highlightedUmkmId = u.id"
-          >
-            <UmkmCard
-              :umkm="u"
-              :context-destination="selectedWisataObj?.nama || u.namaWisata"
-              @select="activeUmkmDetail = $event"
-            />
-          </div>
-        </div>
-      </div>
-
-      <aside class="split-explorer__map" aria-label="Peta sebaran UMKM wisata">
-        <LeafletMap
-          :wisata-list="selectedWisataObj ? [selectedWisataObj] : []"
-          :umkm-list="umkmList"
-          :ring-center="selectedWisataObj ? selectedWisataObj.koordinat : null"
-          :highlighted-id="highlightedUmkmId"
-          height="100%"
-          @select-umkm="handleMapSelectUmkm"
-        />
-      </aside>
-    </div>
-
     <UmkmDetailModal :umkm="activeUmkmDetail" @close="activeUmkmDetail = null" />
+    <PackageBookingModal
+      v-model="bookingModalOpen"
+      :paket="selectedPaket"
+      :guides="guidesList"
+    />
   </div>
 </template>

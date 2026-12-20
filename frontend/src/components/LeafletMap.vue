@@ -40,6 +40,10 @@ const props = defineProps({
   showLegend: {
     type: Boolean,
     default: true
+  },
+  focusPan: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -109,12 +113,17 @@ function renderLayers() {
         zIndexOffset: isActive ? 500 : 250
       });
 
-      const stopLabel = 'Titik';
+      const stopLabel = 'Pemberhentian';
+      const umkmCount = Array.isArray(stop.umkmList) ? stop.umkmList.length : 0;
+      const umkmLine = umkmCount > 0
+        ? `<div style="font-size:11px;font-weight:600;color:#0F766E;margin-top:4px;">${umkmCount} UMKM mitra tersedia</div>`
+        : '';
       marker.bindPopup(
         `<div style="min-width:190px;font-family:var(--font-sans);">
           <div style="font-size:11px;font-weight:700;color:#C86428;text-transform:uppercase;">${stopLabel} ${stop.urutan || idx + 1} · ${escapeHtml(localizeSlot(stop.waktuSlot))} (${escapeHtml(stop.jamLabel)})</div>
           <div style="font-weight:700;font-size:14px;margin:3px 0;color:#111C24;">${escapeHtml(stop.namaWisata)}</div>
           <div style="font-size:12px;color:#3D4E5A;">${escapeHtml(stop.catatanRute)}</div>
+          ${umkmLine}
         </div>`
       );
 
@@ -195,7 +204,12 @@ function updateHighlight(newId, oldId) {
     const curr = markerRegistry.get(newId);
     curr.marker.setIcon(createPinIcon(curr.type, curr.label, true));
     curr.marker.setZIndexOffset(700);
-    curr.marker.openPopup();
+    if (props.focusPan) {
+      map.panTo(curr.marker.getLatLng(), { animate: true, duration: 0.45 });
+    }
+    if (window.innerWidth > 680) {
+      curr.marker.openPopup();
+    }
   }
 }
 
@@ -238,7 +252,7 @@ watch(
 </script>
 
 <template>
-  <div class="map-frame" :style="{ height, minHeight: height === '100%' ? '420px' : height }">
+  <div class="map-frame" :style="{ height, minHeight: height === '100%' ? '280px' : height }">
     <div ref="mapEl" class="map-frame__canvas" role="region" :aria-label="'Peta interaktif destinasi dan UMKM Yogyakarta'"></div>
     <div v-if="showLegend" class="map-legend">
       <span v-if="wisataList.length > 0" class="map-legend__item">
