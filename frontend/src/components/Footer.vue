@@ -1,11 +1,19 @@
 <script setup>
+import { computed } from 'vue';
 import { MessageCircle, Phone, Mail } from 'lucide-vue-next';
 import { useI18n } from '../composables/useI18n';
 import { useAuth } from '../composables/useAuth';
 import WaveDivider from './WaveDivider.vue';
 
 const { t } = useI18n();
-const { isAuthenticated, dashboardPath } = useAuth();
+const { isAuthenticated, isAdmin, isMitra, dashboardPath } = useAuth();
+
+const accountLabel = computed(() => {
+  if (!isAuthenticated.value) return t('nav.loginPortal');
+  if (isAdmin.value) return t('nav.adminConsole');
+  if (isMitra.value) return t('nav.partnerHub');
+  return t('nav.passport');
+});
 </script>
 
 <template>
@@ -90,7 +98,7 @@ const { isAuthenticated, dashboardPath } = useAuth();
             <li><RouterLink to="/daftar-mitra">{{ t('nav.partner') }}</RouterLink></li>
             <li>
               <RouterLink :to="isAuthenticated ? dashboardPath : '/login'">
-                {{ isAuthenticated ? t('nav.passport') : t('nav.partnerPortal') }}
+                {{ accountLabel }}
               </RouterLink>
             </li>
           </ul>

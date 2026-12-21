@@ -12,13 +12,17 @@ import {
   Ticket,
   Search,
   LogOut,
-  ExternalLink
+  ExternalLink,
+  Users,
+  Trash2,
+  Settings
 } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../composables/useAuth';
 import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
 import { formatRupiahStrict } from '../utils/format';
+import AccountSettingsModal from '../components/AccountSettingsModal.vue';
 
 const router = useRouter();
 const { user, isAdmin, refreshAuth, logout } = useAuth();
@@ -27,12 +31,16 @@ const { showToast } = useToast();
 
 const activeSection = ref('overview');
 const overview = ref(null);
+const usersList = ref([]);
 const loading = ref(true);
 const errorMsg = ref('');
 const umkmFilter = ref('all');
 const umkmSearch = ref('');
 const bookingFilter = ref('all');
 const bookingSearch = ref('');
+const userRoleFilter = ref('all');
+const userSearch = ref('');
+const accountModalOpen = ref(false);
 
 const filteredUmkm = computed(() => {
   const list = overview.value?.umkm || [];
@@ -62,6 +70,25 @@ const filteredBookings = computed(() => {
 
 const pendingUmkmList = computed(() => (overview.value?.umkm || []).filter((u) => u.status === 'pending'));
 
+const filteredUsers = computed(() => {
+  const q = userSearch.value.trim().toLowerCase();
+  return usersList.value.filter((acc) => {
+    if (userRoleFilter.value !== 'all' && acc.role !== userRoleFilter.value) return false;
+    if (q) {
+      const hay = `${acc.nama} ${acc.email} ${acc.noWa} ${acc.asal} ${acc.role}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+});
+
+function formatShortDate(val) {
+  if (!val) return '-';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val).slice(0, 10);
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
 async function loadOverview() {
   loading.value = true;
   errorMsg.value = '';
@@ -69,13 +96,48 @@ async function loadOverview() {
     await refreshAuth(true);
     if (!isAdmin.value) {
       overview.value = null;
+      usersList.value = [];
       return;
     }
-    overview.value = await apiRequest('/api/admin/overview');
+    const [ov, us] = await Promise.all([
+      apiRequest('/api/admin/overview'),
+      apiRequest('/api/admin/users')
+    ]);
+    overview.value = ov;
+    usersList.value = Array.isArray(us) ? us : [];
   } catch (err) {
     errorMsg.value = err.message || 'Gagal memuat konsol operasional.';
   } finally {
     loading.value = false;
+  }
+}
+
+async function changeUserRole(acc, nextRole) {
+  try {
+    await apiRequest(`/api/admin/users/${encodeURIComponent(acc.id)}/role`, {
+      method: 'PATCH',
+      body: { role: nextRole }
+    });
+    showToast(`Peran akun "${acc.nama}" diubah menjadi ${nextRole}.`);
+    await loadOverview();
+  } catch (err) {
+    showToast(err.message || 'Gagal mengubah peran akun.', 'error');
+    await loadOverview();
+  }
+}
+
+async function removeUser(acc) {
+  if (!window.confirm(`Hapus akun "${acc.nama}" (${acc.email})? Riwayat gerai & reservasi tetap tersimpan.`)) {
+    return;
+  }
+  try {
+    await apiRequest(`/api/admin/users/${encodeURIComponent(acc.id)}`, {
+      method: 'DELETE'
+    });
+    showToast(`Akun "${acc.nama}" berhasil dihapus.`);
+    await loadOverview();
+  } catch (err) {
+    showToast(err.message || 'Gagal menghapus akun.', 'error');
   }
 }
 
@@ -177,20 +239,37 @@ onMounted(loadOverview);
           @click="activeSection = 'bookings'"
         >
           <Ticket :size="17" />
-          <span>{{ 'Reservasi & E-Kupon' }}</span>
+          <span>Reservasi &amp; E-Kupon</span>
           <span v-if="overview?.stats?.totalBookings" class="ws-nav__badge">
             {{ overview.stats.totalBookings }}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="ws-nav__item ws-nav__item--dark"
+          :class="{ 'is-active': activeSection === 'users' }"
+          @click="activeSection = 'users'"
+        >
+          <Users :size="17" />
+          <span>Kelola Akun</span>
+          <span v-if="usersList.length > 0" class="ws-nav__badge">
+            {{ usersList.length }}
           </span>
         </button>
       </nav>
 
       <div class="ws-sidebar__section-label ws-sidebar__section-label--dark">
-        {{ 'Pintasan' }}
+        Pintasan
       </div>
       <div class="ws-nav">
+        <button type="button" class="ws-nav__item ws-nav__item--dark" @click="accountModalOpen = true">
+          <Settings :size="17" />
+          <span>Pengaturan Akun</span>
+        </button>
         <RouterLink to="/" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />
-          <span>{{ 'Lihat Situs Publik' }}</span>
+          <span>Lihat Situs Publik</span>
         </RouterLink>
       </div>
 
@@ -211,7 +290,9 @@ onMounted(loadOverview);
                 ? 'Pusat Operasional & Moderasi'
                 : activeSection === 'umkm'
                   ? 'Moderasi & Verifikasi Mitra UMKM'
-                  : 'Manajemen Reservasi & E-Kupon'
+                  : activeSection === 'users'
+                    ? 'Manajemen Akun & Peran'
+                    : 'Manajemen Reservasi & E-Kupon'
             }}
           </h1>
           <p class="ws-topbar__sub">
@@ -534,8 +615,101 @@ onMounted(loadOverview);
               </table>
             </div>
           </div>
+
+          <div v-if="activeSection === 'users'" style="display: grid; gap: 1rem;">
+            <div class="ws-toolbar">
+              <div style="position: relative; flex: 1; min-width: 220px;">
+                <Search :size="16" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--ink-muted);" />
+                <input
+                  v-model="userSearch"
+                  type="search"
+                  class="field__input"
+                  style="padding-left: 2.4rem;"
+                  placeholder="Cari nama, email, kota, atau WhatsApp..."
+                />
+              </div>
+
+              <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                <button
+                  v-for="r in ['all', 'Admin', 'Mitra UMKM', 'Wisatawan']"
+                  :key="r"
+                  type="button"
+                  class="filter-chip"
+                  :class="{ 'is-active': userRoleFilter === r }"
+                  @click="userRoleFilter = r"
+                >
+                  {{ r === 'all' ? 'Semua Peran' : r }}
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="editorial-table">
+                <thead>
+                  <tr>
+                    <th>Nama &amp; Email</th>
+                    <th>WhatsApp &amp; Kota</th>
+                    <th>Aktivitas</th>
+                    <th>Terdaftar</th>
+                    <th>Peran Akses</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="filteredUsers.length === 0">
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: var(--ink-muted);">
+                      Tidak ada akun yang cocok dengan filter.
+                    </td>
+                  </tr>
+                  <tr v-for="acc in filteredUsers" :key="acc.id">
+                    <td>
+                      <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                        <strong>{{ acc.nama }}</strong>
+                        <span v-if="Number(acc.id) === Number(user?.id)" class="badge badge--teal">Akun Anda</span>
+                      </div>
+                      <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">{{ acc.email }}</div>
+                    </td>
+                    <td>
+                      <div class="mono" style="font-size: 0.8rem;">{{ acc.noWa }}</div>
+                      <div style="font-size: 0.76rem; color: var(--ink-muted);">{{ acc.asal || 'Yogyakarta' }}</div>
+                    </td>
+                    <td class="mono" style="font-size: 0.78rem;">
+                      {{ acc.totalUmkm }} gerai · {{ acc.totalBookings }} booking
+                    </td>
+                    <td class="mono" style="font-size: 0.78rem;">{{ formatShortDate(acc.createdAt) }}</td>
+                    <td>
+                      <select
+                        :value="acc.role"
+                        class="field__select"
+                        style="padding: 0.35rem 0.65rem; min-width: 132px;"
+                        :disabled="Number(acc.id) === Number(user?.id)"
+                        @change="changeUserRole(acc, $event.target.value)"
+                      >
+                        <option value="Wisatawan">Wisatawan</option>
+                        <option value="Mitra UMKM">Mitra UMKM</option>
+                        <option value="Admin">Admin</option>
+                      </select>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn--outline btn--sm"
+                        :disabled="Number(acc.id) === Number(user?.id)"
+                        @click="removeUser(acc)"
+                      >
+                        <Trash2 :size="14" />
+                        Hapus
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </template>
       </div>
     </section>
+
+    <AccountSettingsModal v-model="accountModalOpen" />
   </div>
 </template>

@@ -12,7 +12,8 @@ import {
   Clock,
   XCircle,
   RefreshCw,
-  Ticket
+  Ticket,
+  Settings
 } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../composables/useAuth';
@@ -20,6 +21,7 @@ import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
 import { formatRupiahStrict, UMKM_CATEGORIES, UMKM_FALLBACK_IMAGES, groupWisataByKabupaten } from '../utils/format';
 import UmkmCard from '../components/UmkmCard.vue';
+import AccountSettingsModal from '../components/AccountSettingsModal.vue';
 
 const router = useRouter();
 const { user, isMitra, isAdmin, refreshAuth, logout } = useAuth();
@@ -27,6 +29,7 @@ const { localizeUmkmCategory, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('stores');
+const accountModalOpen = ref(false);
 const loading = ref(true);
 const overview = ref({ stats: {}, umkm: [], relatedBookings: [] });
 const wisataList = ref([]);
@@ -296,6 +299,10 @@ onMounted(loadData);
         {{ 'Pintasan' }}
       </div>
       <div class="ws-nav">
+        <button type="button" class="ws-nav__item ws-nav__item--dark" @click="accountModalOpen = true">
+          <Settings :size="17" />
+          <span>Pengaturan Akun</span>
+        </button>
         <RouterLink to="/paket" class="ws-nav__item ws-nav__item--dark">
           <ExternalLink :size="17" />
           <span>Lihat Paket Wisata</span>
@@ -689,5 +696,7 @@ onMounted(loadData);
         </div>
       </div>
     </section>
+
+    <AccountSettingsModal v-model="accountModalOpen" />
   </div>
 </template>

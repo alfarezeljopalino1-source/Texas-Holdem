@@ -15,7 +15,8 @@ import {
   ArrowRight,
   Clock,
   Sparkles,
-  Sun
+  Sun,
+  Settings
 } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 import { useWishlist } from '../composables/useWishlist';
@@ -24,6 +25,7 @@ import { useToast } from '../composables/useToast';
 import { formatRupiah, formatRupiahStrict, onImgError } from '../utils/format';
 import TravelPassPrint from '../components/TravelPassPrint.vue';
 import PackagePlannerStudio from '../components/PackagePlannerStudio.vue';
+import AccountSettingsModal from '../components/AccountSettingsModal.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -33,6 +35,7 @@ const { localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('overview');
+const accountModalOpen = ref(false);
 const selectedBookingId = ref('');
 const presetPaketId = ref('');
 const presetDurasi = ref('semua');
@@ -204,6 +207,10 @@ onMounted(async () => {
 
       <div class="ws-sidebar__section-label">{{ 'Jelajahi Atlas' }}</div>
       <div class="ws-nav">
+        <button type="button" class="ws-nav__item" @click="accountModalOpen = true">
+          <Settings :size="17" />
+          <span>Pengaturan Akun</span>
+        </button>
         <RouterLink to="/beranda" class="ws-nav__item">
           <Compass :size="17" />
           <span>Peta Rute Paket</span>
@@ -533,5 +540,7 @@ onMounted(async () => {
         </div>
       </div>
     </section>
+
+    <AccountSettingsModal v-model="accountModalOpen" />
   </div>
 </template>

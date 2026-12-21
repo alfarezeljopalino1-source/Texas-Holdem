@@ -19,6 +19,7 @@ const messages = {
     bookNow: 'Pesan Paket',
     bookNowShort: 'Pesan',
     login: 'Masuk',
+    loginPortal: 'Masuk / Portal Akun',
     partnerPortal: 'Portal Mitra & Pengelola',
     logout: 'Keluar',
     passport: 'Paspor Saya',

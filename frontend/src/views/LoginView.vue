@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
@@ -10,7 +10,10 @@ import {
   UserPlus,
   CheckCircle2,
   MapPin,
-  Ticket
+  Ticket,
+  Eye,
+  EyeOff,
+  Info
 } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 import { useToast } from '../composables/useToast';
@@ -19,10 +22,11 @@ import { onImgError } from '../utils/format';
 const route = useRoute();
 const router = useRouter();
 const { dashboardPath, login, register } = useAuth();
-
 const { showToast } = useToast();
 
 const activeTab = ref('login');
+const showLoginPass = ref(false);
+const showRegPass = ref(false);
 const loginForm = ref({ email: '', password: '' });
 const regForm = ref({
   nama: '',
@@ -42,8 +46,7 @@ const demoAccounts = [
     email: 'dimas@uii.ac.id',
     pass: 'jogja123',
     role: 'Wisatawan',
-    descId: 'Paspor perjalanan, daftar simpan & Travel Pass QR',
-    descEn: 'Travel passport, saved places & QR Travel Pass',
+    desc: 'Paspor perjalanan, daftar simpan & Travel Pass QR',
     icon: Compass
   },
   {
@@ -51,8 +54,7 @@ const demoAccounts = [
     email: 'mitra@wijilan.id',
     pass: 'mitra123',
     role: 'Mitra UMKM',
-    descId: 'Kelola gerai, kode promo & pendaftaran UMKM baru',
-    descEn: 'Manage outlets, promo codes & new UMKM entries',
+    desc: 'Kelola gerai, verifikasi e-kupon 1× pakai & promo',
     icon: Store
   },
   {
@@ -60,8 +62,7 @@ const demoAccounts = [
     email: 'admin@texasholdem.id',
     pass: 'admin123',
     role: 'Admin',
-    descId: 'Moderasi verifikasi UMKM & manajemen reservasi',
-    descEn: 'UMKM moderation & reservation operations',
+    desc: 'Moderasi UMKM, reservasi & kelola seluruh akun',
     icon: ShieldCheck
   }
 ];
@@ -82,7 +83,7 @@ async function handleLogin() {
     showToast(`Selamat datang, ${res.user?.nama || ''}!`);
     router.replace(resolvePostLoginDestination());
   } catch (err) {
-    errorMsg.value = err.message || ('Gagal masuk ke akun.');
+    errorMsg.value = err.message || 'Gagal masuk ke akun.';
   } finally {
     submitting.value = false;
   }
@@ -96,7 +97,7 @@ async function handleRegister() {
     showToast('Akun berhasil dibuat!');
     router.replace(res?.user ? dashboardPath.value : '/paspor');
   } catch (err) {
-    errorMsg.value = err.message || ('Pendaftaran gagal.');
+    errorMsg.value = err.message || 'Pendaftaran gagal.';
   } finally {
     submitting.value = false;
   }
@@ -107,6 +108,12 @@ async function quickLogin(acc) {
   loginForm.value.password = acc.pass;
   await handleLogin();
 }
+
+onMounted(() => {
+  if (route.query.tab === 'register') {
+    activeTab.value = 'register';
+  }
+});
 </script>
 
 <template>
@@ -134,40 +141,36 @@ async function quickLogin(acc) {
             <div class="brand__text">
               <span class="brand__name" style="color: #ffffff;">Texas Holdem Tour</span>
               <span class="brand__sub" style="color: rgba(248, 246, 241, 0.72);">
-                {{ 'Atlas Wisata Yogyakarta' }}
+                Atlas Wisata Yogyakarta
               </span>
             </div>
           </div>
 
           <h1 class="auth-portal__headline">
-            {{ 'Satu ruang kerja untuk wisatawan, mitra UMKM, dan pengelola.' }}
+            Satu ruang kerja untuk wisatawan, mitra UMKM, dan pengelola.
           </h1>
           <p class="auth-portal__lead">
-            {{
-              'Masuk sesuai peran Anda untuk mengakses Paspor Travel Pass, mengelola profil gerai UMKM, atau memoderasi perjalanan lintas 5 kabupaten DIY.'
-            }}
+            Masuk sesuai peran Anda untuk menyimpan riwayat Travel Pass, mengelola profil gerai &amp; verifikasi e-kupon, atau mengatur akun dan reservasi lintas 5 kabupaten DIY.
           </p>
 
           <ul class="auth-portal__pillars">
             <li>
               <Ticket :size="16" />
-              <span>{{ 'Travel Pass QR & riwayat E-Kupon siap cetak PDF' }}</span>
+              <span>Travel Pass QR &amp; riwayat e-kupon lintas perangkat</span>
             </li>
             <li>
               <Store :size="16" />
-              <span>{{ 'Kelola gerai UMKM, menu andalan, dan kode diskon mandiri' }}</span>
+              <span>Kelola gerai UMKM dan validasi penukaran voucher 1× pakai</span>
             </li>
             <li>
               <MapPin :size="16" />
-              <span>{{ 'Konsol verifikasi mitra dan koordinasi reservasi terpadu' }}</span>
+              <span>Moderasi mitra, reservasi, dan manajemen akun terpadu</span>
             </li>
           </ul>
         </div>
 
         <div class="auth-portal__foot">
-          <span>
-            {{ '© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta' }}
-          </span>
+          <span>© 2026 Texas Holdem Tour · Daerah Istimewa Yogyakarta</span>
         </div>
       </div>
     </aside>
@@ -191,7 +194,7 @@ async function quickLogin(acc) {
             @click="activeTab = 'login'; errorMsg = ''"
           >
             <LogIn :size="15" />
-            {{ 'Masuk Akun' }}
+            Masuk Akun
           </button>
           <button
             type="button"
@@ -202,28 +205,31 @@ async function quickLogin(acc) {
             @click="activeTab = 'register'; errorMsg = ''"
           >
             <UserPlus :size="15" />
-            {{ 'Daftar Baru' }}
+            Daftar Baru
           </button>
         </div>
 
         <h2 class="auth-portal__title">
-          {{
-            activeTab === 'login'
-              ? 'Masuk ke Ruang Kerja'
-              : 'Buat Akun Baru'
-          }}
+          {{ activeTab === 'login' ? 'Masuk ke Ruang Kerja' : 'Buat Akun Baru' }}
         </h2>
         <p class="auth-portal__subtitle">
           {{
             activeTab === 'login'
               ? 'Anda akan diarahkan otomatis ke halaman dashboard sesuai peran akun.'
-              : 'Pilih peran Wisatawan atau Mitra UMKM untuk mulai menggunakan fitur.'
+              : 'Pilih jenis akun di bawah sesuai kebutuhan Anda.'
           }}
         </p>
 
-        <div v-if="errorMsg" class="alert alert--error" style="margin-top: 1rem;">{{ errorMsg }}</div>
+        <div class="auth-hybrid-note">
+          <Info :size="15" class="auth-hybrid-note__icon" />
+          <span>
+            Pemesanan paket wisata tetap bisa dilakukan <strong>tanpa login</strong>. Masuk hanya untuk riwayat akun, portal mitra UMKM, atau konsol admin.
+          </span>
+        </div>
 
-        <form v-if="activeTab === 'login'" @submit.prevent="handleLogin" class="auth-form">
+        <div v-if="errorMsg" class="alert alert--error" style="margin-top: 0.9rem;">{{ errorMsg }}</div>
+
+        <form v-if="activeTab === 'login'" class="auth-form" @submit.prevent="handleLogin">
           <div class="field">
             <label class="field__label" for="login-email">Email</label>
             <input
@@ -238,27 +244,69 @@ async function quickLogin(acc) {
           </div>
 
           <div class="field">
-            <label class="field__label" for="login-pass">{{ 'Kata Sandi' }}</label>
-            <input
-              id="login-pass"
-              v-model="loginForm.password"
-              type="password"
-              required
-              autocomplete="current-password"
-              class="field__input"
-              placeholder="••••••••"
-            />
+            <label class="field__label" for="login-pass">Kata Sandi</label>
+            <div class="password-field">
+              <input
+                id="login-pass"
+                v-model="loginForm.password"
+                :type="showLoginPass ? 'text' : 'password'"
+                required
+                autocomplete="current-password"
+                class="field__input password-field__input"
+                placeholder="Masukkan kata sandi"
+              />
+              <button
+                type="button"
+                class="password-field__toggle"
+                :aria-label="showLoginPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                @click="showLoginPass = !showLoginPass"
+              >
+                <EyeOff v-if="showLoginPass" :size="16" />
+                <Eye v-else :size="16" />
+              </button>
+            </div>
           </div>
 
           <button type="submit" class="btn btn--primary btn--full" :disabled="submitting">
             <LogIn :size="16" />
-            {{ submitting ? ('Memproses...') : 'Masuk Sekarang' }}
+            {{ submitting ? 'Memproses...' : 'Masuk Sekarang' }}
           </button>
         </form>
 
-        <form v-else @submit.prevent="handleRegister" class="auth-form">
+        <form v-else class="auth-form" @submit.prevent="handleRegister">
+          <div class="auth-role-picker" role="radiogroup" aria-label="Pilih peran akun">
+            <button
+              type="button"
+              role="radio"
+              :aria-checked="regForm.role === 'Wisatawan'"
+              class="auth-role-card"
+              :class="{ 'is-selected': regForm.role === 'Wisatawan' }"
+              @click="regForm.role = 'Wisatawan'"
+            >
+              <Compass :size="17" />
+              <div>
+                <strong>Wisatawan</strong>
+                <span>Simpan Pass &amp; riwayat</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              :aria-checked="regForm.role === 'Mitra UMKM'"
+              class="auth-role-card"
+              :class="{ 'is-selected': regForm.role === 'Mitra UMKM' }"
+              @click="regForm.role = 'Mitra UMKM'"
+            >
+              <Store :size="17" />
+              <div>
+                <strong>Mitra UMKM</strong>
+                <span>Kelola gerai &amp; kupon</span>
+              </div>
+            </button>
+          </div>
+
           <div class="field">
-            <label class="field__label" for="reg-nama">{{ 'Nama Lengkap' }}</label>
+            <label class="field__label" for="reg-nama">Nama Lengkap</label>
             <input
               id="reg-nama"
               v-model="regForm.nama"
@@ -277,6 +325,7 @@ async function quickLogin(acc) {
                 v-model="regForm.email"
                 type="email"
                 required
+                autocomplete="email"
                 class="field__input"
                 placeholder="nama@email.com"
               />
@@ -297,15 +346,7 @@ async function quickLogin(acc) {
 
           <div class="form-grid-2">
             <div class="field">
-              <label class="field__label" for="reg-role">{{ 'Peran Akun' }}</label>
-              <select id="reg-role" v-model="regForm.role" class="field__select">
-                <option value="Wisatawan">{{ 'Wisatawan' }}</option>
-                <option value="Mitra UMKM">{{ 'Mitra UMKM' }}</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label class="field__label" for="reg-kota">{{ 'Kota Asal' }}</label>
+              <label class="field__label" for="reg-kota">Kota Asal</label>
               <input
                 id="reg-kota"
                 v-model="regForm.kotaAsal"
@@ -314,31 +355,41 @@ async function quickLogin(acc) {
                 placeholder="Yogyakarta"
               />
             </div>
-          </div>
 
-          <div class="field">
-            <label class="field__label" for="reg-pass">{{ 'Kata Sandi (min. 6 karakter)' }}</label>
-            <input
-              id="reg-pass"
-              v-model="regForm.password"
-              type="password"
-              required
-              minlength="6"
-              class="field__input"
-              placeholder="••••••••"
-            />
+            <div class="field">
+              <label class="field__label" for="reg-pass">Kata Sandi (min. 6)</label>
+              <div class="password-field">
+                <input
+                  id="reg-pass"
+                  v-model="regForm.password"
+                  :type="showRegPass ? 'text' : 'password'"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  class="field__input password-field__input"
+                  placeholder="Min. 6 karakter"
+                />
+                <button
+                  type="button"
+                  class="password-field__toggle"
+                  :aria-label="showRegPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                  @click="showRegPass = !showRegPass"
+                >
+                  <EyeOff v-if="showRegPass" :size="16" />
+                  <Eye v-else :size="16" />
+                </button>
+              </div>
+            </div>
           </div>
 
           <button type="submit" class="btn btn--primary btn--full" :disabled="submitting">
             <CheckCircle2 :size="16" />
-            {{ submitting ? ('Mendaftarkan...') : 'Buat Akun & Masuk' }}
+            {{ submitting ? 'Mendaftarkan...' : 'Buat Akun & Masuk' }}
           </button>
         </form>
 
         <div class="auth-demo-box">
-          <div class="auth-demo-box__label">
-            {{ 'Akses Demo Cepat (1 Klik Langsung Masuk)' }}
-          </div>
+          <div class="auth-demo-box__label">Akses Demo Cepat (1 Klik Langsung Masuk)</div>
           <div class="demo-accounts">
             <button
               v-for="acc in demoAccounts"
@@ -356,7 +407,7 @@ async function quickLogin(acc) {
                     {{ acc.label }}
                   </div>
                   <div style="font-size: 0.78rem; color: var(--ink-secondary);">
-                    {{ acc.descId }}
+                    {{ acc.desc }}
                   </div>
                 </div>
               </div>

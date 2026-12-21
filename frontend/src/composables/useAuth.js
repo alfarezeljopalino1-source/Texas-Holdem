@@ -62,6 +62,24 @@ export function useAuth() {
     bookings.value = [];
   }
 
+  async function updateProfile(payload) {
+    const res = await apiRequest('/api/auth/profile', {
+      method: 'PATCH',
+      body: payload
+    });
+    if (res.user) {
+      user.value = res.user;
+    }
+    return res;
+  }
+
+  async function changePassword(payload) {
+    return apiRequest('/api/auth/password', {
+      method: 'PATCH',
+      body: payload
+    });
+  }
+
   return {
     user,
     bookings,
@@ -76,6 +94,8 @@ export function useAuth() {
     refreshAuth,
     login,
     register,
-    logout
+    logout,
+    updateProfile,
+    changePassword
   };
 }

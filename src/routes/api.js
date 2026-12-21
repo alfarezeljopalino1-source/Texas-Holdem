@@ -1,6 +1,6 @@
 const express = require('express');
 const { asyncHandler } = require('../middleware/errorHandler');
-const { requireRole } = require('../middleware/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 const authService = require('../services/authService');
 const wisataService = require('../services/wisataService');
 const umkmService = require('../services/umkmService');
@@ -91,6 +91,24 @@ router.post(
     await authService.destroySession(req.sessionId);
     res.setHeader('Set-Cookie', 'th_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
     res.json({ message: 'Anda telah keluar.' });
+  })
+);
+
+router.patch(
+  '/auth/profile',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const user = await authService.updateProfile(req.user.id, req.body);
+    res.json({ message: 'Profil akun berhasil diperbarui.', user });
+  })
+);
+
+router.patch(
+  '/auth/password',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    await authService.changePassword(req.user.id, req.body, req.sessionId);
+    res.json({ message: 'Kata sandi berhasil diperbarui.' });
   })
 );
 
@@ -306,6 +324,33 @@ router.patch(
   asyncHandler(async (req, res) => {
     const updated = await bookingService.updateBookingStatus(req.params.id, req.body.status);
     res.json({ message: 'Status reservasi diperbarui.', data: updated });
+  })
+);
+
+router.get(
+  '/admin/users',
+  requireRole('Admin'),
+  asyncHandler(async (req, res) => {
+    const users = await authService.listUsers(req.query);
+    res.json(users);
+  })
+);
+
+router.patch(
+  '/admin/users/:id/role',
+  requireRole('Admin'),
+  asyncHandler(async (req, res) => {
+    const updated = await authService.updateUserRole(req.params.id, req.body?.role || req.body?.peran, req.user.id);
+    res.json({ message: 'Peran akun berhasil diperbarui.', data: updated });
+  })
+);
+
+router.delete(
+  '/admin/users/:id',
+  requireRole('Admin'),
+  asyncHandler(async (req, res) => {
+    const deleted = await authService.deleteUser(req.params.id, req.user.id);
+    res.json({ message: `Akun "${deleted.nama}" berhasil dihapus.`, data: deleted });
   })
 );
 

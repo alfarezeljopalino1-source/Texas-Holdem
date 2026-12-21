@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Bookmark, Menu, X, LayoutDashboard, Ticket } from 'lucide-vue-next';
+import { Bookmark, Menu, X, LayoutDashboard, Ticket, LogIn } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 import { useWishlist } from '../composables/useWishlist';
 import { useGuestTickets } from '../composables/useGuestTickets';
@@ -88,8 +88,9 @@ onUnmounted(() => {
             <RouterLink to="/daftar-mitra" class="nav-link" @click="closeMenu">{{ t('nav.partner') }}</RouterLink>
           </li>
           <li v-if="!isAuthenticated" class="nav-logout-mobile">
-            <RouterLink to="/login" class="btn btn--outline btn--sm" @click="closeMenu">
-              {{ t('nav.partnerPortal') }}
+            <RouterLink to="/login" class="btn btn--teal btn--sm" @click="closeMenu">
+              <LogIn :size="15" />
+              {{ t('nav.loginPortal') }}
             </RouterLink>
           </li>
           <li v-if="isAuthenticated" class="nav-logout-mobile">
@@ -127,6 +128,17 @@ onUnmounted(() => {
         </button>
 
         <RouterLink
+          v-if="!isAuthenticated"
+          to="/login"
+          class="btn btn--sm nav-login-desktop"
+          :class="isTransparent ? 'btn--ghost-light' : 'btn--outline'"
+          @click="closeMenu"
+        >
+          <LogIn :size="15" />
+          <span>{{ t('nav.login') }}</span>
+        </RouterLink>
+
+        <RouterLink
           v-if="isAuthenticated"
           :to="dashboardPath"
           class="btn btn--sm"
@@ -138,7 +150,7 @@ onUnmounted(() => {
         </RouterLink>
         <RouterLink
           v-else
-          to="/#paket-wisata"
+          to="/paket"
           class="btn btn--primary btn--sm"
           @click="closeMenu"
         >
