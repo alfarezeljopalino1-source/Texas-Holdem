@@ -28,6 +28,8 @@ const isHomeRoute = computed(() =>
 
 const isTransparent = computed(() => isHomeRoute.value && !scrolled.value && !mobileMenuOpen.value);
 
+const isWisatawanUser = computed(() => isAuthenticated.value && !isAdmin.value && !isMitra.value);
+
 const workspaceLabel = computed(() => {
   if (isAdmin.value) return t('nav.adminConsole');
   if (isMitra.value) return t('nav.partnerHub');
@@ -46,10 +48,11 @@ function closeMenu() {
 }
 
 async function handleLogout() {
+  const wasWisatawan = isWisatawanUser.value;
   await logout();
   closeMenu();
   showToast('Anda telah keluar dari sesi.', 'info');
-  router.push('/');
+  router.push(wasWisatawan ? '/login' : '/');
 }
 
 onMounted(() => {
@@ -75,7 +78,7 @@ onUnmounted(() => {
 
       <nav aria-label="Navigasi utama">
         <ul class="nav-links" :class="{ 'is-open': mobileMenuOpen }">
-          <li>
+          <li v-if="!isWisatawanUser">
             <RouterLink to="/" class="nav-link" @click="closeMenu">{{ t('nav.home') }}</RouterLink>
           </li>
           <li>

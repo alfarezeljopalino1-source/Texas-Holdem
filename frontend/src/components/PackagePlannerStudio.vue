@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { ArrowRight, MapPin, Ticket, RotateCcw, Clock } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { formatRupiahStrict, onImgError } from '../utils/format';
+import { useAuth } from '../composables/useAuth';
+import { useToast } from '../composables/useToast';
 import { useI18n } from '../composables/useI18n';
 import GuideCard from './GuideCard.vue';
 import PackageBookingModal from './PackageBookingModal.vue';
@@ -35,6 +38,9 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['booked', 'open-passes']);
+const router = useRouter();
+const { isAuthenticated } = useAuth();
+const { showToast } = useToast();
 const { localizeTier, localizeDurationType, localizeRegion, localizePaket, localizeGuide } = useI18n();
 
 const paketList = ref([]);
@@ -74,6 +80,14 @@ const hasActiveFilter = computed(
 );
 
 function openBooking(pkt) {
+  if (!isAuthenticated.value) {
+    showToast('Silakan masuk terlebih dahulu untuk memesan paket.', 'info');
+    router.push({
+      path: '/login',
+      query: { redirect: `/paspor?paket=${encodeURIComponent(pkt.id)}` }
+    });
+    return;
+  }
   activeModalPaket.value = paketList.value.find((item) => item.id === pkt.id) || pkt;
   modalOpen.value = true;
 }

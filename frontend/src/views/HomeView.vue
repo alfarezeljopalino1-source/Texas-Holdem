@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { ArrowRight, MapPin, Tag, Compass, Ticket, Banknote, Utensils } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { formatRupiahStrict, onImgError } from '../utils/format';
+import { useAuth } from '../composables/useAuth';
+import { useToast } from '../composables/useToast';
 import { useI18n } from '../composables/useI18n';
 import HeroSlider from '../components/HeroSlider.vue';
 import EditorialStatement from '../components/EditorialStatement.vue';
@@ -10,6 +13,9 @@ import GuideCard from '../components/GuideCard.vue';
 import WaveDivider from '../components/WaveDivider.vue';
 import PackageBookingModal from '../components/PackageBookingModal.vue';
 
+const router = useRouter();
+const { isAuthenticated } = useAuth();
+const { showToast } = useToast();
 const { t, localizePaket, localizeGuide, localizeRegion } = useI18n();
 
 const meta = ref({
@@ -59,6 +65,14 @@ const workflowSteps = computed(() => [
 ]);
 
 function openPaketModal(pkt) {
+  if (!isAuthenticated.value) {
+    showToast('Silakan masuk terlebih dahulu untuk memesan paket.', 'info');
+    router.push({
+      path: '/login',
+      query: { redirect: `/paspor?paket=${encodeURIComponent(pkt.id)}` }
+    });
+    return;
+  }
   activeModalPaket.value = paketKoridor.value.find((item) => item.id === pkt.id) || pkt;
   modalOpen.value = true;
 }

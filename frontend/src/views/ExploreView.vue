@@ -22,6 +22,8 @@ import {
   UMKM_FALLBACK_IMAGES,
   groupWisataByKabupaten
 } from '../utils/format';
+import { useAuth } from '../composables/useAuth';
+import { useToast } from '../composables/useToast';
 import { useI18n } from '../composables/useI18n';
 import LeafletMap from '../components/LeafletMap.vue';
 import UmkmDetailModal from '../components/UmkmDetailModal.vue';
@@ -29,6 +31,8 @@ import PackageBookingModal from '../components/PackageBookingModal.vue';
 
 const route = useRoute();
 const router = useRouter();
+const { isAuthenticated } = useAuth();
+const { showToast } = useToast();
 const { localizeTier, localizeDurationType, localizeRegion, localizePaket } = useI18n();
 
 const activeTab = ref('paket');
@@ -112,6 +116,14 @@ function openStopUmkm(u) {
 
 function openBookingModal() {
   if (!selectedPaket.value) return;
+  if (!isAuthenticated.value) {
+    showToast('Silakan masuk terlebih dahulu untuk memesan paket.', 'info');
+    router.push({
+      path: '/login',
+      query: { redirect: `/paspor?paket=${encodeURIComponent(selectedPaket.value.id)}` }
+    });
+    return;
+  }
   bookingModalOpen.value = true;
 }
 

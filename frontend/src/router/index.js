@@ -93,6 +93,10 @@ router.beforeEach(async (to) => {
     await refreshAuth();
   }
 
+  if (to.path === '/' && isAuthenticated.value && role.value === 'Wisatawan') {
+    return '/paspor';
+  }
+
   if (to.meta?.guestOnly && isAuthenticated.value) {
     return dashboardPath.value;
   }

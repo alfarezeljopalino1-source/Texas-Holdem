@@ -122,10 +122,10 @@ function handleKeydown(e) {
 }
 
 function buildRedirectPath() {
-  if (activePaket.value?.id && (route.path === '/paket' || route.path === '/beranda')) {
-    return `${route.path}?id=${encodeURIComponent(activePaket.value.id)}`;
+  if (activePaket.value?.id) {
+    return `/paspor?paket=${encodeURIComponent(activePaket.value.id)}`;
   }
-  return route.fullPath || '/paket';
+  return '/paspor';
 }
 
 function goToLogin(tab = 'login') {
@@ -177,6 +177,10 @@ async function submitReservation() {
 watch(
   () => props.modelValue,
   (isOpen) => {
+    if (isOpen && !isAuthenticated.value) {
+      goToLogin('login');
+      return;
+    }
     if (isOpen) {
       createdBooking.value = null;
       errorMsg.value = '';

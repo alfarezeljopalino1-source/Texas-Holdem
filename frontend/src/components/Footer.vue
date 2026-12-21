@@ -92,7 +92,7 @@ const accountLabel = computed(() => {
         <div class="footer-col">
           <h4>{{ t('footer.navHeading') }}</h4>
           <ul class="footer-links">
-            <li><RouterLink to="/">{{ t('nav.home') }}</RouterLink></li>
+            <li v-if="!isAuthenticated || isAdmin || isMitra"><RouterLink to="/">{{ t('nav.home') }}</RouterLink></li>
             <li><RouterLink to="/beranda">{{ t('nav.explore') }}</RouterLink></li>
             <li><RouterLink to="/paket">{{ t('nav.packages') }}</RouterLink></li>
             <li><RouterLink to="/daftar-mitra">{{ t('nav.partner') }}</RouterLink></li>

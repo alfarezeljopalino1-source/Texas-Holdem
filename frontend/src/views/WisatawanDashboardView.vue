@@ -148,7 +148,7 @@ function openPassFromBooking(newBooking) {
 async function handleLogout() {
   await logout();
   showToast('Anda telah keluar dari sesi.', 'info');
-  router.push('/');
+  router.push('/login');
 }
 
 function syncTabFromQuery() {
@@ -263,10 +263,6 @@ onMounted(async () => {
         <RouterLink to="/beranda" class="paspor-nav__item">
           <Compass :size="17" />
           <span>Peta Rute</span>
-        </RouterLink>
-        <RouterLink to="/" class="paspor-nav__item">
-          <ExternalLink :size="17" />
-          <span>Beranda Publik</span>
         </RouterLink>
         <RouterLink v-if="isMitra" to="/mitra/dashboard" class="paspor-nav__item">
           <Store :size="17" />
