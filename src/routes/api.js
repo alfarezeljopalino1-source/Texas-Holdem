@@ -1,6 +1,7 @@
 const express = require('express');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { requireAuth, requireRole } = require('../middleware/auth');
+const config = require('../config/env');
 const authService = require('../services/authService');
 const wisataService = require('../services/wisataService');
 const umkmService = require('../services/umkmService');
@@ -56,6 +57,13 @@ router.get(
   })
 );
 
+router.get('/auth/config', (_req, res) => {
+  res.json({
+    googleEnabled: Boolean(config.googleClientId),
+    googleClientId: config.googleClientId
+  });
+});
+
 router.get(
   '/auth/me',
   asyncHandler(async (req, res) => {
@@ -82,6 +90,19 @@ router.post(
     const { user, sid } = await authService.register(req.body);
     setSessionCookie(res, sid);
     res.status(201).json({ message: 'Akun berhasil dibuat.', user });
+  })
+);
+
+router.post(
+  '/auth/google',
+  asyncHandler(async (req, res) => {
+    const { user, sid, isNewUser } = await authService.loginWithGoogle(req.body);
+    setSessionCookie(res, sid);
+    res.status(isNewUser ? 201 : 200).json({
+      message: isNewUser ? 'Akun Google berhasil terdaftar dan masuk.' : 'Berhasil masuk dengan Google.',
+      user,
+      isNewUser
+    });
   })
 );
 

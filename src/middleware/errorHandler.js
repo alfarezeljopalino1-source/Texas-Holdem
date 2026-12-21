@@ -14,11 +14,13 @@ function asyncHandler(fn) {
 function errorHandler(err, req, res, _next) {
   const statusCode = err.statusCode || 500;
   const message =
-    statusCode >= 500
-      ? 'Terjadi kesalahan pada server. Pastikan MySQL Laragon aktif.'
-      : err.message;
+    err instanceof AppError
+      ? err.message
+      : statusCode >= 500
+        ? 'Terjadi kesalahan pada server. Pastikan MySQL Laragon aktif.'
+        : err.message;
 
-  if (statusCode >= 500) {
+  if (statusCode >= 500 && !(err instanceof AppError)) {
     console.error('[ServerError]', err);
   }
 

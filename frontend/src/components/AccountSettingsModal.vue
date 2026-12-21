@@ -173,7 +173,14 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             <div class="form-grid-2">
               <div class="field">
                 <label class="field__label" for="acct-wa">Nomor WhatsApp</label>
-                <input id="acct-wa" v-model="profileForm.noWa" type="tel" required class="field__input" />
+                <input
+                  id="acct-wa"
+                  v-model="profileForm.noWa"
+                  type="tel"
+                  :required="user?.authProvider !== 'google'"
+                  class="field__input"
+                  placeholder="081234567890"
+                />
               </div>
 
               <div class="field">
@@ -189,7 +196,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
           </form>
 
           <form v-else class="auth-form" @submit.prevent="submitPassword">
-            <div class="field">
+            <div v-if="user?.hasPassword === false" class="auth-hybrid-note" style="margin-top: 0;">
+              <span>Akun ini terhubung dengan Google dan belum memiliki kata sandi lokal. Anda dapat membuat kata sandi baru agar bisa masuk lewat email juga.</span>
+            </div>
+
+            <div v-if="user?.hasPassword !== false" class="field">
               <label class="field__label" for="acct-old-pass">Kata Sandi Saat Ini</label>
               <div class="password-field">
                 <input
@@ -254,7 +265,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
             <button type="submit" class="btn btn--primary" :disabled="savingPassword">
               <KeyRound :size="16" />
-              {{ savingPassword ? 'Memperbarui...' : 'Perbarui Kata Sandi' }}
+              {{ savingPassword ? 'Menyimpan...' : user?.hasPassword === false ? 'Buat Kata Sandi Lokal' : 'Perbarui Kata Sandi' }}
             </button>
           </form>
         </div>

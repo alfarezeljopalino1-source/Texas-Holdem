@@ -70,14 +70,6 @@
     padding: 1.35rem 1.35rem 1.25rem;
   }
 
-  .auth-demo-tile {
-    padding: 0.58rem 0.62rem;
-  }
-
-  .auth-demo-tile__note {
-    display: none;
-  }
-
   .explore-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -961,14 +953,6 @@
   .auth-gate__panel {
     padding: 0.9rem 0.75rem 1.75rem;
     align-items: flex-start;
-  }
-
-  .auth-demo-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-demo-tile__note {
-    display: block;
   }
 
   .auth-folio {

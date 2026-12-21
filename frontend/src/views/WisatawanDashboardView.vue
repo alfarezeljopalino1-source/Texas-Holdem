@@ -195,7 +195,16 @@ onMounted(async () => {
       </div>
 
       <div v-if="user" class="paspor-profile">
-        <div class="paspor-profile__avatar mono">{{ userInitials }}</div>
+        <div class="paspor-profile__avatar mono">
+          <img
+            v-if="user.avatarUrl"
+            :src="user.avatarUrl"
+            :alt="user.nama"
+            class="paspor-profile__avatar-img"
+            referrerpolicy="no-referrer"
+          />
+          <template v-else>{{ userInitials }}</template>
+        </div>
         <div class="paspor-profile__info">
           <div class="paspor-profile__name">{{ user.nama }}</div>
           <div class="paspor-profile__email">{{ user.email }}</div>

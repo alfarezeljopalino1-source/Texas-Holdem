@@ -666,6 +666,9 @@ onMounted(loadOverview);
                       <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                         <strong>{{ acc.nama }}</strong>
                         <span v-if="Number(acc.id) === Number(user?.id)" class="badge badge--teal">Akun Anda</span>
+                        <span class="badge" :class="acc.authProvider === 'google' ? 'badge--terracotta' : 'badge--vibe'">
+                          {{ acc.authProvider === 'google' ? 'Google' : 'Email' }}
+                        </span>
                       </div>
                       <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">{{ acc.email }}</div>
                     </td>

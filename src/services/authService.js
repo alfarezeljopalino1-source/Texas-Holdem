@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const config = require('../config/env');
 const { query } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
 const { formatWaNumber } = require('../utils/helpers');
@@ -44,10 +45,14 @@ function mapUserRow(row) {
     id: row.wisatawan_id,
     nama: row.nama,
     email: row.email,
-    noWa: row.no_wa,
+    noWa: row.no_wa || '',
     role: row.peran,
     peran: row.peran,
-    asal: row.kota_asal || 'Yogyakarta'
+    asal: row.kota_asal || 'Yogyakarta',
+    authProvider: row.auth_provider || 'local',
+    hasPassword:
+      row.has_password !== undefined ? Boolean(Number(row.has_password)) : Boolean(row.password_hash),
+    avatarUrl: row.avatar_url || ''
   };
 }
 
@@ -79,6 +84,7 @@ async function getSession(sid) {
     await ensureSessionTable();
     const rows = await query(
       `SELECT w.wisatawan_id, w.nama, w.email, w.peran, w.no_wa, w.kota_asal,
+              w.auth_provider, w.avatar_url, (w.password_hash IS NOT NULL) AS has_password,
               TIMESTAMPDIFF(SECOND, NOW(), s.expires_at) AS ttl_seconds
        FROM user_sessions s
        JOIN wisatawan w ON s.wisatawan_id = w.wisatawan_id
@@ -113,7 +119,7 @@ async function login({ email, password }) {
 
   const normalizedEmail = String(email).trim().toLowerCase();
   const rows = await query(
-    `SELECT wisatawan_id, nama, email, password_hash, peran, no_wa, kota_asal
+    `SELECT wisatawan_id, nama, email, password_hash, auth_provider, avatar_url, peran, no_wa, kota_asal
      FROM wisatawan
      WHERE LOWER(email) = ?
      LIMIT 1`,
@@ -121,7 +127,13 @@ async function login({ email, password }) {
   );
 
   const found = rows[0];
-  if (!found || !verifyPassword(String(password), found.password_hash)) {
+  if (!found || !found.password_hash) {
+    if (found && found.auth_provider === 'google') {
+      throw new AppError(401, 'Akun ini terdaftar melalui Google. Silakan gunakan tombol Masuk dengan Google.');
+    }
+    throw new AppError(401, 'Email atau kata sandi tidak sesuai.');
+  }
+  if (!verifyPassword(String(password), found.password_hash)) {
     throw new AppError(401, 'Email atau kata sandi tidak sesuai.');
   }
 
@@ -150,8 +162,8 @@ async function register({ nama, email, password, noWa, role, peran, kotaAsal }) 
   const formattedWa = formatWaNumber(noWa, false);
 
   const result = await query(
-    `INSERT INTO wisatawan (nama, email, password_hash, peran, no_wa, kota_asal)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO wisatawan (nama, email, password_hash, auth_provider, peran, no_wa, kota_asal)
+     VALUES (?, ?, ?, 'local', ?, ?, ?)`,
     [
       String(nama).trim(),
       normalizedEmail,
@@ -169,7 +181,10 @@ async function register({ nama, email, password, noWa, role, peran, kotaAsal }) 
     noWa: formattedWa,
     role: assignedRole,
     peran: assignedRole,
-    asal: kotaAsal ? String(kotaAsal).trim() : 'Yogyakarta'
+    asal: kotaAsal ? String(kotaAsal).trim() : 'Yogyakarta',
+    authProvider: 'local',
+    hasPassword: true,
+    avatarUrl: ''
   };
 
   const sid = await createSession(user);
@@ -192,23 +207,128 @@ function revokeUserSessions(userId, keepSid = null) {
   }
 }
 
+async function verifyGoogleCredential(credential) {
+  if (!config.googleClientId) {
+    throw new AppError(
+      503,
+      'Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID di file .env lalu restart server.'
+    );
+  }
+  const token = String(credential || '').trim();
+  if (!token) {
+    throw new AppError(400, 'Token login Google tidak ditemukan.');
+  }
+
+  let res;
+  try {
+    res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
+  } catch {
+    throw new AppError(502, 'Gagal menghubungi server verifikasi Google.');
+  }
+
+  if (!res.ok) {
+    throw new AppError(401, 'Token login Google tidak valid atau sudah kedaluwarsa.');
+  }
+
+  const info = await res.json();
+  const validIssuer = info.iss === 'accounts.google.com' || info.iss === 'https://accounts.google.com';
+  const emailVerified = info.email_verified === true || info.email_verified === 'true';
+  const notExpired = Number(info.exp || 0) * 1000 > Date.now();
+
+  if (info.aud !== config.googleClientId || !validIssuer || !emailVerified || !notExpired || !info.sub || !info.email) {
+    throw new AppError(401, 'Verifikasi akun Google tidak memenuhi syarat keamanan.');
+  }
+
+  return {
+    sub: String(info.sub).trim(),
+    email: String(info.email).trim().toLowerCase(),
+    nama: String(info.name || info.email.split('@')[0] || 'Wisatawan').trim().slice(0, 100),
+    avatarUrl: info.picture && /^https:\/\//i.test(String(info.picture)) ? String(info.picture).slice(0, 255) : ''
+  };
+}
+
+async function loginWithGooglePayload(profile, requestedRole = 'Wisatawan') {
+  const { sub, email, nama, avatarUrl } = profile;
+  const rows = await query(
+    `SELECT wisatawan_id, nama, email, password_hash, auth_provider, google_sub, avatar_url, peran, no_wa, kota_asal
+     FROM wisatawan
+     WHERE google_sub = ? OR LOWER(email) = ?
+     ORDER BY CASE WHEN google_sub = ? THEN 0 ELSE 1 END
+     LIMIT 1`,
+    [sub, email, sub]
+  );
+
+  let userRow;
+  let isNewUser = false;
+
+  if (rows[0]) {
+    const existing = rows[0];
+    const nextAvatar = avatarUrl || existing.avatar_url || null;
+    await query(
+      `UPDATE wisatawan
+       SET google_sub = ?, avatar_url = ?
+       WHERE wisatawan_id = ?`,
+      [sub, nextAvatar, existing.wisatawan_id]
+    );
+    userRow = {
+      ...existing,
+      google_sub: sub,
+      avatar_url: nextAvatar
+    };
+  } else {
+    isNewUser = true;
+    const allowedRoles = ['Wisatawan', 'Mitra UMKM'];
+    const assignedRole = allowedRoles.includes(requestedRole) ? requestedRole : 'Wisatawan';
+    const result = await query(
+      `INSERT INTO wisatawan (nama, email, password_hash, auth_provider, google_sub, avatar_url, peran, no_wa, kota_asal)
+       VALUES (?, ?, NULL, 'google', ?, ?, ?, '', 'Yogyakarta')`,
+      [nama, email, sub, avatarUrl || null, assignedRole]
+    );
+    userRow = {
+      wisatawan_id: result.insertId,
+      nama,
+      email,
+      password_hash: null,
+      auth_provider: 'google',
+      google_sub: sub,
+      avatar_url: avatarUrl || null,
+      peran: assignedRole,
+      no_wa: '',
+      kota_asal: 'Yogyakarta'
+    };
+  }
+
+  const user = mapUserRow(userRow);
+  const sid = await createSession(user);
+  return { user, sid, isNewUser };
+}
+
+async function loginWithGoogle({ credential, role, peran } = {}) {
+  const profile = await verifyGoogleCredential(credential);
+  return loginWithGooglePayload(profile, role || peran || 'Wisatawan');
+}
+
 async function updateProfile(userId, { nama, noWa, kotaAsal }) {
   const cleanNama = String(nama || '').trim();
   const cleanWa = String(noWa || '').trim();
   const cleanKota = String(kotaAsal || '').trim() || 'Yogyakarta';
 
-  if (!cleanNama || !cleanWa) {
-    throw new AppError(400, 'Nama lengkap dan nomor WhatsApp wajib diisi.');
+  if (!cleanNama) {
+    throw new AppError(400, 'Nama lengkap wajib diisi.');
   }
 
-  const formattedWa = formatWaNumber(cleanWa, false);
+  const formattedWa = cleanWa ? formatWaNumber(cleanWa, false) : '';
   await query(
     'UPDATE wisatawan SET nama = ?, no_wa = ?, kota_asal = ? WHERE wisatawan_id = ?',
     [cleanNama, formattedWa, cleanKota, Number(userId)]
   );
 
   const rows = await query(
-    'SELECT wisatawan_id, nama, email, peran, no_wa, kota_asal FROM wisatawan WHERE wisatawan_id = ? LIMIT 1',
+    `SELECT wisatawan_id, nama, email, peran, no_wa, kota_asal,
+            auth_provider, avatar_url, (password_hash IS NOT NULL) AS has_password
+     FROM wisatawan
+     WHERE wisatawan_id = ?
+     LIMIT 1`,
     [Number(userId)]
   );
   if (!rows[0]) {
@@ -220,19 +340,25 @@ async function updateProfile(userId, { nama, noWa, kotaAsal }) {
 }
 
 async function changePassword(userId, { currentPassword, newPassword }, keepSid = null) {
-  if (!currentPassword || !newPassword) {
-    throw new AppError(400, 'Masukkan kata sandi lama dan kata sandi baru.');
-  }
-  if (String(newPassword).length < 6) {
+  if (!newPassword || String(newPassword).length < 6) {
     throw new AppError(400, 'Kata sandi baru minimal 6 karakter.');
   }
 
   const rows = await query(
-    'SELECT wisatawan_id, password_hash FROM wisatawan WHERE wisatawan_id = ? LIMIT 1',
+    `SELECT wisatawan_id, nama, email, peran, no_wa, kota_asal,
+            auth_provider, avatar_url, password_hash
+     FROM wisatawan
+     WHERE wisatawan_id = ?
+     LIMIT 1`,
     [Number(userId)]
   );
-  if (!rows[0] || !verifyPassword(String(currentPassword), rows[0].password_hash)) {
-    throw new AppError(401, 'Kata sandi saat ini tidak sesuai.');
+  if (!rows[0]) {
+    throw new AppError(404, 'Akun pengguna tidak ditemukan.');
+  }
+  if (rows[0].password_hash) {
+    if (!currentPassword || !verifyPassword(String(currentPassword), rows[0].password_hash)) {
+      throw new AppError(401, 'Kata sandi saat ini tidak sesuai.');
+    }
   }
 
   await query('UPDATE wisatawan SET password_hash = ? WHERE wisatawan_id = ?', [
@@ -240,6 +366,7 @@ async function changePassword(userId, { currentPassword, newPassword }, keepSid 
     Number(userId)
   ]);
 
+  syncCachedUser(mapUserRow({ ...rows[0], has_password: 1 }));
   revokeUserSessions(userId, keepSid);
   try {
     await ensureSessionTable();
@@ -275,6 +402,7 @@ async function listUsers({ q, role } = {}) {
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
   const rows = await query(
     `SELECT w.wisatawan_id, w.nama, w.email, w.peran, w.no_wa, w.kota_asal, w.dibuat_pada,
+            w.auth_provider, w.avatar_url, (w.password_hash IS NOT NULL) AS has_password,
             (SELECT COUNT(*) FROM umkm u WHERE u.pemilik_id = w.wisatawan_id) AS total_umkm,
             (SELECT COUNT(*) FROM booking_paket b WHERE b.wisatawan_id = w.wisatawan_id) AS total_booking
      FROM wisatawan w
@@ -305,7 +433,11 @@ async function updateUserRole(targetId, nextRole, actorId) {
   }
 
   const existing = await query(
-    'SELECT wisatawan_id, nama, email, peran, no_wa, kota_asal FROM wisatawan WHERE wisatawan_id = ? LIMIT 1',
+    `SELECT wisatawan_id, nama, email, peran, no_wa, kota_asal,
+            auth_provider, avatar_url, (password_hash IS NOT NULL) AS has_password
+     FROM wisatawan
+     WHERE wisatawan_id = ?
+     LIMIT 1`,
     [id]
   );
   if (!existing[0]) {
@@ -343,6 +475,8 @@ module.exports = {
   destroySession,
   login,
   register,
+  loginWithGoogle,
+  loginWithGooglePayload,
   updateProfile,
   changePassword,
   listUsers,

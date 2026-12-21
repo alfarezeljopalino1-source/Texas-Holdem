@@ -1,12 +1,11 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, nextTick, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
   ArrowRight,
   Compass,
   Store,
-  ShieldCheck,
   LogIn,
   UserPlus,
   CheckCircle2,
@@ -21,7 +20,7 @@ import { onImgError } from '../utils/format';
 
 const route = useRoute();
 const router = useRouter();
-const { dashboardPath, login, register } = useAuth();
+const { dashboardPath, getAuthConfig, login, loginWithGoogle, register } = useAuth();
 const { showToast } = useToast();
 
 const activeTab = ref('login');
@@ -39,36 +38,11 @@ const regForm = ref({
 
 const submitting = ref(false);
 const errorMsg = ref('');
-
-const demoAccounts = [
-  {
-    key: 'wisatawan',
-    label: 'Dimas Pratama',
-    email: 'dimas@uii.ac.id',
-    pass: 'jogja123',
-    role: 'Wisatawan',
-    note: 'Paspor & QR Pass',
-    icon: Compass
-  },
-  {
-    key: 'mitra',
-    label: 'Ibu Lindu',
-    email: 'mitra@wijilan.id',
-    pass: 'mitra123',
-    role: 'Mitra UMKM',
-    note: 'Gerai & e-kupon',
-    icon: Store
-  },
-  {
-    key: 'admin',
-    label: 'Alfarezel J.',
-    email: 'admin@texasholdem.id',
-    pass: 'admin123',
-    role: 'Admin',
-    note: 'Moderasi & akun',
-    icon: ShieldCheck
-  }
-];
+const infoMsg = ref('');
+const googleEnabled = ref(false);
+const googleClientId = ref('');
+const googleReady = ref(false);
+const googleBtnRef = ref(null);
 
 function resolvePostLoginDestination() {
   const redir = typeof route.query.redirect === 'string' ? route.query.redirect : '';
@@ -80,6 +54,7 @@ function resolvePostLoginDestination() {
 
 async function handleLogin() {
   errorMsg.value = '';
+  infoMsg.value = '';
   submitting.value = true;
   try {
     const res = await login(loginForm.value);
@@ -94,6 +69,7 @@ async function handleLogin() {
 
 async function handleRegister() {
   errorMsg.value = '';
+  infoMsg.value = '';
   submitting.value = true;
   try {
     const res = await register(regForm.value);
@@ -106,15 +82,97 @@ async function handleRegister() {
   }
 }
 
-async function quickLogin(acc) {
-  loginForm.value.email = acc.email;
-  loginForm.value.password = acc.pass;
-  await handleLogin();
+async function handleGoogleCredential(response) {
+  if (!response?.credential) {
+    errorMsg.value = 'Respon login Google tidak lengkap.';
+    return;
+  }
+  errorMsg.value = '';
+  infoMsg.value = '';
+  submitting.value = true;
+  try {
+    const chosenRole = activeTab.value === 'register' ? regForm.value.role : 'Wisatawan';
+    const res = await loginWithGoogle({ credential: response.credential, role: chosenRole });
+    showToast(
+      res.isNewUser
+        ? `Akun Google terdaftar! Selamat datang, ${res.user?.nama || ''}.`
+        : `Selamat datang kembali, ${res.user?.nama || ''}!`
+    );
+    router.replace(resolvePostLoginDestination());
+  } catch (err) {
+    errorMsg.value = err.message || 'Gagal masuk dengan Google.';
+  } finally {
+    submitting.value = false;
+  }
 }
 
-onMounted(() => {
+function loadGoogleScript() {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.google?.accounts?.id) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const existing = document.querySelector('script[data-google-gsi="1"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(window.google?.accounts?.id)), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.dataset.googleGsi = '1';
+    script.onload = () => resolve(Boolean(window.google?.accounts?.id));
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+async function renderGoogleButton() {
+  if (!googleEnabled.value || !googleClientId.value || !googleBtnRef.value) return;
+  const loaded = await loadGoogleScript();
+  if (!loaded || !googleBtnRef.value) return;
+  window.google.accounts.id.initialize({
+    client_id: googleClientId.value,
+    callback: handleGoogleCredential,
+    auto_select: false
+  });
+  googleBtnRef.value.innerHTML = '';
+  const width = Math.min(410, Math.max(240, googleBtnRef.value.offsetWidth || 360));
+  window.google.accounts.id.renderButton(googleBtnRef.value, {
+    theme: 'outline',
+    size: 'large',
+    shape: 'pill',
+    text: 'continue_with',
+    logo_alignment: 'left',
+    width
+  });
+  googleReady.value = true;
+}
+
+function handleGoogleUnavailable() {
+  errorMsg.value = '';
+  infoMsg.value =
+    'Login Google belum aktif. Isi GOOGLE_CLIENT_ID dari Google Cloud Console di file .env lalu restart server.';
+}
+
+watch(activeTab, () => {
+  errorMsg.value = '';
+  infoMsg.value = '';
+  if (googleEnabled.value) {
+    nextTick(renderGoogleButton);
+  }
+});
+
+onMounted(async () => {
   if (route.query.tab === 'register') {
     activeTab.value = 'register';
+  }
+  const cfg = await getAuthConfig();
+  googleEnabled.value = Boolean(cfg.googleEnabled && cfg.googleClientId);
+  googleClientId.value = cfg.googleClientId || '';
+  if (googleEnabled.value) {
+    await nextTick();
+    await renderGoogleButton();
   }
 });
 </script>
@@ -219,7 +277,7 @@ onMounted(() => {
                 :aria-selected="activeTab === 'login'"
                 class="auth-tab"
                 :class="{ 'is-active': activeTab === 'login' }"
-                @click="activeTab = 'login'; errorMsg = ''"
+                @click="activeTab = 'login'"
               >
                 <LogIn :size="15" />
                 Masuk
@@ -230,7 +288,7 @@ onMounted(() => {
                 :aria-selected="activeTab === 'register'"
                 class="auth-tab"
                 :class="{ 'is-active': activeTab === 'register' }"
-                @click="activeTab = 'register'; errorMsg = ''"
+                @click="activeTab = 'register'"
               >
                 <UserPlus :size="15" />
                 Daftar Baru
@@ -245,8 +303,8 @@ onMounted(() => {
             <p class="auth-folio__sub">
               {{
                 activeTab === 'login'
-                  ? 'Sistem akan membuka dashboard otomatis sesuai peran akun Anda.'
-                  : 'Pilih peran di bawah untuk mulai memakai portal.'
+                  ? 'Masuk dengan akun email atau Google untuk langsung menuju dashboard Anda.'
+                  : 'Pilih peran lalu daftar dengan email atau akun Google Anda.'
               }}
             </p>
           </header>
@@ -259,6 +317,9 @@ onMounted(() => {
           </div>
 
           <div v-if="errorMsg" class="alert alert--error" style="margin-top: 0.75rem;">{{ errorMsg }}</div>
+          <div v-if="infoMsg" class="alert alert--warn" style="margin-top: 0.75rem; font-size: 0.8rem; line-height: 1.48; border-radius: var(--radius-sm); padding: 0.68rem 0.85rem;">
+            {{ infoMsg }}
+          </div>
 
           <form v-if="activeTab === 'login'" class="auth-form auth-folio__form" @submit.prevent="handleLogin">
             <div class="field">
@@ -344,7 +405,7 @@ onMounted(() => {
                 type="text"
                 required
                 class="field__input auth-input"
-                placeholder="Naufal Hakim"
+                placeholder="Nama lengkap Anda"
               />
             </div>
 
@@ -419,27 +480,32 @@ onMounted(() => {
             </button>
           </form>
 
-          <div class="auth-demo-strip">
-            <div class="auth-demo-strip__divider">
-              <span>Akses demo cepat · 1 klik masuk</span>
+          <div class="auth-google-section">
+            <div class="auth-google-divider">
+              <span>atau lanjutkan dengan</span>
             </div>
-            <div class="auth-demo-grid">
-              <button
-                v-for="acc in demoAccounts"
-                :key="acc.email"
-                type="button"
-                class="auth-demo-tile"
-                :class="`auth-demo-tile--${acc.key}`"
-                @click="quickLogin(acc)"
-              >
-                <span class="auth-demo-tile__icon">
-                  <component :is="acc.icon" :size="15" />
-                </span>
-                <strong class="auth-demo-tile__role">{{ acc.role }}</strong>
-                <span class="auth-demo-tile__name">{{ acc.label }}</span>
-                <span class="auth-demo-tile__note">{{ acc.note }}</span>
-              </button>
-            </div>
+
+            <div v-if="googleEnabled" ref="googleBtnRef" class="auth-google-host"></div>
+
+            <button
+              v-else
+              type="button"
+              class="auth-google-btn"
+              :disabled="submitting"
+              @click="handleGoogleUnavailable"
+            >
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+                <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+                <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+                <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+              </svg>
+              <span>Lanjutkan dengan Google</span>
+            </button>
+
+            <p v-if="!googleEnabled" class="auth-google-hint">
+              Menunggu konfigurasi <code class="mono">GOOGLE_CLIENT_ID</code> di <code class="mono">.env</code>
+            </p>
           </div>
         </div>
 

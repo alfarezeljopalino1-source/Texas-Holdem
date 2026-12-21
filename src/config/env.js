@@ -23,6 +23,7 @@ loadDotEnv();
 
 module.exports = {
   port: Number(process.env.PORT || 3000),
+  googleClientId: String(process.env.GOOGLE_CLIENT_ID || '').trim(),
   db: {
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT || 3306),

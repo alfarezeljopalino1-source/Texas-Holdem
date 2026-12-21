@@ -48,13 +48,17 @@ CREATE TABLE wisatawan (
   wisatawan_id  INT NOT NULL AUTO_INCREMENT,
   nama          VARCHAR(100) NOT NULL,
   email         VARCHAR(120) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255) DEFAULT NULL,
+  auth_provider ENUM('local', 'google') NOT NULL DEFAULT 'local',
+  google_sub    VARCHAR(128) DEFAULT NULL,
+  avatar_url    VARCHAR(255) DEFAULT NULL,
   peran         ENUM('Wisatawan', 'Mitra UMKM', 'Admin') NOT NULL DEFAULT 'Wisatawan',
-  no_wa         VARCHAR(20) NOT NULL,
+  no_wa         VARCHAR(20) NOT NULL DEFAULT '',
   kota_asal     VARCHAR(80) DEFAULT 'Yogyakarta',
   dibuat_pada   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (wisatawan_id),
-  UNIQUE KEY uq_wisatawan_email (email)
+  UNIQUE KEY uq_wisatawan_email (email),
+  UNIQUE KEY uq_wisatawan_google_sub (google_sub)
 ) ENGINE=InnoDB;
 
 CREATE TABLE user_sessions (

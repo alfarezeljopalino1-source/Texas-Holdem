@@ -38,10 +38,27 @@ export function useAuth() {
     }
   }
 
+  async function getAuthConfig() {
+    try {
+      return await apiRequest('/api/auth/config');
+    } catch {
+      return { googleEnabled: false, googleClientId: '' };
+    }
+  }
+
   async function login({ email, password }) {
     const res = await apiRequest('/api/auth/login', {
       method: 'POST',
       body: { email, password }
+    });
+    await refreshAuth(true);
+    return res;
+  }
+
+  async function loginWithGoogle({ credential, role: requestedRole = 'Wisatawan' }) {
+    const res = await apiRequest('/api/auth/google', {
+      method: 'POST',
+      body: { credential, role: requestedRole }
     });
     await refreshAuth(true);
     return res;
@@ -92,7 +109,9 @@ export function useAuth() {
     isWisatawan,
     dashboardPath,
     refreshAuth,
+    getAuthConfig,
     login,
+    loginWithGoogle,
     register,
     logout,
     updateProfile,
