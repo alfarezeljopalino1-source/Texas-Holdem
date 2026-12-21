@@ -1,4 +1,83 @@
 @media (max-width: 1180px) {
+  .site-nav__inner {
+    gap: 0.75rem;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .nav-links {
+    gap: 0.95rem;
+  }
+
+  .nav-link {
+    font-size: 0.84rem;
+  }
+
+  .nav-actions {
+    gap: 0.42rem;
+    flex-shrink: 0;
+  }
+
+  .nav-icon-btn {
+    padding: 0 0.55rem;
+    min-width: 38px;
+    height: 38px;
+  }
+
+  .nav-icon-btn .btn-label-desktop {
+    display: none;
+  }
+
+  .nav-login-btn {
+    height: 38px;
+    padding: 0 0.88rem 0 0.32rem;
+    font-size: 0.82rem;
+  }
+
+  .nav-login-btn__avatar {
+    width: 26px;
+    height: 26px;
+  }
+
+  .nav-actions .btn--sm {
+    padding: 0.46rem 0.88rem;
+    font-size: 0.82rem;
+  }
+
+  .auth-gate {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .auth-gate__visual-inner {
+    padding: 1.65rem 1.85rem;
+  }
+
+  .auth-gate__coords {
+    display: none;
+  }
+
+  .auth-gate__headline {
+    font-size: clamp(1.75rem, 2.75vw, 2.35rem);
+  }
+
+  .auth-gate__panel {
+    padding: 1.35rem 1.45rem;
+  }
+
+  .auth-folio {
+    padding: 1.35rem 1.35rem 1.25rem;
+  }
+
+  .auth-demo-tile {
+    padding: 0.58rem 0.62rem;
+  }
+
+  .auth-demo-tile__note {
+    display: none;
+  }
+
   .explore-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -30,6 +109,10 @@
 }
 
 @media (max-width: 960px) {
+  .brand__sub {
+    display: block;
+  }
+
   .nav-links {
     display: none;
   }
@@ -188,11 +271,17 @@
 
   .auth-gate {
     grid-template-columns: 1fr;
+    min-height: 100dvh;
   }
 
   .auth-gate__panel {
-    padding: 1.25rem 1rem 2rem;
-    align-items: flex-start;
+    padding: 1.5rem 1.25rem 2.25rem;
+    align-items: center;
+    min-height: 100dvh;
+  }
+
+  .auth-gate__panel-inner {
+    max-width: 520px;
   }
 
   .ws-shell {
@@ -626,11 +715,18 @@
 
   .paket-filter-bar__controls {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
   }
 
   .paket-filter-select {
-    flex: 1 1 120px;
+    width: 100%;
     min-width: 0;
+  }
+
+  .paket-filter-bar__controls > :last-child {
+    grid-column: 1 / -1;
   }
 
   .paket-hero-bar__row {
@@ -749,12 +845,51 @@
     grid-template-columns: 1fr;
   }
 
+  .auth-gate__panel {
+    padding: 0.9rem 0.75rem 1.75rem;
+    align-items: flex-start;
+  }
+
   .auth-demo-grid {
     grid-template-columns: 1fr;
   }
 
+  .auth-demo-tile__note {
+    display: block;
+  }
+
   .auth-folio {
-    padding: 1.25rem 1.15rem 1.2rem;
+    padding: 1.2rem 1.05rem 1.15rem;
+    border-radius: 16px;
+  }
+
+  .auth-role-picker {
+    gap: 0.42rem;
+  }
+
+  .auth-role-card {
+    padding: 0.6rem 0.62rem;
+    gap: 0.45rem;
+  }
+
+  .atlas-bar__right {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .atlas-select {
+    flex: 1 1 124px;
+    padding: 0.5rem 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .atlas-search {
+    flex: 1 1 168px;
+  }
+
+  .atlas-search__input {
+    font-size: 0.82rem;
+    padding-left: 2.05rem;
   }
 
   .drawer-panel {

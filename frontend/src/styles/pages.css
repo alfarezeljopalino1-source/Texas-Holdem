@@ -1174,7 +1174,12 @@
 
 .paket-simple {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+}
+
+.paket-simple > * {
+  min-width: 0;
 }
 
 .paket-filter-bar {
@@ -1183,10 +1188,14 @@
   justify-content: space-between;
   gap: 0.85rem;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .paket-filter-bar__chips {
   margin-top: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .paket-filter-bar__controls {

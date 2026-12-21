@@ -297,7 +297,7 @@ onMounted(() => {
                 v-model="searchQuery"
                 type="search"
                 class="field__input atlas-search__input"
-                placeholder="Cari paket / wisata..."
+                placeholder="Cari paket..."
                 aria-label="Cari paket atau destinasi"
               />
             </div>
