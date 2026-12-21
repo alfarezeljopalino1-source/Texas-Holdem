@@ -72,7 +72,7 @@ INSERT INTO destinasi_wisata (destinasi_id, kode_wisata, nama_wisata, wilayah, k
 INSERT INTO wisatawan (wisatawan_id, nama, email, password_hash, peran, no_wa, kota_asal) VALUES
   (1, 'Dimas Pratama', 'dimas@uii.ac.id', '9103c0547cfde4ddab6b6e807a501e30:55135203d2857e0b6201d5b51fc1c8cc35f138efcf7e4e201130334713b15654b5ea5065c4c104e227292142ced77ffc1ffdec5676bdbb9c78d46320b805107a', 'Wisatawan', '6281234567890', 'Jambi'),
   (2, 'Ibu Lindu (Gudeg Wijilan)', 'mitra@wijilan.id', 'f8d1e8157f97a224283a75bd476922c2:3dfab331d95b114996c7890c9b54fab5906c2c6f32911c0507e33df97537901956f50aea932a4f12d45922a4580bed851ae4b8a0c4050306361d7e1ee577e822', 'Mitra UMKM', '6281227001101', 'Yogyakarta'),
-  (3, 'Alfarezel Jopalino', 'admin@texasholdem.id', 'ac48b7e57b0faf879007dbd40968037f:e8af05f7e7d3b294e637e128d8d43812dd8de671b71fb0d10d2c9bcfbdc6f3569cc6f3cd1010ac2589c592389c312d14d063b3ca2ddcce5654af8a284df75433', 'Admin', '6281392001001', 'Sleman, Yogyakarta'),
+  (3, 'Alfarezel Jopalino', 'alfarezeljopalino1@gmail.com', 'ac48b7e57b0faf879007dbd40968037f:e8af05f7e7d3b294e637e128d8d43812dd8de671b71fb0d10d2c9bcfbdc6f3569cc6f3cd1010ac2589c592389c312d14d063b3ca2ddcce5654af8a284df75433', 'Admin', '6281392001001', 'Sleman, Yogyakarta'),
   (4, 'Naufal Hakim', 'naufal.hakim@gmail.com', '9103c0547cfde4ddab6b6e807a501e30:55135203d2857e0b6201d5b51fc1c8cc35f138efcf7e4e201130334713b15654b5ea5065c4c104e227292142ced77ffc1ffdec5676bdbb9c78d46320b805107a', 'Wisatawan', '6281234567891', 'Bandung');
 
 INSERT INTO umkm (umkm_id, kode_umkm, nama_usaha, jenis_usaha, kabupaten, alamat, latitude, longitude, menu_unggulan, harga_rata_rata, diskon_persen, kode_promo, jam_buka, no_wa, tautan_maps, gambar_url, status_mitra, pemilik_id) VALUES
