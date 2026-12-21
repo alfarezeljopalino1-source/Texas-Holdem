@@ -298,8 +298,81 @@
     max-width: 520px;
   }
 
-  .ws-shell {
+  .ws-shell,
+  .paspor-shell {
     grid-template-columns: 1fr;
+  }
+
+  .paspor-sidebar {
+    position: static;
+    height: auto;
+    padding: 0.95rem 1.1rem;
+    gap: 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(215, 174, 122, 0.18);
+  }
+
+  .paspor-sidebar__group-label {
+    display: none;
+  }
+
+  .paspor-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.4rem;
+  }
+
+  .paspor-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .paspor-nav__item {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.52rem 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .paspor-sidebar__foot {
+    margin-top: 0;
+    padding-top: 0.55rem;
+  }
+
+  .paspor-logout-btn {
+    width: auto;
+    padding: 0.45rem 0.95rem;
+  }
+
+  .paspor-main {
+    padding: 1.25rem 1.15rem 2.5rem;
+  }
+
+  .paspor-mid-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .paspor-curated__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paspor-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .paspor-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+  }
+
+  .paspor-metric__sep {
+    display: none;
   }
 
   .ws-sidebar {
@@ -934,6 +1007,82 @@
 
   .drawer-panel {
     width: min(100vw, 400px);
+  }
+
+  .paspor-main {
+    padding: 0.95rem 0.85rem 2rem;
+    gap: 1.1rem;
+  }
+
+  .paspor-hero__inner {
+    padding: 1.35rem 1.2rem 1.1rem;
+    gap: 1.05rem;
+  }
+
+  .paspor-hero__actions {
+    width: 100%;
+  }
+
+  .paspor-hero__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .paspor-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 0.9rem;
+  }
+
+  .paspor-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+  }
+
+  .paspor-metric__sep {
+    display: none;
+  }
+
+  .paspor-ticket {
+    grid-template-columns: 1fr;
+  }
+
+  .paspor-ticket__stub {
+    border-left: none;
+    border-top: 1.5px dashed rgba(200, 100, 40, 0.36);
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0.95rem 1.15rem;
+  }
+
+  .paspor-ticket__stub::before,
+  .paspor-ticket__stub::after {
+    top: -9px;
+    bottom: auto;
+  }
+
+  .paspor-ticket__stub::before {
+    left: -9px;
+  }
+
+  .paspor-ticket__stub::after {
+    left: auto;
+    right: -9px;
+  }
+
+  .paspor-ticket__seal {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  .paspor-curated__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .paspor-history__row {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

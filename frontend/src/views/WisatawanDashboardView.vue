@@ -14,10 +14,12 @@ import {
   LayoutDashboard,
   ArrowRight,
   Clock,
+  Settings,
+  Users,
   Sparkles,
-  Sun,
-  Settings
+  Store
 } from 'lucide-vue-next';
+import { apiRequest } from '../services/api';
 import { useAuth } from '../composables/useAuth';
 import { useWishlist } from '../composables/useWishlist';
 import { useI18n } from '../composables/useI18n';
@@ -31,7 +33,7 @@ const route = useRoute();
 const router = useRouter();
 const { user, bookings, isAdmin, isMitra, refreshAuth, logout } = useAuth();
 const { items: wishlistItems, removeWishlist } = useWishlist();
-const { localizeBestTime, localizeBooking, localizeBookingStatus } = useI18n();
+const { localizeBestTime, localizeDurationType, localizeTier, localizeRegion, localizeBooking, localizeBookingStatus } = useI18n();
 const { showToast } = useToast();
 
 const activeTab = ref('overview');
@@ -40,8 +42,35 @@ const selectedBookingId = ref('');
 const presetPaketId = ref('');
 const presetDurasi = ref('semua');
 const presetTier = ref('semua');
+const paketList = ref([]);
+
+const userInitials = computed(() => {
+  const parts = String(user.value?.nama || 'Wisatawan')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] || 'WS').slice(0, 2).toUpperCase();
+});
+
+const firstName = computed(() => {
+  const first = String(user.value?.nama || 'Wisatawan').trim().split(/\s+/)[0];
+  return first || 'Wisatawan';
+});
 
 const localizedBookings = computed(() => bookings.value.map((b) => localizeBooking(b)));
+
+const featuredBooking = computed(() => {
+  const active = localizedBookings.value.find((b) => b.status !== 'selesai');
+  return active || localizedBookings.value[0] || null;
+});
+
+const featuredBookingPaket = computed(() => {
+  if (!featuredBooking.value) return null;
+  return paketList.value.find((p) => p.id === featuredBooking.value.paketId) || null;
+});
 
 const selectedBooking = computed(
   () =>
@@ -58,31 +87,36 @@ const activePassesCount = computed(
   () => bookings.value.filter((b) => b.status !== 'selesai').length
 );
 
+const activeVouchersCount = computed(
+  () => bookings.value.filter((b) => b.statusKupon !== 'terpakai').length
+);
+
+const curatedPaket = computed(() => paketList.value.slice(0, 3));
+
 const topbarTitle = computed(() => {
-  if (activeTab.value === 'packages') {
-    return 'Pilih Paket Liburan Yogyakarta Anda';
-  }
-  if (activeTab.value === 'passes') {
-    return 'Travel Pass & E-Kupon Anda';
-  }
-  if (activeTab.value === 'wishlist') {
-    return 'Destinasi Tersimpan';
-  }
-  return `Selamat datang kembali, ${user.value?.nama || 'Wisatawan'}`;
+  if (activeTab.value === 'packages') return 'Pilih & Pesan Paket Wisata';
+  if (activeTab.value === 'passes') return 'Travel Pass & E-Kupon';
+  if (activeTab.value === 'wishlist') return 'Destinasi Tersimpan';
+  return '';
 });
 
 const topbarSubtitle = computed(() => {
   if (activeTab.value === 'packages') {
-    return 'Pilih paket perjalanan multi-wisata dan langsung pesan lengkap dengan 1× voucher UMKM bebas pilih.';
+    return 'Semua paket merangkai beberapa destinasi searah lengkap dengan 1× voucher UMKM bebas pilih.';
   }
   if (activeTab.value === 'passes') {
-    return 'Tunjukkan QR Code atau cetak PDF saat berkunjung untuk klaim diskon UMKM langsung di lokasi.';
+    return 'Pilih reservasi di samping untuk menampilkan QR Code, rincian rute, atau cetak PDF.';
   }
   if (activeTab.value === 'wishlist') {
-    return 'Destinasi pilihan yang Anda simpan dari perjalanan wisata.';
+    return 'Daftar tempat wisata favorit yang sudah Anda tandai dari peta rute.';
   }
-  return 'Pilih paket liburan baru, pantau Travel Pass QR aktif, dan kelola destinasi tersimpan Anda dalam satu portal.';
+  return '';
 });
+
+function routePreview(pkt) {
+  if (!pkt?.stops?.length) return '';
+  return pkt.stops.map((s) => s.namaWisata.replace(/^Paket\s+/i, '')).join(' → ');
+}
 
 function openPackageChooser(opts = {}) {
   presetPaketId.value = opts.paketId || '';
@@ -92,7 +126,9 @@ function openPackageChooser(opts = {}) {
 }
 
 function openPass(bk) {
-  selectedBookingId.value = bk.bookingId;
+  if (bk?.bookingId) {
+    selectedBookingId.value = bk.bookingId;
+  }
   activeTab.value = 'passes';
 }
 
@@ -126,11 +162,19 @@ function syncTabFromQuery() {
   }
 }
 
+async function loadPackages() {
+  try {
+    const res = await apiRequest('/api/paket');
+    paketList.value = Array.isArray(res) ? res : [];
+  } catch {
+  }
+}
+
 watch(() => route.query, syncTabFromQuery);
 
 onMounted(async () => {
   syncTabFromQuery();
-  await refreshAuth(true);
+  await Promise.all([refreshAuth(true), loadPackages()]);
   if (bookings.value.length > 0 && !selectedBookingId.value) {
     selectedBookingId.value = bookings.value[0].bookingId;
   }
@@ -138,309 +182,418 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="ws-shell ws-shell--traveler">
-    <aside class="ws-sidebar ws-sidebar--ivory no-print">
-      <div class="ws-sidebar__head">
+  <div class="paspor-shell">
+    <aside class="paspor-sidebar no-print">
+      <div class="paspor-sidebar__brand">
         <div class="brand brand--static">
           <img src="/assets/images/logo.svg" alt="Texas Holdem Tour" class="brand__logo" />
           <div class="brand__text">
-            <span class="brand__name">Texas Holdem Tour</span>
-            <span class="brand__sub">{{ 'Portal Wisatawan' }}</span>
+            <span class="brand__name" style="color: #f8f6f1;">Texas Holdem Tour</span>
+            <span class="brand__sub" style="color: #d7ae7a;">Paspor Wisatawan</span>
           </div>
         </div>
       </div>
 
-      <div v-if="user" class="ws-user-card">
-        <div class="ws-user-card__avatar">
-          {{ user.nama?.slice(0, 2).toUpperCase() || 'WS' }}
+      <div v-if="user" class="paspor-profile">
+        <div class="paspor-profile__avatar mono">{{ userInitials }}</div>
+        <div class="paspor-profile__info">
+          <div class="paspor-profile__name">{{ user.nama }}</div>
+          <div class="paspor-profile__email">{{ user.email }}</div>
         </div>
-        <div style="min-width: 0;">
-          <div class="ws-user-card__name">{{ user.nama }}</div>
-          <div class="ws-user-card__meta">{{ user.email }}</div>
-        </div>
-      </div>
-
-      <nav class="ws-nav" :aria-label="'Menu Portal Wisatawan'">
         <button
           type="button"
-          class="ws-nav__item"
+          class="paspor-profile__gear"
+          aria-label="Pengaturan Akun"
+          title="Pengaturan Akun"
+          @click="accountModalOpen = true"
+        >
+          <Settings :size="15" />
+        </button>
+      </div>
+
+      <nav class="paspor-nav" aria-label="Menu Paspor Wisatawan">
+        <button
+          type="button"
+          class="paspor-nav__item"
           :class="{ 'is-active': activeTab === 'overview' }"
           @click="activeTab = 'overview'"
         >
           <LayoutDashboard :size="17" />
-          <span>{{ 'Ringkasan Trip' }}</span>
+          <span>Beranda Paspor</span>
         </button>
 
         <button
           type="button"
-          class="ws-nav__item"
+          class="paspor-nav__item"
           :class="{ 'is-active': activeTab === 'packages' }"
           @click="openPackageChooser()"
         >
           <Calendar :size="17" />
-          <span>{{ 'Pilih Paket Liburan' }}</span>
-          <span class="ws-nav__badge">8</span>
+          <span>Pesan Paket</span>
+          <span v-if="paketList.length > 0" class="paspor-nav__count mono">{{ paketList.length }}</span>
         </button>
 
         <button
           type="button"
-          class="ws-nav__item"
+          class="paspor-nav__item"
           :class="{ 'is-active': activeTab === 'passes' }"
           @click="activeTab = 'passes'"
         >
           <Ticket :size="17" />
-          <span>{{ 'Travel Pass & E-Kupon' }}</span>
-          <span v-if="bookings.length > 0" class="ws-nav__badge">{{ bookings.length }}</span>
+          <span>Pass &amp; E-Kupon</span>
+          <span v-if="bookings.length > 0" class="paspor-nav__count paspor-nav__count--amber mono">
+            {{ bookings.length }}
+          </span>
         </button>
 
         <button
           type="button"
-          class="ws-nav__item"
+          class="paspor-nav__item"
           :class="{ 'is-active': activeTab === 'wishlist' }"
           @click="activeTab = 'wishlist'"
         >
           <Bookmark :size="17" />
-          <span>{{ 'Destinasi Tersimpan' }}</span>
-          <span v-if="wishlistItems.length > 0" class="ws-nav__badge">{{ wishlistItems.length }}</span>
+          <span>Simpanan</span>
+          <span v-if="wishlistItems.length > 0" class="paspor-nav__count mono">{{ wishlistItems.length }}</span>
         </button>
       </nav>
 
-      <div class="ws-sidebar__section-label">{{ 'Jelajahi Atlas' }}</div>
-      <div class="ws-nav">
-        <button type="button" class="ws-nav__item" @click="accountModalOpen = true">
-          <Settings :size="17" />
-          <span>Pengaturan Akun</span>
-        </button>
-        <RouterLink to="/beranda" class="ws-nav__item">
+      <div class="paspor-sidebar__group-label">Pintasan</div>
+      <div class="paspor-nav">
+        <RouterLink to="/beranda" class="paspor-nav__item">
           <Compass :size="17" />
-          <span>Peta Rute Paket</span>
+          <span>Peta Rute</span>
         </RouterLink>
-        <RouterLink v-if="isMitra" to="/mitra/dashboard" class="ws-nav__item">
+        <RouterLink to="/" class="paspor-nav__item">
           <ExternalLink :size="17" />
-          <span>{{ 'Buka Portal Mitra' }}</span>
+          <span>Beranda Publik</span>
         </RouterLink>
-        <RouterLink v-if="isAdmin" to="/admin" class="ws-nav__item">
+        <RouterLink v-if="isMitra" to="/mitra/dashboard" class="paspor-nav__item">
+          <Store :size="17" />
+          <span>Portal Mitra</span>
+        </RouterLink>
+        <RouterLink v-if="isAdmin" to="/admin" class="paspor-nav__item">
           <ExternalLink :size="17" />
-          <span>{{ 'Buka Konsol Admin' }}</span>
+          <span>Konsol Admin</span>
         </RouterLink>
       </div>
 
-      <div class="ws-sidebar__foot">
-        <button type="button" class="btn btn--outline btn--sm" @click="handleLogout">
+      <div class="paspor-sidebar__foot">
+        <button type="button" class="paspor-logout-btn" @click="handleLogout">
           <LogOut :size="15" />
-          Keluar
+          <span>Keluar Akun</span>
         </button>
       </div>
     </aside>
 
-    <section class="ws-main">
-      <header class="ws-topbar no-print">
+    <main class="paspor-main">
+      <header v-if="activeTab !== 'overview'" class="paspor-topbar no-print">
         <div>
-          <h1 class="ws-topbar__title">{{ topbarTitle }}</h1>
-          <p class="ws-topbar__sub">{{ topbarSubtitle }}</p>
+          <h1 class="paspor-topbar__title">{{ topbarTitle }}</h1>
+          <p class="paspor-topbar__sub">{{ topbarSubtitle }}</p>
         </div>
 
-        <div class="ws-topbar__actions">
-          <RouterLink to="/" class="btn btn--outline btn--sm">
-            <ExternalLink :size="14" />
-            {{ 'Beranda Publik' }}
-          </RouterLink>
-          <button
-            v-if="activeTab !== 'packages'"
-            type="button"
-            class="btn btn--primary btn--sm"
-            @click="openPackageChooser()"
-          >
-            <Calendar :size="14" />
-            {{ 'Pilih Paket Liburan' }}
-          </button>
-        </div>
+        <button
+          v-if="activeTab !== 'packages'"
+          type="button"
+          class="btn btn--primary btn--sm"
+          @click="openPackageChooser()"
+        >
+          <Calendar :size="14" />
+          <span>Pesan Paket Baru</span>
+        </button>
       </header>
 
-      <div v-if="activeTab === 'overview'" class="ws-content">
-        <div class="stat-grid">
-          <div class="stat-card">
-            <div class="stat-card__label">{{ 'Travel Pass Aktif' }}</div>
-            <div class="stat-card__value">{{ activePassesCount }}</div>
-            <div class="stat-card__sub">{{ 'siap digunakan di lokasi' }}</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card__label">{{ 'Total Reservasi' }}</div>
-            <div class="stat-card__value">{{ bookings.length }}</div>
-            <div class="stat-card__sub">{{ 'riwayat & mendatang' }}</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card__label">{{ 'Destinasi Tersimpan' }}</div>
-            <div class="stat-card__value" style="color: var(--accent-teal);">{{ wishlistItems.length }}</div>
-            <div class="stat-card__sub">{{ 'di daftar simpan Anda' }}</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-card__label">{{ 'Nilai Rencana Trip' }}</div>
-            <div class="stat-card__value" style="font-size: 1.65rem; color: var(--accent-terracotta);">
-              {{ formatRupiahStrict(totalBookingValue) }}
-            </div>
-            <div class="stat-card__sub">{{ 'pembayaran di lokasi' }}</div>
-          </div>
-        </div>
+      <div v-if="activeTab === 'overview'" class="paspor-overview">
+        <section class="paspor-hero">
+          <img
+            src="/assets/images/wisata-prambanan.jpg"
+            alt="Panorama Yogyakarta"
+            class="paspor-hero__bg"
+            @error="onImgError($event, '/assets/images/hero-jogja.jpg')"
+          />
+          <div class="paspor-hero__scrim" aria-hidden="true"></div>
+          <svg class="paspor-hero__arcs" viewBox="0 0 900 320" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="M-40 260 C180 180, 420 310, 680 190 C780 140, 860 110, 940 130" stroke="rgba(215,174,122,0.22)" stroke-width="1.2" />
+            <circle cx="800" cy="70" r="130" stroke="rgba(215,174,122,0.14)" stroke-width="1" stroke-dasharray="4 7" />
+          </svg>
 
-        <div class="form-card portal-finder-card">
-          <div class="ws-card-head" style="margin-bottom: 0.75rem;">
-            <div>
-              <h2>{{ 'Mulai Pilih Paket Liburan Anda' }}</h2>
-              <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-top: 0.25rem;">
-                {{
-                  'Pilih paket perjalanan yang paling pas dan langsung pesan untuk menerima QR Travel Pass & 1× voucher UMKM.'
-                }}
-              </p>
-            </div>
-            <button type="button" class="btn btn--primary btn--sm" @click="openPackageChooser()">
-              {{ 'Lihat Semua 14 Paket' }}
-              <ArrowRight :size="14" />
-            </button>
-          </div>
-
-          <div class="portal-intent-grid">
-            <button
-              type="button"
-              class="portal-intent-tile"
-              @click="openPackageChooser({ durasi: 'half-day' })"
-            >
-              <div class="portal-intent-tile__icon">
-                <Clock :size="18" />
-              </div>
+          <div class="paspor-hero__inner">
+            <div class="paspor-hero__top">
               <div>
-                <div class="portal-intent-tile__title">
-                  {{ 'Setengah Hari Ekspres (4–5 jam)' }}
-                </div>
-                <div class="portal-intent-tile__desc">
-                  {{ 'Senja Breksi & Obelix atau Fajar Mangunan mulai Rp55rb/org' }}
-                </div>
+                <p class="paspor-hero__kicker">Paspor Perjalanan · {{ user?.asal || 'Yogyakarta' }}</p>
+                <h1 class="paspor-hero__title">Halo, {{ firstName }}.</h1>
+                <p class="paspor-hero__sub">
+                  Kelola tiket QR aktif, pantau voucher UMKM 1× pakai, atau pesan rute multi-wisata baru langsung dari sini.
+                </p>
               </div>
-              <ArrowRight :size="15" class="portal-intent-tile__arrow" />
-            </button>
 
-            <button
-              type="button"
-              class="portal-intent-tile"
-              @click="openPackageChooser({ paketId: 'pkt-01', durasi: 'full-day' })"
-            >
-              <div class="portal-intent-tile__icon portal-intent-tile__icon--teal">
-                <Sparkles :size="18" />
-              </div>
-              <div>
-                <div class="portal-intent-tile__title">
-                  {{ 'Budaya & Sejarah Mataram' }}
-                </div>
-                <div class="portal-intent-tile__desc">
-                  {{ 'Keraton, Taman Sari, Candi Prambanan hingga Malioboro' }}
-                </div>
-              </div>
-              <ArrowRight :size="15" class="portal-intent-tile__arrow" />
-            </button>
-
-            <button
-              type="button"
-              class="portal-intent-tile"
-              @click="openPackageChooser({ paketId: 'pkt-04', durasi: 'full-day' })"
-            >
-              <div class="portal-intent-tile__icon">
-                <Sun :size="18" />
-              </div>
-              <div>
-                <div class="portal-intent-tile__title">
-                  {{ 'Alam Merapi, Pinus & Pantai Selatan' }}
-                </div>
-                <div class="portal-intent-tile__desc">
-                  {{ 'Merapi, Obelix Sea View, Goa Pindul & Perbukitan Menoreh' }}
-                </div>
-              </div>
-              <ArrowRight :size="15" class="portal-intent-tile__arrow" />
-            </button>
-          </div>
-        </div>
-
-        <div class="ws-two-col">
-          <div class="form-card">
-            <div class="ws-card-head">
-              <h2>{{ 'Perjalanan Terbaru Anda' }}</h2>
-              <button type="button" class="btn btn--outline btn--sm" @click="activeTab = 'passes'">
-                {{ 'Lihat Semua' }}
-              </button>
-            </div>
-
-            <div v-if="localizedBookings.length === 0" class="ws-empty">
-              <Ticket :size="32" style="opacity: 0.4; margin-inline: auto;" />
-              <p>{{ 'Belum ada reservasi paket wisata.' }}</p>
-              <button type="button" class="btn btn--primary btn--sm" @click="openPackageChooser()">
-                {{ 'Pilih Paket Wisata' }}
-              </button>
-            </div>
-
-            <div v-else class="ws-list">
-              <div v-for="bk in localizedBookings.slice(0, 4)" :key="bk.bookingId" class="ws-booking-row">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    <strong class="mono" style="color: var(--accent-terracotta);">{{ bk.kodeKupon }}</strong>
-                    <span class="badge badge--teal">{{ localizeBookingStatus(bk.status) }}</span>
-                  </div>
-                  <div style="font-weight: 700; margin-top: 0.25rem;">{{ bk.namaPaket }}</div>
-                  <div class="mono" style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.2rem;">
-                    {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
-                  </div>
-                </div>
-                <button type="button" class="btn btn--slate btn--sm" @click="openPass(bk)">
-                  <Printer :size="14" />
-                  {{ 'Buka Pass' }}
+              <div class="paspor-hero__actions">
+                <button type="button" class="btn btn--primary" @click="openPackageChooser()">
+                  <span>Pesan Paket Baru</span>
+                  <ArrowRight :size="16" />
+                </button>
+                <button
+                  v-if="featuredBooking"
+                  type="button"
+                  class="btn btn--ghost-light"
+                  @click="openPass(featuredBooking)"
+                >
+                  <Printer :size="15" />
+                  <span>Buka QR Pass</span>
                 </button>
               </div>
             </div>
-          </div>
 
-          <div class="form-card">
-            <div class="ws-card-head">
-              <h2>{{ 'Wishlist Destinasi' }}</h2>
-              <button type="button" class="btn btn--outline btn--sm" @click="activeTab = 'wishlist'">
-                {{ 'Kelola' }}
-              </button>
-            </div>
-
-            <div v-if="wishlistItems.length === 0" class="ws-empty">
-              <Bookmark :size="32" style="opacity: 0.4; margin-inline: auto;" />
-              <p>{{ 'Belum ada destinasi yang disimpan.' }}</p>
-              <RouterLink to="/beranda" class="btn btn--outline btn--sm">
-                {{ 'Jelajahi Peta' }}
-              </RouterLink>
-            </div>
-
-            <div v-else class="ws-list">
-              <div v-for="item in wishlistItems.slice(0, 4)" :key="item.id" class="drawer-item">
-                <img
-                  :src="item.gambar"
-                  :alt="item.nama"
-                  class="drawer-item__img"
-                  @error="onImgError($event, '/assets/images/wisata-keraton.jpg')"
-                />
-                <div style="min-width: 0;">
-                  <div class="mono" style="font-size: 0.7rem; color: var(--accent-terracotta);">
-                    {{ item.kabupaten }} · {{ localizeBestTime(item.jamTerbaik) }}
-                  </div>
-                  <RouterLink :to="`/destinasi/${item.id}`" style="font-weight: 700; font-size: 0.92rem; display: block;">
-                    {{ item.nama }}
-                  </RouterLink>
-                  <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">
-                    {{ formatRupiah(item.hargaTiket) }}
-                  </div>
-                </div>
-                <RouterLink :to="`/destinasi/${item.id}`" class="btn btn--outline btn--sm" :aria-label="'Buka detail'">
-                  <ArrowRight :size="14" />
-                </RouterLink>
+            <div class="paspor-metrics">
+              <div class="paspor-metric">
+                <strong class="mono">{{ activePassesCount }}</strong>
+                <span>Pass aktif</span>
+              </div>
+              <span class="paspor-metric__sep" aria-hidden="true"></span>
+              <div class="paspor-metric">
+                <strong class="mono">{{ activeVouchersCount }}</strong>
+                <span>Voucher siap pakai</span>
+              </div>
+              <span class="paspor-metric__sep" aria-hidden="true"></span>
+              <div class="paspor-metric">
+                <strong class="mono">{{ formatRupiahStrict(totalBookingValue) }}</strong>
+                <span>Estimasi bayar di lokasi</span>
+              </div>
+              <span class="paspor-metric__sep" aria-hidden="true"></span>
+              <div class="paspor-metric">
+                <strong class="mono">{{ wishlistItems.length }}</strong>
+                <span>Destinasi disimpan</span>
               </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <section class="paspor-mid-grid">
+          <div v-if="featuredBooking" class="paspor-ticket">
+            <div class="paspor-ticket__main">
+              <div class="paspor-ticket__head">
+                <span class="paspor-ticket__code mono">{{ featuredBooking.kodeKupon }}</span>
+                <div class="paspor-ticket__badges">
+                  <span
+                    class="badge"
+                    :class="featuredBooking.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                  >
+                    {{ featuredBooking.statusKupon === 'terpakai' ? 'Voucher terpakai' : 'Voucher aktif 1×' }}
+                  </span>
+                  <span class="badge badge--vibe">{{ localizeBookingStatus(featuredBooking.status) }}</span>
+                </div>
+              </div>
+
+              <h2 class="paspor-ticket__title">{{ featuredBooking.namaPaket }}</h2>
+              <p v-if="featuredBookingPaket" class="paspor-ticket__route">
+                {{ routePreview(featuredBookingPaket) }}
+              </p>
+
+              <div class="paspor-ticket__meta mono">
+                <span><Calendar :size="13" /> {{ featuredBooking.tanggalKunjungan }}</span>
+                <span><Users :size="13" /> {{ featuredBooking.jumlahOrang }} orang</span>
+                <span>{{ formatRupiahStrict(featuredBooking.totalEstimasi) }}</span>
+              </div>
+            </div>
+
+            <div class="paspor-ticket__stub">
+              <div class="paspor-ticket__seal">
+                <span class="mono">DIY</span>
+                <small>PASS</small>
+              </div>
+              <button type="button" class="btn btn--slate btn--sm btn--full" @click="openPass(featuredBooking)">
+                <Printer :size="14" />
+                <span>Cetak / QR</span>
+              </button>
+              <button
+                v-if="localizedBookings.length > 1"
+                type="button"
+                class="paspor-ticket__more"
+                @click="activeTab = 'passes'"
+              >
+                Lihat semua {{ localizedBookings.length }} pass
+              </button>
+            </div>
+          </div>
+
+          <div v-else class="paspor-ticket paspor-ticket--empty">
+            <div class="paspor-ticket__main">
+              <div class="paspor-ticket__empty-icon">
+                <Ticket :size="22" />
+              </div>
+              <h2 class="paspor-ticket__title">Belum ada Travel Pass aktif</h2>
+              <p class="paspor-ticket__route">
+                Pilih satu paket multi-wisata di bawah untuk langsung menerbitkan QR Travel Pass beserta 1× voucher UMKM bebas pilih.
+              </p>
+            </div>
+            <div class="paspor-ticket__stub">
+              <button type="button" class="btn btn--primary btn--sm btn--full" @click="openPackageChooser()">
+                <span>Mulai Pesan</span>
+                <ArrowRight :size="14" />
+              </button>
+            </div>
+          </div>
+
+          <aside class="paspor-side-panel">
+            <template v-if="wishlistItems.length > 0">
+              <div class="paspor-side-panel__head">
+                <h3>Simpanan Anda</h3>
+                <button type="button" class="paspor-text-link" @click="activeTab = 'wishlist'">
+                  Lihat semua
+                </button>
+              </div>
+              <div class="paspor-saved-list">
+                <RouterLink
+                  v-for="item in wishlistItems.slice(0, 3)"
+                  :key="item.id"
+                  :to="`/destinasi/${item.id}`"
+                  class="paspor-saved-item"
+                >
+                  <img
+                    :src="item.gambar"
+                    :alt="item.nama"
+                    class="paspor-saved-item__img"
+                    @error="onImgError($event, '/assets/images/wisata-keraton.jpg')"
+                  />
+                  <div class="paspor-saved-item__body">
+                    <strong>{{ item.nama }}</strong>
+                    <span class="mono">{{ item.kabupaten }}</span>
+                  </div>
+                  <ArrowRight :size="14" class="paspor-saved-item__arrow" />
+                </RouterLink>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="paspor-side-panel__head">
+                <h3>Cara kerja perjalanan</h3>
+              </div>
+              <ol class="paspor-steps">
+                <li>
+                  <span class="paspor-steps__num mono">1</span>
+                  <div>
+                    <strong>Pilih rute multi-wisata</strong>
+                    <span>Setiap paket mengunjungi 2–4 tempat searah.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="paspor-steps__num mono">2</span>
+                  <div>
+                    <strong>Terbitkan QR &amp; voucher</strong>
+                    <span>Bayar tiket di lokasi, tanpa biaya di muka.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="paspor-steps__num mono">3</span>
+                  <div>
+                    <strong>Tukar 1× di UMKM mana pun</strong>
+                    <span>Bebas pilih 1 gerai di sepanjang rute paket.</span>
+                  </div>
+                </li>
+              </ol>
+            </template>
+          </aside>
+        </section>
+
+        <section class="paspor-curated">
+          <div class="paspor-curated__head">
+            <div>
+              <h2 class="paspor-curated__title">Pilihan Paket Favorit</h2>
+              <p class="paspor-curated__sub">
+                Klik kartu mana pun untuk langsung melihat urutan pemberhentian, daftar UMKM, dan pesan.
+              </p>
+            </div>
+            <button type="button" class="paspor-all-btn" @click="openPackageChooser()">
+              <span>Semua {{ paketList.length || 14 }} paket</span>
+              <ArrowRight :size="15" />
+            </button>
+          </div>
+
+          <div v-if="curatedPaket.length === 0" class="paspor-curated__grid">
+            <div v-for="n in 3" :key="n" class="skeleton-box" style="height: 280px; border-radius: 18px;"></div>
+          </div>
+
+          <div v-else class="paspor-curated__grid">
+            <article
+              v-for="pkt in curatedPaket"
+              :key="pkt.id"
+              class="paspor-pick-card"
+              @click="openPackageChooser({ paketId: pkt.id })"
+            >
+              <div class="paspor-pick-card__media">
+                <img
+                  :src="pkt.gambar"
+                  :alt="pkt.nama"
+                  class="paspor-pick-card__img"
+                  loading="lazy"
+                  @error="onImgError($event, '/assets/images/wisata-prambanan.jpg')"
+                />
+                <div class="paspor-pick-card__scrim"></div>
+                <span class="paspor-pick-card__region">
+                  <MapPin :size="11" />
+                  {{ localizeRegion(pkt.kabupaten) }}
+                </span>
+                <span class="paspor-pick-card__dur mono">
+                  <Clock :size="11" />
+                  {{ localizeDurationType(pkt.durasiTipe) }}
+                </span>
+              </div>
+
+              <div class="paspor-pick-card__body">
+                <div class="paspor-pick-card__meta">
+                  <span>{{ localizeTier(pkt.tierBudget) }}</span>
+                  <span>· {{ (pkt.stops || []).length }} wisata · {{ pkt.totalUmkmRute || 0 }} UMKM</span>
+                </div>
+                <h3 class="paspor-pick-card__title">{{ pkt.nama }}</h3>
+                <div class="paspor-pick-card__foot">
+                  <div>
+                    <strong class="mono">{{ formatRupiahStrict(pkt.harga) }}</strong>
+                    <span class="paspor-pick-card__unit">/org</span>
+                  </div>
+                  <span class="paspor-pick-card__cta">
+                    Pesan <ArrowRight :size="13" />
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section v-if="localizedBookings.length > 1" class="paspor-history">
+          <div class="paspor-curated__head">
+            <h2 class="paspor-curated__title" style="font-size: 1.25rem;">Riwayat Reservasi Lainnya</h2>
+            <button type="button" class="paspor-text-link" @click="activeTab = 'passes'">
+              Kelola semua pass
+            </button>
+          </div>
+          <div class="paspor-history__list">
+            <div v-for="bk in localizedBookings.slice(1, 4)" :key="bk.bookingId" class="paspor-history__row">
+              <div>
+                <div class="paspor-history__top">
+                  <strong class="mono" style="color: var(--accent-terracotta);">{{ bk.kodeKupon }}</strong>
+                  <span
+                    class="badge"
+                    :class="bk.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                  >
+                    {{ bk.statusKupon === 'terpakai' ? 'Terpakai' : 'Aktif 1×' }}
+                  </span>
+                </div>
+                <div class="paspor-history__name">{{ bk.namaPaket }}</div>
+                <div class="mono paspor-history__meta">
+                  {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} org · {{ formatRupiahStrict(bk.totalEstimasi) }}
+                </div>
+              </div>
+              <button type="button" class="btn btn--outline btn--sm" @click="openPass(bk)">
+                <Printer :size="14" />
+                Buka Pass
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <div v-else-if="activeTab === 'packages'" class="ws-content">
+      <div v-else-if="activeTab === 'packages'" class="paspor-tab-body">
         <PackagePlannerStudio
           :portal-mode="true"
           :initial-paket-id="presetPaketId"
@@ -452,13 +605,13 @@ onMounted(async () => {
         />
       </div>
 
-      <div v-else-if="activeTab === 'passes'" class="ws-content">
+      <div v-else-if="activeTab === 'passes'" class="paspor-tab-body">
         <div v-if="localizedBookings.length === 0" class="form-card ws-empty">
           <Ticket :size="36" style="opacity: 0.4; margin-inline: auto;" />
-          <h3>{{ 'Belum Ada Travel Pass' }}</h3>
-          <p>{{ 'Pilih paket wisata untuk menerbitkan Travel Pass dan E-Kupon UMKM.' }}</p>
+          <h3>Belum Ada Travel Pass</h3>
+          <p>Pilih paket wisata untuk menerbitkan Travel Pass dan e-kupon UMKM 1× pakai.</p>
           <button type="button" class="btn btn--primary" @click="openPackageChooser()">
-            {{ 'Pilih Paket Wisata' }}
+            Pesan Paket Wisata
           </button>
         </div>
 
@@ -474,11 +627,16 @@ onMounted(async () => {
             >
               <div class="corridor-tab__top">
                 <span class="mono" style="font-weight: 700; font-size: 0.86rem;">{{ bk.kodeKupon }}</span>
-                <span class="badge badge--teal">{{ localizeBookingStatus(bk.status) }}</span>
+                <span
+                  class="badge"
+                  :class="bk.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                >
+                  {{ bk.statusKupon === 'terpakai' ? 'Terpakai' : 'Aktif 1×' }}
+                </span>
               </div>
               <div class="corridor-tab__name">{{ bk.namaPaket }}</div>
               <div class="corridor-tab__meta">
-                {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} {{ 'org' }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
+                {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} org · {{ formatRupiahStrict(bk.totalEstimasi) }}
               </div>
             </button>
           </div>
@@ -489,13 +647,13 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div v-else class="ws-content">
+      <div v-else class="paspor-tab-body">
         <div v-if="wishlistItems.length === 0" class="form-card ws-empty">
-          <MapPin :size="36" style="opacity: 0.4; margin-inline: auto;" />
-          <h3>{{ 'Daftar Simpan Masih Kosong' }}</h3>
-          <p>{{ 'Tandai destinasi favorit dari katalog peta untuk merencanakan kunjungan.' }}</p>
+          <Sparkles :size="36" style="opacity: 0.4; margin-inline: auto;" />
+          <h3>Belum ada destinasi tersimpan</h3>
+          <p>Tandai tempat wisata favorit di Peta Rute untuk menyusun daftar kunjungan Anda.</p>
           <RouterLink to="/beranda" class="btn btn--primary">
-            {{ 'Jelajahi Destinasi' }}
+            Jelajahi Peta Rute
           </RouterLink>
         </div>
 
@@ -525,13 +683,13 @@ onMounted(async () => {
                   <button
                     type="button"
                     class="btn btn--outline btn--sm"
-                    :aria-label="'Hapus dari wishlist'"
+                    aria-label="Hapus dari simpanan"
                     @click="removeWishlist(item.id)"
                   >
                     <Trash2 :size="14" />
                   </button>
                   <RouterLink :to="`/destinasi/${item.id}`" class="btn btn--primary btn--sm">
-                    {{ 'Detail' }}
+                    Detail
                   </RouterLink>
                 </div>
               </div>
@@ -539,7 +697,7 @@ onMounted(async () => {
           </article>
         </div>
       </div>
-    </section>
+    </main>
 
     <AccountSettingsModal v-model="accountModalOpen" />
   </div>
