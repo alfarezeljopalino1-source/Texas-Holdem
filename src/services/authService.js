@@ -156,9 +156,7 @@ async function register({ nama, email, password, noWa, role, peran, kotaAsal }) 
     throw new AppError(409, 'Email sudah terdaftar. Silakan masuk dengan akun Anda.');
   }
 
-  const allowedRoles = ['Wisatawan', 'Mitra UMKM'];
-  const requestedRole = role || peran;
-  const assignedRole = allowedRoles.includes(requestedRole) ? requestedRole : 'Wisatawan';
+  const assignedRole = 'Wisatawan';
   const formattedWa = formatWaNumber(noWa, false);
 
   const result = await query(
@@ -277,8 +275,7 @@ async function loginWithGooglePayload(profile, requestedRole = 'Wisatawan') {
     };
   } else {
     isNewUser = true;
-    const allowedRoles = ['Wisatawan', 'Mitra UMKM'];
-    const assignedRole = allowedRoles.includes(requestedRole) ? requestedRole : 'Wisatawan';
+    const assignedRole = 'Wisatawan';
     const result = await query(
       `INSERT INTO wisatawan (nama, email, password_hash, auth_provider, google_sub, avatar_url, peran, no_wa, kota_asal)
        VALUES (?, ?, NULL, 'google', ?, ?, ?, '', 'Yogyakarta')`,

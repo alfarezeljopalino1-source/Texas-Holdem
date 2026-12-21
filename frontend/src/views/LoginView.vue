@@ -4,8 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
   ArrowRight,
-  Compass,
-  Store,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -23,15 +21,21 @@ const { showToast } = useToast();
 const activeTab = ref('login');
 const showLoginPass = ref(false);
 const showRegPass = ref(false);
+const loginFieldsLocked = ref(true);
 const loginForm = ref({ email: '', password: '' });
 const regForm = ref({
   nama: '',
   email: '',
   password: '',
   noWa: '',
-  kotaAsal: 'Yogyakarta',
-  role: 'Wisatawan'
+  kotaAsal: 'Yogyakarta'
 });
+
+function unlockLoginFields() {
+  if (loginFieldsLocked.value) {
+    loginFieldsLocked.value = false;
+  }
+}
 
 const submitting = ref(false);
 const errorMsg = ref('');
@@ -90,8 +94,7 @@ async function handleGoogleCredential(response) {
   infoMsg.value = '';
   submitting.value = true;
   try {
-    const chosenRole = activeTab.value === 'register' ? regForm.value.role : 'Wisatawan';
-    const res = await loginWithGoogle({ credential: response.credential, role: chosenRole });
+    const res = await loginWithGoogle({ credential: response.credential });
     showToast(
       res.isNewUser
         ? `Akun Google terdaftar! Selamat datang, ${res.user?.nama || ''}.`
@@ -271,7 +274,7 @@ onUnmounted(() => {
             {{
               activeTab === 'login'
                 ? 'Masuk untuk mengelola pemesanan paket dan e-kupon perjalanan Anda.'
-                : 'Pilih peran akun lalu daftar dengan email atau Google.'
+                : 'Buat akun wisatawan untuk memesan paket wisata dan menyimpan e-kupon.'
             }}
           </p>
         </header>
@@ -279,17 +282,22 @@ onUnmounted(() => {
         <div v-if="errorMsg" class="alert alert--error auth-sheet__alert">{{ errorMsg }}</div>
         <div v-if="infoMsg" class="alert alert--warn auth-sheet__alert">{{ infoMsg }}</div>
 
-        <form v-if="activeTab === 'login'" class="auth-sheet__form" @submit.prevent="handleLogin">
+        <form v-if="activeTab === 'login'" class="auth-sheet__form" autocomplete="off" @submit.prevent="handleLogin">
           <div class="auth-field">
             <label class="auth-field__label" for="login-email">Alamat email</label>
             <input
               id="login-email"
               v-model="loginForm.email"
+              name="tht_login_email"
               type="email"
               required
-              autocomplete="email"
+              :readonly="loginFieldsLocked"
+              autocomplete="off"
               class="auth-input"
               placeholder="nama@email.com"
+              @pointerdown="unlockLoginFields"
+              @focus="unlockLoginFields"
+              @keydown="unlockLoginFields"
             />
           </div>
 
@@ -299,11 +307,16 @@ onUnmounted(() => {
               <input
                 id="login-pass"
                 v-model="loginForm.password"
+                name="tht_login_key"
                 :type="showLoginPass ? 'text' : 'password'"
                 required
-                autocomplete="current-password"
+                :readonly="loginFieldsLocked"
+                autocomplete="new-password"
                 class="auth-input password-field__input"
                 placeholder="Masukkan kata sandi"
+                @pointerdown="unlockLoginFields"
+                @focus="unlockLoginFields"
+                @keydown="unlockLoginFields"
               />
               <button
                 type="button"
@@ -323,46 +336,16 @@ onUnmounted(() => {
           </button>
         </form>
 
-        <form v-else class="auth-sheet__form" @submit.prevent="handleRegister">
-          <div class="auth-role-picker" role="radiogroup" aria-label="Pilih peran akun">
-            <button
-              type="button"
-              role="radio"
-              :aria-checked="regForm.role === 'Wisatawan'"
-              class="auth-role-card"
-              :class="{ 'is-selected': regForm.role === 'Wisatawan' }"
-              @click="regForm.role = 'Wisatawan'"
-            >
-              <Compass :size="16" />
-              <div>
-                <strong>Wisatawan</strong>
-                <span>Paspor &amp; riwayat</span>
-              </div>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              :aria-checked="regForm.role === 'Mitra UMKM'"
-              class="auth-role-card"
-              :class="{ 'is-selected': regForm.role === 'Mitra UMKM' }"
-              @click="regForm.role = 'Mitra UMKM'"
-            >
-              <Store :size="16" />
-              <div>
-                <strong>Mitra UMKM</strong>
-                <span>Gerai &amp; kupon</span>
-              </div>
-            </button>
-          </div>
-
+        <form v-else class="auth-sheet__form" autocomplete="off" @submit.prevent="handleRegister">
           <div class="auth-field">
             <label class="auth-field__label" for="reg-nama">Nama lengkap</label>
             <input
               id="reg-nama"
               v-model="regForm.nama"
+              name="tht_reg_nama"
               type="text"
               required
-              autocomplete="name"
+              autocomplete="off"
               class="auth-input"
               placeholder="Nama lengkap Anda"
             />
@@ -374,9 +357,10 @@ onUnmounted(() => {
               <input
                 id="reg-email"
                 v-model="regForm.email"
+                name="tht_reg_email"
                 type="email"
                 required
-                autocomplete="email"
+                autocomplete="off"
                 class="auth-input"
                 placeholder="nama@email.com"
               />
@@ -387,9 +371,10 @@ onUnmounted(() => {
               <input
                 id="reg-wa"
                 v-model="regForm.noWa"
+                name="tht_reg_wa"
                 type="tel"
                 required
-                autocomplete="tel"
+                autocomplete="off"
                 class="auth-input"
                 placeholder="081234567890"
               />
@@ -402,7 +387,9 @@ onUnmounted(() => {
               <input
                 id="reg-kota"
                 v-model="regForm.kotaAsal"
+                name="tht_reg_kota"
                 type="text"
+                autocomplete="off"
                 class="auth-input"
                 placeholder="Yogyakarta"
               />
@@ -414,6 +401,7 @@ onUnmounted(() => {
                 <input
                   id="reg-pass"
                   v-model="regForm.password"
+                  name="tht_reg_key"
                   :type="showRegPass ? 'text' : 'password'"
                   required
                   minlength="6"
@@ -436,7 +424,7 @@ onUnmounted(() => {
 
           <button type="submit" class="auth-submit-btn" :disabled="submitting">
             <CheckCircle2 :size="16" />
-            <span>{{ submitting ? 'Mendaftarkan...' : 'Buat Akun & Masuk' }}</span>
+            <span>{{ submitting ? 'Mendaftarkan...' : 'Buat Akun Wisatawan' }}</span>
           </button>
         </form>
 
@@ -471,6 +459,11 @@ onUnmounted(() => {
         <p class="auth-sheet__note">
           <ShieldCheck :size="14" class="auth-sheet__note-icon" />
           <span>Pemesanan paket memerlukan akun agar e-kupon 1× pakai tersimpan aman di Paspor Anda.</span>
+        </p>
+
+        <p v-if="activeTab === 'register'" class="auth-sheet__partner-link">
+          Punya usaha di sekitar wisata Jogja?
+          <RouterLink to="/mitra-daftar">Ajukan kemitraan UMKM</RouterLink>
         </p>
       </div>
 

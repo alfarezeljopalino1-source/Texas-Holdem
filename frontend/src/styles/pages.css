@@ -2065,6 +2065,12 @@
   transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 
+.auth-input[readonly] {
+  background-color: #ffffff;
+  color: #16232b;
+  cursor: text;
+}
+
 .auth-input::placeholder {
   color: #939da2;
 }
@@ -2219,6 +2225,24 @@
   color: #0f6a62;
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.auth-sheet__partner-link {
+  margin-top: 0.72rem;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #5f6c73;
+}
+
+.auth-sheet__partner-link a {
+  color: #0f6a62;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-sheet__partner-link a:hover {
+  color: #0c1a22;
 }
 
 .auth-gate__attribution {
