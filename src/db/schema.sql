@@ -232,7 +232,7 @@ CREATE TABLE booking_paket (
   booking_id        INT NOT NULL AUTO_INCREMENT,
   kode_booking      VARCHAR(30) NOT NULL,
   kode_kupon        VARCHAR(30) NOT NULL,
-  wisatawan_id      INT NOT NULL,
+  wisatawan_id      INT DEFAULT NULL,
   paket_id          INT NOT NULL,
   guide_id          INT DEFAULT NULL,
   nama_pemesan      VARCHAR(100) NOT NULL,
@@ -256,7 +256,7 @@ CREATE TABLE booking_paket (
   CONSTRAINT chk_total_bayar CHECK (total_bayar >= 0),
   CONSTRAINT fk_booking_wisatawan
     FOREIGN KEY (wisatawan_id) REFERENCES wisatawan (wisatawan_id)
-    ON DELETE RESTRICT ON UPDATE CASCADE,
+    ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT fk_booking_paket
     FOREIGN KEY (paket_id) REFERENCES paket_wisata (paket_id)
     ON DELETE RESTRICT ON UPDATE CASCADE,
