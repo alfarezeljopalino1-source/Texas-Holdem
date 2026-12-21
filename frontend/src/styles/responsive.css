@@ -152,9 +152,24 @@
     height: 40px;
   }
 
-  .nav-logout-desktop,
-  .nav-login-desktop {
+  .nav-logout-desktop {
     display: none;
+  }
+
+  .nav-save-mobile,
+  .nav-book-mobile {
+    display: none;
+  }
+
+  .nav-login-btn {
+    height: 38px;
+    padding: 0 0.85rem 0 0.32rem;
+    font-size: 0.82rem;
+  }
+
+  .nav-login-btn__avatar {
+    width: 26px;
+    height: 26px;
   }
 
   .nav-logout-mobile {
@@ -576,6 +591,34 @@
     display: inline;
   }
 
+  .nav-save-desktop,
+  .nav-divider-desktop,
+  .nav-book-desktop {
+    display: none;
+  }
+
+  .nav-save-mobile,
+  .nav-book-mobile {
+    display: block;
+  }
+
+  .nav-login-btn {
+    height: 34px;
+    padding: 0 0.62rem 0 0.28rem;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+  }
+
+  .nav-login-btn__avatar {
+    width: 22px;
+    height: 22px;
+  }
+
+  .nav-login-btn__avatar svg {
+    width: 12px;
+    height: 12px;
+  }
+
   .brand {
     gap: 0.4rem;
     min-width: 0;
@@ -593,7 +636,7 @@
   }
 
   .brand__name {
-    font-size: 0.78rem;
+    font-size: 0.84rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -903,7 +946,17 @@
   }
 
   .brand__name {
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+  }
+
+  .nav-login-btn {
+    padding: 0 0.52rem 0 0.22rem;
+    font-size: 0.71rem;
+  }
+
+  .nav-login-btn__avatar {
+    width: 20px;
+    height: 20px;
   }
 
   .paket-photo-card__media {

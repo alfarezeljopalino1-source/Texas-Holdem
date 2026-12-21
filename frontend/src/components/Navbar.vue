@@ -87,10 +87,26 @@ onUnmounted(() => {
           <li>
             <RouterLink to="/daftar-mitra" class="nav-link" @click="closeMenu">{{ t('nav.partner') }}</RouterLink>
           </li>
+          <li class="nav-logout-mobile nav-book-mobile">
+            <RouterLink to="/paket" class="btn btn--primary btn--sm" @click="closeMenu">
+              {{ t('nav.bookNow') }}
+            </RouterLink>
+          </li>
+          <li class="nav-logout-mobile nav-save-mobile">
+            <button
+              type="button"
+              class="btn btn--outline btn--sm"
+              style="width: 100%; justify-content: center;"
+              @click="closeMenu(); openDrawer()"
+            >
+              <Bookmark :size="15" />
+              {{ t('nav.save') }} ({{ wishlistCount }})
+            </button>
+          </li>
           <li v-if="!isAuthenticated" class="nav-logout-mobile">
-            <RouterLink to="/login" class="btn btn--slate btn--sm" @click="closeMenu">
+            <RouterLink to="/login?tab=register" class="btn btn--slate btn--sm" @click="closeMenu">
               <UserRound :size="15" />
-              {{ t('nav.loginPortal') }}
+              Daftar Akun Baru
             </RouterLink>
           </li>
           <li v-if="isAuthenticated" class="nav-logout-mobile">
@@ -107,7 +123,7 @@ onUnmounted(() => {
       <div class="nav-actions">
         <button
           type="button"
-          class="nav-icon-btn"
+          class="nav-icon-btn nav-save-desktop"
           aria-label="Buka daftar simpan destinasi"
           @click="openDrawer"
         >
@@ -127,12 +143,12 @@ onUnmounted(() => {
           <span v-if="ticketCount > 0" class="nav-wishlist-count">{{ ticketCount }}</span>
         </button>
 
-        <span class="nav-divider nav-login-desktop" aria-hidden="true"></span>
+        <span class="nav-divider nav-divider-desktop" aria-hidden="true"></span>
 
         <RouterLink
           v-if="!isAuthenticated"
           to="/login"
-          class="nav-login-btn nav-login-desktop"
+          class="nav-login-btn"
           @click="closeMenu"
         >
           <span class="nav-login-btn__avatar" aria-hidden="true">
@@ -154,7 +170,7 @@ onUnmounted(() => {
         <RouterLink
           v-else
           to="/paket"
-          class="btn btn--primary btn--sm"
+          class="btn btn--primary btn--sm nav-book-desktop"
           @click="closeMenu"
         >
           <span class="btn-label-desktop">{{ t('nav.bookNow') }}</span>
