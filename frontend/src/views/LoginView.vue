@@ -98,7 +98,7 @@ async function handleRegister() {
   try {
     const res = await register(regForm.value);
     showToast('Akun berhasil dibuat!');
-    router.replace(res?.user ? dashboardPath.value : '/paspor');
+    router.replace(res?.user ? resolvePostLoginDestination() : '/paspor');
   } catch (err) {
     errorMsg.value = err.message || 'Pendaftaran gagal.';
   } finally {
@@ -254,7 +254,7 @@ onMounted(() => {
           <div class="auth-hybrid-note">
             <Info :size="14" class="auth-hybrid-note__icon" />
             <span>
-              Pesan paket tetap bisa <strong>tanpa login</strong> — masuk khusus untuk riwayat, mitra UMKM, atau admin.
+              Untuk memesan paket wisata dan menerima e-kupon 1× pakai, silakan <strong>masuk atau daftar akun</strong> terlebih dahulu.
             </span>
           </div>
 

@@ -61,7 +61,7 @@ const messages = {
     step1Title: 'Pilih Paket Multi-Wisata',
     step1Desc: 'Tidak ada tiket 1 wisata satuan—setiap paket merangkai beberapa destinasi searah dari pagi sampai sunset dalam satu perjalanan.',
     step2Title: 'Pesan & Terima 1 E-Kupon',
-    step2Desc: 'Atur peserta dan pemandu opsional tanpa login, lalu terbitkan QR Pass beserta 1 kode voucher diskon UMKM.',
+    step2Desc: 'Masuk akun, atur peserta dan pemandu opsional, lalu terbitkan QR Pass beserta 1 kode voucher diskon UMKM.',
     step3Title: 'Singgah di UMKM Tiap Wisata',
     step3Desc: 'Setiap tempat wisata pemberhentian memiliki mitra UMKM terverifikasi—Anda bebas memilih ingin menukarkan voucher di pemberhentian mana.',
     step4Title: 'Tukar Sekali, Lalu Nonaktif',

@@ -156,8 +156,7 @@
     display: none;
   }
 
-  .nav-save-mobile,
-  .nav-book-mobile {
+  .nav-save-mobile {
     display: none;
   }
 
@@ -592,13 +591,11 @@
   }
 
   .nav-save-desktop,
-  .nav-divider-desktop,
-  .nav-book-desktop {
+  .nav-divider-desktop {
     display: none;
   }
 
-  .nav-save-mobile,
-  .nav-book-mobile {
+  .nav-save-mobile {
     display: block;
   }
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import {
   X,
   CheckCircle2,
@@ -14,7 +14,10 @@ import {
   ArrowUpRight,
   Compass,
   Sparkles,
-  RotateCcw
+  RotateCcw,
+  LogIn,
+  UserPlus,
+  Lock
 } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { formatRupiah, formatRupiahStrict, onImgError } from '../utils/format';
@@ -42,8 +45,9 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'booked']);
 
+const route = useRoute();
 const router = useRouter();
-const { user, refreshAuth } = useAuth();
+const { user, isAuthenticated, refreshAuth } = useAuth();
 const { recordBooking } = useGuestTickets();
 const { t, localizeTier, localizeDurationType, localizePaket, localizeGuide, localizeBooking } = useI18n();
 const { showToast } = useToast();
@@ -117,8 +121,28 @@ function handleKeydown(e) {
   }
 }
 
+function buildRedirectPath() {
+  if (activePaket.value?.id && (route.path === '/paket' || route.path === '/beranda')) {
+    return `${route.path}?id=${encodeURIComponent(activePaket.value.id)}`;
+  }
+  return route.fullPath || '/paket';
+}
+
+function goToLogin(tab = 'login') {
+  const redirect = buildRedirectPath();
+  closeModal();
+  router.push({
+    path: '/login',
+    query: tab === 'register' ? { tab: 'register', redirect } : { redirect }
+  });
+}
+
 async function submitReservation() {
   if (!activePaket.value) return;
+  if (!isAuthenticated.value) {
+    goToLogin('login');
+    return;
+  }
   errorMsg.value = '';
   submitting.value = true;
   try {
@@ -253,7 +277,7 @@ onUnmounted(() => {
                 </strong>
                 <div style="font-size: 0.85rem; margin-top: 0.2rem;">
                   {{
-                    'Travel Pass & E-Kupon otomatis tersimpan di menu Tiket Saya pada browser ini tanpa perlu login.'
+                    'Travel Pass & E-Kupon otomatis tersimpan di Paspor Perjalanan Anda dan menu Tiket Saya.'
                   }}
                 </div>
               </div>
@@ -460,9 +484,9 @@ onUnmounted(() => {
                   <div>
                     <div class="eyebrow">
                       <Ticket :size="13" />
-                      <span>{{ 'Pesan Langsung · Tanpa Login' }}</span>
+                      <span>{{ isAuthenticated ? 'Pesan Paket Perjalanan' : 'Masuk Akun untuk Memesan' }}</span>
                     </div>
-                    <h3>{{ 'Hitung Budget & Pesan' }}</h3>
+                    <h3>Hitung Budget &amp; Pesan</h3>
                   </div>
                 </div>
 
@@ -529,7 +553,7 @@ onUnmounted(() => {
                   </div>
                 </div>
 
-                <form @submit.prevent="submitReservation" style="display: grid; gap: 0.8rem;">
+                <form v-if="isAuthenticated" @submit.prevent="submitReservation" style="display: grid; gap: 0.8rem;">
                   <div v-if="errorMsg" class="alert alert--error">{{ errorMsg }}</div>
 
                   <div class="field">
@@ -590,6 +614,26 @@ onUnmounted(() => {
                     {{ t('paket.noGatewayNote') }}
                   </p>
                 </form>
+
+                <div v-else class="pkt-login-gate">
+                  <div class="pkt-login-gate__icon">
+                    <Lock :size="18" />
+                  </div>
+                  <strong class="pkt-login-gate__title">Masuk dulu untuk memesan paket</strong>
+                  <p class="pkt-login-gate__desc">
+                    Buat akun atau masuk terlebih dahulu agar Travel Pass &amp; e-kupon 1× pakai tersimpan aman di Paspor Anda.
+                  </p>
+                  <div class="pkt-login-gate__actions">
+                    <button type="button" class="btn btn--primary btn--sm btn--full" @click="goToLogin('login')">
+                      <LogIn :size="15" />
+                      Masuk Akun
+                    </button>
+                    <button type="button" class="btn btn--outline btn--sm btn--full" @click="goToLogin('register')">
+                      <UserPlus :size="15" />
+                      Daftar Baru
+                    </button>
+                  </div>
+                </div>
               </div>
             </aside>
           </div>

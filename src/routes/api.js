@@ -267,6 +267,7 @@ router.post(
 
 router.post(
   '/bookings',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const record = await bookingService.createBooking(req.body, req.user);
     res.status(201).json({

@@ -148,9 +148,7 @@ onUnmounted(() => {
                 {{ 'Belum ada tiket atau E-Kupon tersimpan' }}
               </p>
               <p style="font-size: 0.86rem; margin-top: 0.35rem;">
-                {{
-                  'Klik salah satu paket wisata di halaman depan untuk pesan langsung tanpa login.'
-                }}
+                Masuk akun terlebih dahulu lalu pilih paket wisata untuk menerbitkan Travel Pass &amp; e-kupon 1× pakai.
               </p>
             </div>
 

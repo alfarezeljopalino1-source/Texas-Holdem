@@ -87,11 +87,6 @@ onUnmounted(() => {
           <li>
             <RouterLink to="/daftar-mitra" class="nav-link" @click="closeMenu">{{ t('nav.partner') }}</RouterLink>
           </li>
-          <li class="nav-logout-mobile nav-book-mobile">
-            <RouterLink to="/paket" class="btn btn--primary btn--sm" @click="closeMenu">
-              {{ t('nav.bookNow') }}
-            </RouterLink>
-          </li>
           <li class="nav-logout-mobile nav-save-mobile">
             <button
               type="button"
@@ -166,15 +161,6 @@ onUnmounted(() => {
         >
           <LayoutDashboard :size="15" />
           <span class="btn-label-desktop">{{ workspaceLabel }}</span>
-        </RouterLink>
-        <RouterLink
-          v-else
-          to="/paket"
-          class="btn btn--primary btn--sm nav-book-desktop"
-          @click="closeMenu"
-        >
-          <span class="btn-label-desktop">{{ t('nav.bookNow') }}</span>
-          <span class="btn-label-mobile">{{ t('nav.bookNowShort') }}</span>
         </RouterLink>
 
         <button
