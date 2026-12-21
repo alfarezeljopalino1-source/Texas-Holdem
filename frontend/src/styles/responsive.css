@@ -176,12 +176,23 @@
     position: static;
   }
 
-  .auth-portal__visual {
+  .auth-portal__visual,
+  .auth-gate__visual {
     display: none;
   }
 
-  .auth-portal__mobile-bar {
+  .auth-portal__mobile-bar,
+  .auth-gate__mobile-bar {
     display: flex;
+  }
+
+  .auth-gate {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-gate__panel {
+    padding: 1.25rem 1rem 2rem;
+    align-items: flex-start;
   }
 
   .ws-shell {
@@ -736,6 +747,14 @@
 
   .umkm-nearby-list {
     grid-template-columns: 1fr;
+  }
+
+  .auth-demo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-folio {
+    padding: 1.25rem 1.15rem 1.2rem;
   }
 
   .drawer-panel {

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Bookmark, Menu, X, LayoutDashboard, Ticket, LogIn } from 'lucide-vue-next';
+import { Bookmark, Menu, X, LayoutDashboard, Ticket, UserRound } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 import { useWishlist } from '../composables/useWishlist';
 import { useGuestTickets } from '../composables/useGuestTickets';
@@ -88,8 +88,8 @@ onUnmounted(() => {
             <RouterLink to="/daftar-mitra" class="nav-link" @click="closeMenu">{{ t('nav.partner') }}</RouterLink>
           </li>
           <li v-if="!isAuthenticated" class="nav-logout-mobile">
-            <RouterLink to="/login" class="btn btn--teal btn--sm" @click="closeMenu">
-              <LogIn :size="15" />
+            <RouterLink to="/login" class="btn btn--slate btn--sm" @click="closeMenu">
+              <UserRound :size="15" />
               {{ t('nav.loginPortal') }}
             </RouterLink>
           </li>
@@ -127,15 +127,18 @@ onUnmounted(() => {
           <span v-if="ticketCount > 0" class="nav-wishlist-count">{{ ticketCount }}</span>
         </button>
 
+        <span class="nav-divider nav-login-desktop" aria-hidden="true"></span>
+
         <RouterLink
           v-if="!isAuthenticated"
           to="/login"
-          class="btn btn--sm nav-login-desktop"
-          :class="isTransparent ? 'btn--ghost-light' : 'btn--outline'"
+          class="nav-login-btn nav-login-desktop"
           @click="closeMenu"
         >
-          <LogIn :size="15" />
-          <span>{{ t('nav.login') }}</span>
+          <span class="nav-login-btn__avatar" aria-hidden="true">
+            <UserRound :size="14" />
+          </span>
+          <span class="nav-login-btn__label">{{ t('nav.login') }}</span>
         </RouterLink>
 
         <RouterLink
