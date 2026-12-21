@@ -2,6 +2,7 @@
 import { ref, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -40,12 +41,105 @@ function unlockLoginFields() {
 const submitting = ref(false);
 const errorMsg = ref('');
 const infoMsg = ref('');
+const loginErrors = ref({});
+const regErrors = ref({});
 const googleEnabled = ref(false);
 const googleClientId = ref('');
 const googleReady = ref(false);
 const googleBtnRef = ref(null);
 let lastGoogleWidth = 0;
 let resizeTimer = null;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function clearLoginError(field) {
+  if (loginErrors.value[field]) {
+    loginErrors.value = { ...loginErrors.value, [field]: '' };
+  }
+}
+
+function clearRegError(field) {
+  if (regErrors.value[field]) {
+    regErrors.value = { ...regErrors.value, [field]: '' };
+  }
+}
+
+function focusFirstInvalid(ids) {
+  const firstId = ids.find(Boolean);
+  if (!firstId) return;
+  nextTick(() => {
+    document.getElementById(firstId)?.focus();
+  });
+}
+
+function validateLoginForm() {
+  const next = {};
+  const email = loginForm.value.email.trim();
+  const password = loginForm.value.password;
+
+  if (!email) {
+    next.email = 'Alamat email wajib diisi.';
+  } else if (!EMAIL_PATTERN.test(email)) {
+    next.email = 'Format email belum benar.';
+  }
+
+  if (!password) {
+    next.password = 'Kata sandi wajib diisi.';
+  }
+
+  loginErrors.value = next;
+  const invalidIds = [];
+  if (next.email) invalidIds.push('login-email');
+  if (next.password) invalidIds.push('login-pass');
+  if (invalidIds.length > 0) {
+    focusFirstInvalid(invalidIds);
+    return false;
+  }
+  return true;
+}
+
+function validateRegisterForm() {
+  const next = {};
+  const nama = regForm.value.nama.trim();
+  const email = regForm.value.email.trim();
+  const noWa = regForm.value.noWa.trim();
+  const waDigits = noWa.replace(/\D/g, '');
+  const password = regForm.value.password;
+
+  if (!nama) {
+    next.nama = 'Nama lengkap wajib diisi.';
+  }
+
+  if (!email) {
+    next.email = 'Email wajib diisi.';
+  } else if (!EMAIL_PATTERN.test(email)) {
+    next.email = 'Format email belum benar.';
+  }
+
+  if (!noWa) {
+    next.noWa = 'Nomor WhatsApp wajib diisi.';
+  } else if (waDigits.length < 9) {
+    next.noWa = 'Nomor WhatsApp belum lengkap.';
+  }
+
+  if (!password) {
+    next.password = 'Kata sandi wajib diisi.';
+  } else if (password.length < 6) {
+    next.password = 'Kata sandi minimal 6 karakter.';
+  }
+
+  regErrors.value = next;
+  const invalidIds = [];
+  if (next.nama) invalidIds.push('reg-nama');
+  if (next.email) invalidIds.push('reg-email');
+  if (next.noWa) invalidIds.push('reg-wa');
+  if (next.password) invalidIds.push('reg-pass');
+  if (invalidIds.length > 0) {
+    focusFirstInvalid(invalidIds);
+    return false;
+  }
+  return true;
+}
 
 function resolvePostLoginDestination() {
   const redir = typeof route.query.redirect === 'string' ? route.query.redirect : '';
@@ -58,9 +152,13 @@ function resolvePostLoginDestination() {
 async function handleLogin() {
   errorMsg.value = '';
   infoMsg.value = '';
+  if (!validateLoginForm()) return;
   submitting.value = true;
   try {
-    const res = await login(loginForm.value);
+    const res = await login({
+      email: loginForm.value.email.trim(),
+      password: loginForm.value.password
+    });
     showToast(`Selamat datang, ${res.user?.nama || ''}!`);
     router.replace(resolvePostLoginDestination());
   } catch (err) {
@@ -73,9 +171,16 @@ async function handleLogin() {
 async function handleRegister() {
   errorMsg.value = '';
   infoMsg.value = '';
+  if (!validateRegisterForm()) return;
   submitting.value = true;
   try {
-    const res = await register(regForm.value);
+    const res = await register({
+      ...regForm.value,
+      nama: regForm.value.nama.trim(),
+      email: regForm.value.email.trim(),
+      noWa: regForm.value.noWa.trim(),
+      kotaAsal: regForm.value.kotaAsal.trim()
+    });
     showToast('Akun berhasil dibuat!');
     router.replace(res?.user ? resolvePostLoginDestination() : '/paspor');
   } catch (err) {
@@ -177,6 +282,8 @@ function handleGoogleUnavailable() {
 watch(activeTab, () => {
   errorMsg.value = '';
   infoMsg.value = '';
+  loginErrors.value = {};
+  regErrors.value = {};
   if (googleEnabled.value) {
     nextTick(() => renderGoogleButton(true));
   }
@@ -282,7 +389,7 @@ onUnmounted(() => {
         <div v-if="errorMsg" class="alert alert--error auth-sheet__alert">{{ errorMsg }}</div>
         <div v-if="infoMsg" class="alert alert--warn auth-sheet__alert">{{ infoMsg }}</div>
 
-        <form v-if="activeTab === 'login'" class="auth-sheet__form" autocomplete="off" @submit.prevent="handleLogin">
+        <form v-if="activeTab === 'login'" class="auth-sheet__form" autocomplete="off" novalidate @submit.prevent="handleLogin">
           <div class="auth-field">
             <label class="auth-field__label" for="login-email">Alamat email</label>
             <input
@@ -290,15 +397,22 @@ onUnmounted(() => {
               v-model="loginForm.email"
               name="tht_login_email"
               type="email"
-              required
               :readonly="loginFieldsLocked"
               autocomplete="off"
               class="auth-input"
+              :class="{ 'is-invalid': Boolean(loginErrors.email) }"
+              :aria-invalid="Boolean(loginErrors.email)"
+              :aria-describedby="loginErrors.email ? 'login-email-err' : undefined"
               placeholder="nama@email.com"
               @pointerdown="unlockLoginFields"
               @focus="unlockLoginFields"
               @keydown="unlockLoginFields"
+              @input="clearLoginError('email')"
             />
+            <p v-if="loginErrors.email" id="login-email-err" class="auth-field__error" role="alert">
+              <AlertCircle :size="13" />
+              <span>{{ loginErrors.email }}</span>
+            </p>
           </div>
 
           <div class="auth-field">
@@ -309,14 +423,17 @@ onUnmounted(() => {
                 v-model="loginForm.password"
                 name="tht_login_key"
                 :type="showLoginPass ? 'text' : 'password'"
-                required
                 :readonly="loginFieldsLocked"
                 autocomplete="new-password"
                 class="auth-input password-field__input"
+                :class="{ 'is-invalid': Boolean(loginErrors.password) }"
+                :aria-invalid="Boolean(loginErrors.password)"
+                :aria-describedby="loginErrors.password ? 'login-pass-err' : undefined"
                 placeholder="Masukkan kata sandi"
                 @pointerdown="unlockLoginFields"
                 @focus="unlockLoginFields"
                 @keydown="unlockLoginFields"
+                @input="clearLoginError('password')"
               />
               <button
                 type="button"
@@ -328,6 +445,10 @@ onUnmounted(() => {
                 <Eye v-else :size="16" />
               </button>
             </div>
+            <p v-if="loginErrors.password" id="login-pass-err" class="auth-field__error" role="alert">
+              <AlertCircle :size="13" />
+              <span>{{ loginErrors.password }}</span>
+            </p>
           </div>
 
           <button type="submit" class="auth-submit-btn" :disabled="submitting">
@@ -336,7 +457,7 @@ onUnmounted(() => {
           </button>
         </form>
 
-        <form v-else class="auth-sheet__form" autocomplete="off" @submit.prevent="handleRegister">
+        <form v-else class="auth-sheet__form" autocomplete="off" novalidate @submit.prevent="handleRegister">
           <div class="auth-field">
             <label class="auth-field__label" for="reg-nama">Nama lengkap</label>
             <input
@@ -344,11 +465,18 @@ onUnmounted(() => {
               v-model="regForm.nama"
               name="tht_reg_nama"
               type="text"
-              required
               autocomplete="off"
               class="auth-input"
+              :class="{ 'is-invalid': Boolean(regErrors.nama) }"
+              :aria-invalid="Boolean(regErrors.nama)"
+              :aria-describedby="regErrors.nama ? 'reg-nama-err' : undefined"
               placeholder="Nama lengkap Anda"
+              @input="clearRegError('nama')"
             />
+            <p v-if="regErrors.nama" id="reg-nama-err" class="auth-field__error" role="alert">
+              <AlertCircle :size="13" />
+              <span>{{ regErrors.nama }}</span>
+            </p>
           </div>
 
           <div class="auth-field-row">
@@ -359,11 +487,18 @@ onUnmounted(() => {
                 v-model="regForm.email"
                 name="tht_reg_email"
                 type="email"
-                required
                 autocomplete="off"
                 class="auth-input"
+                :class="{ 'is-invalid': Boolean(regErrors.email) }"
+                :aria-invalid="Boolean(regErrors.email)"
+                :aria-describedby="regErrors.email ? 'reg-email-err' : undefined"
                 placeholder="nama@email.com"
+                @input="clearRegError('email')"
               />
+              <p v-if="regErrors.email" id="reg-email-err" class="auth-field__error" role="alert">
+                <AlertCircle :size="13" />
+                <span>{{ regErrors.email }}</span>
+              </p>
             </div>
 
             <div class="auth-field">
@@ -373,11 +508,18 @@ onUnmounted(() => {
                 v-model="regForm.noWa"
                 name="tht_reg_wa"
                 type="tel"
-                required
                 autocomplete="off"
                 class="auth-input"
+                :class="{ 'is-invalid': Boolean(regErrors.noWa) }"
+                :aria-invalid="Boolean(regErrors.noWa)"
+                :aria-describedby="regErrors.noWa ? 'reg-wa-err' : undefined"
                 placeholder="081234567890"
+                @input="clearRegError('noWa')"
               />
+              <p v-if="regErrors.noWa" id="reg-wa-err" class="auth-field__error" role="alert">
+                <AlertCircle :size="13" />
+                <span>{{ regErrors.noWa }}</span>
+              </p>
             </div>
           </div>
 
@@ -403,11 +545,13 @@ onUnmounted(() => {
                   v-model="regForm.password"
                   name="tht_reg_key"
                   :type="showRegPass ? 'text' : 'password'"
-                  required
-                  minlength="6"
                   autocomplete="new-password"
                   class="auth-input password-field__input"
+                  :class="{ 'is-invalid': Boolean(regErrors.password) }"
+                  :aria-invalid="Boolean(regErrors.password)"
+                  :aria-describedby="regErrors.password ? 'reg-pass-err' : undefined"
                   placeholder="Min. 6 karakter"
+                  @input="clearRegError('password')"
                 />
                 <button
                   type="button"
@@ -419,6 +563,10 @@ onUnmounted(() => {
                   <Eye v-else :size="16" />
                 </button>
               </div>
+              <p v-if="regErrors.password" id="reg-pass-err" class="auth-field__error" role="alert">
+                <AlertCircle :size="13" />
+                <span>{{ regErrors.password }}</span>
+              </p>
             </div>
           </div>
 

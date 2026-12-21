@@ -2085,6 +2085,32 @@
   box-shadow: 0 0 0 3px rgba(15, 106, 98, 0.14);
 }
 
+.auth-input.is-invalid {
+  border-color: #b43b2f;
+  background-color: #fffaf9;
+}
+
+.auth-input.is-invalid:focus {
+  border-color: #b43b2f;
+  box-shadow: 0 0 0 3px rgba(180, 59, 47, 0.14);
+}
+
+.auth-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.06rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.32;
+  color: #b43b2f;
+}
+
+.auth-field__error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 .auth-input:-webkit-autofill,
 .auth-input:-webkit-autofill:hover,
 .auth-input:-webkit-autofill:focus,
