@@ -342,7 +342,7 @@ onUnmounted(() => {
           </h1>
 
           <p class="auth-gate__summary">
-            75 destinasi<span class="auth-gate__dot" aria-hidden="true">·</span>72 UMKM mitra<span class="auth-gate__dot" aria-hidden="true">·</span>14 paket rute
+            75 destinasi<span class="auth-gate__dot" aria-hidden="true">·</span>72 UMKM mitra<span class="auth-gate__dot" aria-hidden="true">·</span>24 paket rute
           </p>
         </div>
       </div>
