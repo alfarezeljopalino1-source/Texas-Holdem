@@ -23,7 +23,7 @@ router.get(
   '/health',
   asyncHandler(async (_req, res) => {
     const dbOk = await pingDatabase();
-    res.json({ status: dbOk ? 'ok' : 'degraded', database: 'mysql-laragon', stack: 'vue3-express5-mysql' });
+    res.json({ status: dbOk ? 'ok' : 'degraded', database: 'mysql', stack: 'vue3-express5-mysql' });
   })
 );
 

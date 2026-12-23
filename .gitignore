@@ -7,8 +7,12 @@ frontend/dist/
 
 # Environment variables
 .env
+.env.docker
 .env.local
 .env.*.local
+
+# Docker local secrets
+docker/nagios/htpasswd.users
 
 # Logs & OS files
 *.log

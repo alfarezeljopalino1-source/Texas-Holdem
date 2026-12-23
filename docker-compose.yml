@@ -1,0 +1,106 @@
+name: texas-holdem-sjk
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: texas-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Isi MYSQL_ROOT_PASSWORD di .env.docker}
+      MYSQL_DATABASE: ${DB_NAME:-texas_holdem_tour}
+      MYSQL_USER: ${DB_USER:-tour_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di .env.docker}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    # Buka komentar di bawah jika perlu akses DBeaver/TablePlus dari host:
+    # ports:
+    #   - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 512m
+    networks:
+      - texas_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: texas-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-tour_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di .env.docker}
+      DB_NAME: ${DB_NAME:-texas_holdem_tour}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    expose:
+      - "3000"
+    mem_limit: 256m
+    networks:
+      - texas_net
+
+  web:
+    image: nginx:alpine
+    container_name: texas-web
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-80}:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health | grep -q ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    mem_limit: 128m
+    networks:
+      - texas_net
+
+  nagios:
+    image: jasonrivers/nagios:latest
+    container_name: texas-nagios
+    restart: unless-stopped
+    depends_on:
+      - web
+      - app
+      - db
+    ports:
+      - "127.0.0.1:${NAGIOS_PORT:-8088}:80"
+    environment:
+      NAGIOSADMIN_USER: ${NAGIOSADMIN_USER:-nagiosadmin}
+      NAGIOSADMIN_PASS: ${NAGIOSADMIN_PASSWORD:?Isi NAGIOSADMIN_PASSWORD di .env.docker}
+      NAGIOS_TIMEZONE: Asia/Jakarta
+    volumes:
+      - ./docker/nagios/conf.d/texas-holdem-tour.cfg:/opt/nagios/etc/conf.d/texas-holdem-tour.cfg:ro
+      - nagios_var:/opt/nagios/var
+    mem_limit: 384m
+    networks:
+      - texas_net
+
+volumes:
+  mysql_data:
+  nagios_var:
+
+networks:
+  texas_net:
+    driver: bridge
