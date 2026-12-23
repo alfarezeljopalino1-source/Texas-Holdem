@@ -1815,7 +1815,7 @@
   max-width: 100vw;
   background-color: #0d1b22;
   color: #f8f6f1;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .auth-stage__media {
@@ -2074,18 +2074,17 @@
   width: 100%;
   max-width: 444px;
   min-width: 0;
-  background-color: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(18px);
+  background-color: #ffffff;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 28px 64px -18px rgba(6, 15, 20, 0.52), 0 4px 16px rgba(6, 15, 20, 0.14);
-  overflow: hidden;
+  overflow: visible;
   color: #0d1b22;
-  animation: authRiseIn 460ms var(--ease-out) both;
 }
 
 .auth-folio__accent {
   height: 5px;
+  border-radius: 17px 17px 0 0;
   background: linear-gradient(90deg, #0c4e49 0%, #0c4e49 62%, #c9a46e 100%);
 }
 
@@ -2366,39 +2365,44 @@
   background-color: #e6e0d5;
 }
 
-.auth-f-google-host {
-  width: 100%;
-  max-width: 100%;
-  display: flex;
-  justify-content: center;
-  min-height: 44px;
-  overflow: hidden;
-}
-
 .auth-f-google-btn {
   width: 100%;
   height: 44px;
+  padding: 0 1rem;
   border-radius: 6px;
-  border: 1px solid #dadce0;
+  border: 1px solid #d7d0c3;
   background-color: #ffffff;
-  color: #1f2f37;
-  font-size: 0.89rem;
+  color: #0d1b22;
+  font-family: inherit;
+  font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: 0.005em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.62rem;
+  gap: 0.65rem;
   cursor: pointer;
-  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  box-shadow: 0 1px 2px rgba(13, 27, 34, 0.04);
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .auth-f-google-btn:hover:not(:disabled) {
-  border-color: #b4b9be;
-  background-color: #f8f9fa;
+  border-color: #b4aba0;
+  background-color: #faf9f6;
+  box-shadow: 0 2px 6px rgba(13, 27, 34, 0.06);
+}
+
+.auth-f-google-btn:focus-visible {
+  outline: 2px solid #0c4e49;
+  outline-offset: 2px;
+}
+
+.auth-f-google-btn:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 .auth-f-google-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: wait;
 }
 
@@ -2406,6 +2410,7 @@
   padding: 0.88rem 2rem 1.05rem;
   background-color: #f8f6f2;
   border-top: 1px dashed #d6cfc2;
+  border-radius: 0 0 17px 17px;
   display: flex;
   flex-direction: column;
   gap: 0.36rem;

@@ -55,10 +55,10 @@ export function useAuth() {
     return res;
   }
 
-  async function loginWithGoogle({ credential, role: requestedRole = 'Wisatawan' }) {
+  async function loginWithGoogle({ credential, accessToken, role: requestedRole = 'Wisatawan' }) {
     const res = await apiRequest('/api/auth/google', {
       method: 'POST',
-      body: { credential, role: requestedRole }
+      body: { credential, accessToken, role: requestedRole }
     });
     await refreshAuth(true);
     return res;

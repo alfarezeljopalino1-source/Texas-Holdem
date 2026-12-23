@@ -1079,12 +1079,17 @@
     max-width: 100%;
   }
 
+  .auth-folio__accent {
+    border-radius: 15px 15px 0 0;
+  }
+
   .auth-folio__body {
     padding: 1.25rem 1.15rem 1.15rem;
   }
 
   .auth-folio__stub {
     padding: 0.9rem 1.15rem 1.05rem;
+    border-radius: 0 0 15px 15px;
     align-items: center;
     text-align: center;
     gap: 0.5rem;

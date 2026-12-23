@@ -300,8 +300,57 @@ async function loginWithGooglePayload(profile, requestedRole = 'Wisatawan') {
   return { user, sid, isNewUser };
 }
 
-async function loginWithGoogle({ credential, role, peran } = {}) {
-  const profile = await verifyGoogleCredential(credential);
+async function verifyGoogleAccessToken(accessToken) {
+  if (!config.googleClientId) {
+    throw new AppError(
+      503,
+      'Login Google belum dikonfigurasi. Isi GOOGLE_CLIENT_ID di file .env.docker lalu restart server.'
+    );
+  }
+  const token = String(accessToken || '').trim();
+  if (!token) {
+    throw new AppError(400, 'Token akses Google tidak ditemukan.');
+  }
+
+  let tokenRes;
+  let profileRes;
+  try {
+    [tokenRes, profileRes] = await Promise.all([
+      fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`),
+      fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+    ]);
+  } catch {
+    throw new AppError(502, 'Gagal menghubungi server verifikasi Google.');
+  }
+
+  if (!tokenRes.ok || !profileRes.ok) {
+    throw new AppError(401, 'Token login Google tidak valid atau sudah kedaluwarsa.');
+  }
+
+  const info = await tokenRes.json();
+  const profile = await profileRes.json();
+  const validClient = info.aud === config.googleClientId || info.azp === config.googleClientId;
+  const notExpired = Number(info.expires_in || 0) > 0;
+  const emailVerified = profile.email_verified === true || profile.email_verified === 'true';
+
+  if (!validClient || !notExpired || !emailVerified || !profile.sub || !profile.email) {
+    throw new AppError(401, 'Verifikasi akun Google tidak memenuhi syarat keamanan.');
+  }
+
+  return {
+    sub: String(profile.sub).trim(),
+    email: String(profile.email).trim().toLowerCase(),
+    nama: String(profile.name || profile.email.split('@')[0] || 'Wisatawan').trim().slice(0, 100),
+    avatarUrl: profile.picture && /^https:\/\//i.test(String(profile.picture)) ? String(profile.picture).slice(0, 255) : ''
+  };
+}
+
+async function loginWithGoogle({ credential, accessToken, role, peran } = {}) {
+  const profile = accessToken
+    ? await verifyGoogleAccessToken(accessToken)
+    : await verifyGoogleCredential(credential);
   return loginWithGooglePayload(profile, role || peran || 'Wisatawan');
 }
 
