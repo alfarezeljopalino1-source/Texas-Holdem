@@ -45,6 +45,7 @@ Browser / Penguji
 
 - **Website**: `http://localhost`
 - **API Health**: `http://localhost/api/health`
+- **phpMyAdmin (DB GUI)**: `http://localhost:8085` (login pakai `DB_USER` & `DB_PASSWORD` di `.env.docker`)
 - **Nagios Dashboard**: `http://localhost:8088` (login pakai `NAGIOSADMIN_USER` & `NAGIOSADMIN_PASSWORD` di `.env.docker`)
 
 ## Alur Kerja Sehari-hari

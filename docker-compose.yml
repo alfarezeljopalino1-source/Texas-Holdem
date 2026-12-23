@@ -99,6 +99,22 @@ services:
     networks:
       - texas_net
 
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: texas-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8085}:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    mem_limit: 192m
+    networks:
+      - texas_net
+
 volumes:
   mysql_data:
   nagios_var:
