@@ -46,20 +46,17 @@
     font-size: 0.82rem;
   }
 
-  .auth-gate {
-    grid-template-columns: minmax(0, 0.96fr) minmax(400px, 1.04fr);
+  .auth-stage__shell {
+    padding: 1.35rem 1.85rem 1.2rem;
   }
 
-  .auth-gate__visual-inner {
-    padding: 1.75rem 2rem 2.25rem;
+  .auth-stage__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(370px, 424px);
+    gap: 2.25rem;
   }
 
-  .auth-gate__headline {
-    font-size: clamp(1.7rem, 2.55vw, 2.2rem);
-  }
-
-  .auth-gate__panel {
-    padding: 2rem 1.85rem 1.75rem;
+  .auth-stage__headline {
+    font-size: clamp(1.9rem, 3.1vw, 2.6rem);
   }
 
   .explore-filters {
@@ -265,75 +262,41 @@
     display: flex;
   }
 
-  .auth-gate {
+  .auth-stage__shell {
+    padding: 1.1rem 1.5rem 1.75rem;
+    gap: 1.25rem;
+  }
+
+  .auth-stage__grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    min-height: 100dvh;
+    align-items: start;
+    gap: 1.35rem;
   }
 
-  .auth-gate__visual {
-    display: flex;
-    height: 230px;
-  }
-
-  .auth-gate__visual-inner {
-    padding: 1.15rem 1.65rem 2.35rem;
-    gap: 0.85rem;
-  }
-
-  .auth-gate__scrim {
-    background: linear-gradient(
-      180deg,
-      rgba(12, 26, 34, 0.44) 0%,
-      rgba(12, 26, 34, 0.22) 38%,
-      rgba(12, 26, 34, 0.88) 100%
-    );
-  }
-
-  .auth-gate__story {
+  .auth-stage__narrative {
     max-width: 560px;
-    gap: 0.35rem;
+    gap: 0.65rem;
   }
 
-  .auth-gate__logo {
-    width: 38px;
-    height: 38px;
+  .auth-stage__headline {
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
   }
 
-  .auth-gate__brand-name {
-    font-size: 1.08rem;
-  }
-
-  .auth-gate__brand-sub {
-    font-size: 0.74rem;
-  }
-
-  .auth-gate__headline {
+  .auth-stage__lead,
+  .auth-scene-bar {
     display: none;
   }
 
-  .auth-gate__summary {
-    display: none;
+  .auth-folio-wrap {
+    justify-content: center;
   }
 
-  .auth-gate__panel {
-    position: relative;
-    z-index: 3;
-    min-height: auto;
-    margin-top: -22px;
-    border-radius: 24px 24px 0 0;
-    padding: 2.15rem 2rem 2.75rem;
-    justify-content: flex-start;
-    gap: 2rem;
-    box-shadow: 0 -10px 30px rgba(12, 26, 34, 0.12);
+  .auth-folio {
+    max-width: 444px;
   }
 
-  .auth-gate__panel-spacer {
-    display: none;
-  }
-
-  .auth-sheet {
-    max-width: 400px;
+  .auth-stage__foot {
+    text-align: center;
   }
 
   .ws-shell,
@@ -996,59 +959,82 @@
     grid-template-columns: 1fr;
   }
 
-  .auth-gate__visual {
-    height: 184px;
+  .auth-stage__shell {
+    padding: 0.9rem 1rem max(1.5rem, env(safe-area-inset-bottom));
+    gap: 1rem;
   }
 
-  .auth-gate__visual-inner {
-    padding: 0.95rem 1.15rem 2.15rem;
+  .auth-stage__back-full {
+    display: none;
+  }
+
+  .auth-stage__back-short {
+    display: inline;
+  }
+
+  .auth-stage__back {
+    padding: 0.4rem 0.78rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .auth-stage__brand {
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .auth-stage__logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .auth-stage__brand-name {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .auth-stage__brand-sub {
+    display: none;
+  }
+
+  .auth-stage__narrative {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .auth-stage__headline {
+    font-size: 1.48rem;
+  }
+
+  .auth-folio {
+    border-radius: 16px;
+    max-width: 100%;
+  }
+
+  .auth-folio__body {
+    padding: 1.25rem 1.1rem 1.15rem;
+  }
+
+  .auth-folio__stub {
+    padding: 0.85rem 1.1rem 1.05rem;
+  }
+
+  .auth-folio__title {
+    font-size: 1.42rem;
+  }
+
+  .auth-f-input {
+    font-size: 1rem;
+  }
+
+  .auth-f-row {
+    grid-template-columns: 1fr;
     gap: 0.65rem;
   }
 
-  .auth-gate__back {
-    padding: 0.38rem 0.78rem;
-    font-size: 0.78rem;
-  }
-
-  .auth-gate__logo {
-    width: 34px;
-    height: 34px;
-  }
-
-  .auth-gate__brand {
-    gap: 0.58rem;
-  }
-
-  .auth-gate__brand-name {
-    font-size: 1rem;
-  }
-
-  .auth-gate__brand-sub {
-    font-size: 0.71rem;
-  }
-
-  .auth-gate__panel {
-    margin-top: -22px;
-    border-radius: 22px 22px 0 0;
-    padding: 1.6rem 1.25rem max(2rem, env(safe-area-inset-bottom));
-    gap: 1.75rem;
-  }
-
-  .auth-sheet__head {
-    margin-top: 1.25rem;
-  }
-
-  .auth-sheet__title {
-    font-size: 1.5rem;
-  }
-
-  .auth-input {
-    font-size: 1rem;
-  }
-
-  .auth-field-row {
-    grid-template-columns: 1fr;
-    gap: 0.92rem;
+  .auth-stage__foot {
+    font-size: 0.7rem;
+    line-height: 1.45;
   }
 
   .auth-role-picker {
