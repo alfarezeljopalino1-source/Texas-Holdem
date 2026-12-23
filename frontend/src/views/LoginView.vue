@@ -712,7 +712,7 @@ onUnmounted(() => {
                 <span>E-kupon 1× pakai tersimpan aman di Paspor Anda.</span>
               </div>
               <p class="auth-folio__partner">
-                Punya usaha di sekitar wisata Jogja?
+                <span>Punya usaha di sekitar wisata Jogja?</span>
                 <RouterLink to="/daftar-mitra">Daftar mitra UMKM</RouterLink>
               </p>
             </footer>

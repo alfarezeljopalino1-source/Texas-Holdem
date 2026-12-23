@@ -2425,6 +2425,11 @@
 }
 
 .auth-folio__partner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.32rem;
+  row-gap: 0.14rem;
   font-size: 0.78rem;
   color: #5b6a73;
 }
@@ -2432,6 +2437,7 @@
 .auth-folio__partner a {
   color: #0c4e49;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   border-bottom: 1px solid rgba(12, 78, 73, 0.35);
   transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
