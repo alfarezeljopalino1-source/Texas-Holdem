@@ -49,10 +49,12 @@ Browser / Penguji
 
 ## Alur Kerja Sehari-hari
 
-- **Rebuild cepat setelah update kode Vue/Express/foto** (data MySQL tetap aman):
+- **Update foto/aset (`public/assets/`)**: otomatis langsung tampil tanpa rebuild berkat bind mount `./public/assets:/app/public/assets:ro` — cukup `Ctrl+Shift+R` di browser.
+- **Rebuild cepat setelah update kode Vue/Express** (data MySQL tetap aman):
   ```powershell
   docker build -t texas-holdem-sjk-app:latest .
-  docker compose --env-file .env.docker up -d --no-build app
+  docker compose --env-file .env.docker up -d --no-deps --no-build app
+  docker exec texas-web nginx -s reload
   ```
 - **Lihat log web server / app / db / nagios**:
   ```powershell

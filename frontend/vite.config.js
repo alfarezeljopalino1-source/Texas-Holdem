@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
+const proxyTarget = process.env.VITE_PROXY_TARGET || 'http://localhost';
+
 export default defineConfig({
   plugins: [
     vue({
@@ -15,11 +17,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: proxyTarget,
         changeOrigin: true
       },
       '/assets': {
-        target: 'http://localhost:3000',
+        target: proxyTarget,
         changeOrigin: true
       }
     }

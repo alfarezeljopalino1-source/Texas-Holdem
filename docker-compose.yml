@@ -52,6 +52,8 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     expose:
       - "3000"
+    volumes:
+      - ./public/assets:/app/public/assets:ro
     mem_limit: 256m
     networks:
       - texas_net
