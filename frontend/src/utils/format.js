@@ -94,7 +94,7 @@ export function getOpenStatus(jamBuka = '') {
 }
 
 export function buildWhatsAppUrl(phone, message) {
-  const digits = String(phone || '6281392001001').replace(/[^0-9]/g, '');
+  const digits = String(phone || '6285382191181').replace(/[^0-9]/g, '');
   const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }

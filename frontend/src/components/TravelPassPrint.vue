@@ -71,7 +71,7 @@ function triggerPrint() {
 
 const confirmWaHref = computed(() => {
   const b = localizedBooking.value;
-  const targetPhone = b.guide?.noWa || '6281392001001';
+  const targetPhone = b.guide?.noWa || '6285382191181';
   const msg = `Halo Tim Texas Holdem Tour, saya ${b.namaPemesan} telah membuat reservasi ${b.namaPaket} (${b.bookingId}) untuk tanggal ${b.tanggalKunjungan} (${b.jumlahOrang} orang) dengan kode e-kupon ${b.kodeKupon}. Mohon konfirmasi titik kumpul. Pembayaran dilakukan langsung di lokasi.`;
   return buildWhatsAppUrl(targetPhone, msg);
 });

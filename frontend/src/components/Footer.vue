@@ -45,7 +45,7 @@ const accountLabel = computed(() => {
           <ul class="footer-contact-list">
             <li>
               <a
-                href="https://wa.me/6281392001001"
+                href="https://wa.me/6285382191181"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="footer-contact-item"
@@ -53,16 +53,16 @@ const accountLabel = computed(() => {
                 <MessageCircle :size="18" class="footer-contact-item__icon" />
                 <div>
                   <strong>{{ t('footer.whatsappLabel') }}</strong>
-                  <span class="mono">0813-9200-1001</span>
+                  <span class="mono">0853-8219-1181</span>
                 </div>
               </a>
             </li>
             <li>
-              <a href="tel:+6281392001001" class="footer-contact-item">
+              <a href="tel:+6285382191181" class="footer-contact-item">
                 <Phone :size="18" class="footer-contact-item__icon" />
                 <div>
                   <strong>{{ t('footer.phoneLabel') }}</strong>
-                  <span class="mono">0813-9200-1001</span>
+                  <span class="mono">0853-8219-1181</span>
                 </div>
               </a>
             </li>
