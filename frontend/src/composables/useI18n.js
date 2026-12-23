@@ -109,8 +109,6 @@ const messages = {
     fromCenter: 'Estimasi dari Tugu Jogja',
     aboutPrefix: 'Tentang',
     addressLabel: 'Alamat',
-    connectedPackages: 'Paket Koridor Terhubung',
-    calcAndBook: 'Hitung Budget & Pesan',
     mapCaptionPrefix: 'Pin hijau menandai titik destinasi utama dan pin terakota menunjukkan',
     mapCaptionSuffix: 'gerai UMKM terverifikasi di sekitar lokasi.',
     umkmSectionPrefix: 'Singgah & Jajan di Sekitar',

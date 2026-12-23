@@ -171,7 +171,7 @@ async function getWisataByKode(kodeWisata) {
 
   const dest = rows[0];
 
-  const [nearbyRows, guideRows, relatedPaketRows] = await Promise.all([
+  const [nearbyRows, guideRows] = await Promise.all([
     query(
       `SELECT u.*, wus.jarak_meter, wus.rute_catatan, ? AS kode_wisata
        FROM wisata_umkm_sekitar wus
@@ -187,14 +187,6 @@ async function getWisataByKode(kodeWisata) {
        ORDER BY (koridor = ?) DESC, rating DESC
        LIMIT 3`,
       [dest.koridor, dest.kabupaten, dest.koridor]
-    ),
-    query(
-      `SELECT DISTINCT pw.kode_paket, pw.nama_paket, pw.koridor, pw.tier_budget, pw.harga_paket, pw.durasi, pw.diskon_label
-       FROM paket_wisata pw
-       LEFT JOIN paket_rute_stop prs ON pw.paket_id = prs.paket_id
-       WHERE pw.koridor = ? OR prs.destinasi_id = ?
-       ORDER BY pw.harga_paket ASC`,
-      [dest.koridor, dest.destinasi_id]
     )
   ]);
 
@@ -203,16 +195,7 @@ async function getWisataByKode(kodeWisata) {
   return {
     ...mapWisataRow({ ...dest, jumlah_umkm: umkmList.length }),
     umkmList,
-    recommendedGuides: guideRows.map(mapGuideRow),
-    relatedPackages: relatedPaketRows.map((p) => ({
-      id: p.kode_paket,
-      nama: p.nama_paket,
-      koridor: p.koridor,
-      tierBudget: p.tier_budget,
-      harga: Number(p.harga_paket),
-      durasi: p.durasi,
-      diskonLabel: p.diskon_label
-    }))
+    recommendedGuides: guideRows.map(mapGuideRow)
   };
 }
 

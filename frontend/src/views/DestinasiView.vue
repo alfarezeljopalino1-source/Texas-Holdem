@@ -6,11 +6,10 @@ import {
   Bookmark,
   Clock,
   MapPin,
-  Sparkles,
-  ArrowRight
+  Sparkles
 } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
-import { formatRupiah, formatRupiahStrict, getOpenStatus, formatCoord, onImgError, estimateDistanceFromCenter } from '../utils/format';
+import { formatRupiah, getOpenStatus, formatCoord, onImgError, estimateDistanceFromCenter } from '../utils/format';
 import { useWishlist } from '../composables/useWishlist';
 import { useI18n } from '../composables/useI18n';
 import LeafletMap from '../components/LeafletMap.vue';
@@ -20,7 +19,7 @@ import GuideCard from '../components/GuideCard.vue';
 
 const route = useRoute();
 const { isSaved, toggleWishlist } = useWishlist();
-const { t, localizeVibe, localizeBestTime, localizePaket, localizeGuide, localizeDestination, localizeRegion } = useI18n();
+const { t, localizeVibe, localizeBestTime, localizeGuide, localizeDestination, localizeRegion } = useI18n();
 
 const dest = ref(null);
 const loading = ref(true);
@@ -31,7 +30,6 @@ const displayDest = computed(() => (dest.value ? localizeDestination(dest.value)
 const openStatus = computed(() => getOpenStatus(dest.value?.jamBuka || ''));
 const saved = computed(() => (dest.value ? isSaved(dest.value.id) : false));
 const distanceInfo = computed(() => (dest.value ? estimateDistanceFromCenter(dest.value.koordinat) : null));
-const relatedPackages = computed(() => (dest.value?.relatedPackages || []).map((p) => localizePaket(p)));
 const recommendedGuides = computed(() => (dest.value?.recommendedGuides || []).map((g) => localizeGuide(g)));
 
 async function loadDestination() {
@@ -173,29 +171,6 @@ onMounted(loadDestination);
               <div style="display: flex; align-items: flex-start; gap: 0.5rem; color: var(--ink-muted); font-size: 0.9rem;">
                 <MapPin :size="18" style="flex-shrink: 0; margin-top: 2px; color: var(--accent-teal);" />
                 <span><strong>{{ t('dest.addressLabel') }}:</strong> {{ dest.alamat }}</span>
-              </div>
-
-              <div v-if="relatedPackages.length > 0">
-                <h3 style="font-size: 1.1rem;">{{ t('dest.connectedPackages') }}</h3>
-                <div style="display: grid; gap: 0.75rem; margin-top: 0.75rem;">
-                  <div
-                    v-for="pkt in relatedPackages"
-                    :key="pkt.id"
-                    class="form-card"
-                    style="padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;"
-                  >
-                    <div>
-                      <div style="font-weight: 700;">{{ pkt.nama }}</div>
-                      <div class="mono" style="font-size: 0.78rem; color: var(--ink-muted);">
-                        {{ pkt.durasi }} · {{ formatRupiahStrict(pkt.harga) }}/{{ 'org' }} · {{ pkt.diskonLabel }}
-                      </div>
-                    </div>
-                    <RouterLink :to="{ path: '/paket', query: { id: pkt.id } }" class="btn btn--primary btn--sm">
-                      {{ t('dest.calcAndBook') }}
-                      <ArrowRight :size="14" />
-                    </RouterLink>
-                  </div>
-                </div>
               </div>
             </div>
 
