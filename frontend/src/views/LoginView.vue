@@ -4,8 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   ShieldCheck
@@ -47,8 +45,10 @@ const googleEnabled = ref(false);
 const googleClientId = ref('');
 const googleReady = ref(false);
 const googleBtnRef = ref(null);
+const authSheetRef = ref(null);
 let lastGoogleWidth = 0;
 let resizeTimer = null;
+let sheetResizeObserver = null;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -235,10 +235,11 @@ function loadGoogleScript() {
 }
 
 function measureGoogleWidth() {
-  if (!googleBtnRef.value) return 360;
-  const rectWidth = Math.floor(googleBtnRef.value.getBoundingClientRect().width || googleBtnRef.value.clientWidth || 0);
-  if (!rectWidth) return 360;
-  return Math.min(400, Math.max(220, rectWidth));
+  const host = googleBtnRef.value || authSheetRef.value;
+  if (!host) return 400;
+  const layoutWidth = Math.floor(host.clientWidth || host.offsetWidth || 0);
+  if (!layoutWidth) return 400;
+  return Math.min(400, Math.max(220, layoutWidth));
 }
 
 async function renderGoogleButton(force = false) {
@@ -246,7 +247,7 @@ async function renderGoogleButton(force = false) {
   const loaded = await loadGoogleScript();
   if (!loaded || !googleBtnRef.value) return;
   const width = measureGoogleWidth();
-  if (!force && googleReady.value && Math.abs(width - lastGoogleWidth) < 4) return;
+  if (!force && googleReady.value && Math.abs(width - lastGoogleWidth) < 2) return;
   lastGoogleWidth = width;
   window.google.accounts.id.initialize({
     client_id: googleClientId.value,
@@ -258,8 +259,8 @@ async function renderGoogleButton(force = false) {
     theme: 'outline',
     size: 'large',
     shape: 'rectangular',
-    text: 'continue_with',
-    logo_alignment: 'center',
+    text: activeTab.value === 'register' ? 'signup_with' : 'continue_with',
+    logo_alignment: 'left',
     width
   });
   googleReady.value = true;
@@ -294,6 +295,10 @@ onMounted(async () => {
     activeTab.value = 'register';
   }
   window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined' && authSheetRef.value) {
+    sheetResizeObserver = new ResizeObserver(() => handleResize());
+    sheetResizeObserver.observe(authSheetRef.value);
+  }
   const cfg = await getAuthConfig();
   googleEnabled.value = Boolean(cfg.googleEnabled && cfg.googleClientId);
   googleClientId.value = cfg.googleClientId || '';
@@ -305,6 +310,10 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
+  if (sheetResizeObserver) {
+    sheetResizeObserver.disconnect();
+    sheetResizeObserver = null;
+  }
   if (resizeTimer) window.clearTimeout(resizeTimer);
 });
 </script>
@@ -349,7 +358,8 @@ onUnmounted(() => {
     </aside>
 
     <section class="auth-gate__panel">
-      <div class="auth-sheet">
+      <div class="auth-gate__panel-spacer" aria-hidden="true"></div>
+      <div ref="authSheetRef" class="auth-sheet">
         <div class="auth-underline-tabs" role="tablist" aria-label="Mode akses akun">
           <button
             type="button"
@@ -452,8 +462,7 @@ onUnmounted(() => {
           </div>
 
           <button type="submit" class="auth-submit-btn" :disabled="submitting">
-            <span>{{ submitting ? 'Memproses...' : 'Masuk ke Akun' }}</span>
-            <ArrowRight :size="16" />
+            <span>{{ submitting ? 'Memproses...' : 'Masuk' }}</span>
           </button>
         </form>
 
@@ -470,7 +479,7 @@ onUnmounted(() => {
               :class="{ 'is-invalid': Boolean(regErrors.nama) }"
               :aria-invalid="Boolean(regErrors.nama)"
               :aria-describedby="regErrors.nama ? 'reg-nama-err' : undefined"
-              placeholder="Nama lengkap Anda"
+              placeholder="Nama sesuai identitas"
               @input="clearRegError('nama')"
             />
             <p v-if="regErrors.nama" id="reg-nama-err" class="auth-field__error" role="alert">
@@ -479,30 +488,30 @@ onUnmounted(() => {
             </p>
           </div>
 
+          <div class="auth-field">
+            <label class="auth-field__label" for="reg-email">Alamat email</label>
+            <input
+              id="reg-email"
+              v-model="regForm.email"
+              name="tht_reg_email"
+              type="email"
+              autocomplete="off"
+              class="auth-input"
+              :class="{ 'is-invalid': Boolean(regErrors.email) }"
+              :aria-invalid="Boolean(regErrors.email)"
+              :aria-describedby="regErrors.email ? 'reg-email-err' : undefined"
+              placeholder="nama@email.com"
+              @input="clearRegError('email')"
+            />
+            <p v-if="regErrors.email" id="reg-email-err" class="auth-field__error" role="alert">
+              <AlertCircle :size="13" />
+              <span>{{ regErrors.email }}</span>
+            </p>
+          </div>
+
           <div class="auth-field-row">
             <div class="auth-field">
-              <label class="auth-field__label" for="reg-email">Email</label>
-              <input
-                id="reg-email"
-                v-model="regForm.email"
-                name="tht_reg_email"
-                type="email"
-                autocomplete="off"
-                class="auth-input"
-                :class="{ 'is-invalid': Boolean(regErrors.email) }"
-                :aria-invalid="Boolean(regErrors.email)"
-                :aria-describedby="regErrors.email ? 'reg-email-err' : undefined"
-                placeholder="nama@email.com"
-                @input="clearRegError('email')"
-              />
-              <p v-if="regErrors.email" id="reg-email-err" class="auth-field__error" role="alert">
-                <AlertCircle :size="13" />
-                <span>{{ regErrors.email }}</span>
-              </p>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-field__label" for="reg-wa">WhatsApp</label>
+              <label class="auth-field__label" for="reg-wa">Nomor WhatsApp</label>
               <input
                 id="reg-wa"
                 v-model="regForm.noWa"
@@ -521,9 +530,7 @@ onUnmounted(() => {
                 <span>{{ regErrors.noWa }}</span>
               </p>
             </div>
-          </div>
 
-          <div class="auth-field-row">
             <div class="auth-field">
               <label class="auth-field__label" for="reg-kota">Kota asal</label>
               <input
@@ -533,46 +540,46 @@ onUnmounted(() => {
                 type="text"
                 autocomplete="off"
                 class="auth-input"
-                placeholder="Yogyakarta"
+                placeholder="Contoh: Yogyakarta"
               />
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-field__label" for="reg-pass">Kata sandi</label>
-              <div class="password-field">
-                <input
-                  id="reg-pass"
-                  v-model="regForm.password"
-                  name="tht_reg_key"
-                  :type="showRegPass ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  class="auth-input password-field__input"
-                  :class="{ 'is-invalid': Boolean(regErrors.password) }"
-                  :aria-invalid="Boolean(regErrors.password)"
-                  :aria-describedby="regErrors.password ? 'reg-pass-err' : undefined"
-                  placeholder="Min. 6 karakter"
-                  @input="clearRegError('password')"
-                />
-                <button
-                  type="button"
-                  class="password-field__toggle auth-eye-btn"
-                  :aria-label="showRegPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
-                  @click="showRegPass = !showRegPass"
-                >
-                  <EyeOff v-if="showRegPass" :size="16" />
-                  <Eye v-else :size="16" />
-                </button>
-              </div>
-              <p v-if="regErrors.password" id="reg-pass-err" class="auth-field__error" role="alert">
-                <AlertCircle :size="13" />
-                <span>{{ regErrors.password }}</span>
-              </p>
             </div>
           </div>
 
+          <div class="auth-field">
+            <label class="auth-field__label" for="reg-pass">Kata sandi</label>
+            <div class="password-field">
+              <input
+                id="reg-pass"
+                v-model="regForm.password"
+                name="tht_reg_key"
+                :type="showRegPass ? 'text' : 'password'"
+                autocomplete="new-password"
+                class="auth-input password-field__input"
+                :class="{ 'is-invalid': Boolean(regErrors.password) }"
+                :aria-invalid="Boolean(regErrors.password)"
+                :aria-describedby="regErrors.password ? 'reg-pass-err' : 'reg-pass-hint'"
+                placeholder="Buat kata sandi"
+                @input="clearRegError('password')"
+              />
+              <button
+                type="button"
+                class="password-field__toggle auth-eye-btn"
+                :aria-label="showRegPass ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                @click="showRegPass = !showRegPass"
+              >
+                <EyeOff v-if="showRegPass" :size="16" />
+                <Eye v-else :size="16" />
+              </button>
+            </div>
+            <p v-if="regErrors.password" id="reg-pass-err" class="auth-field__error" role="alert">
+              <AlertCircle :size="13" />
+              <span>{{ regErrors.password }}</span>
+            </p>
+            <p v-else id="reg-pass-hint" class="auth-field__hint">Minimal 6 karakter.</p>
+          </div>
+
           <button type="submit" class="auth-submit-btn" :disabled="submitting">
-            <CheckCircle2 :size="16" />
-            <span>{{ submitting ? 'Mendaftarkan...' : 'Buat Akun Wisatawan' }}</span>
+            <span>{{ submitting ? 'Mendaftarkan...' : 'Buat akun' }}</span>
           </button>
         </form>
 
@@ -605,13 +612,13 @@ onUnmounted(() => {
         </div>
 
         <p class="auth-sheet__note">
-          <ShieldCheck :size="14" class="auth-sheet__note-icon" />
-          <span>Pemesanan paket memerlukan akun agar e-kupon 1× pakai tersimpan aman di Paspor Anda.</span>
+          <ShieldCheck :size="15" class="auth-sheet__note-icon" />
+          <span>E-kupon 1× pakai dan seluruh reservasi tersimpan aman di Paspor perjalanan Anda.</span>
         </p>
 
-        <p v-if="activeTab === 'register'" class="auth-sheet__partner-link">
+        <p class="auth-sheet__partner-link">
           Punya usaha di sekitar wisata Jogja?
-          <RouterLink to="/mitra-daftar">Ajukan kemitraan UMKM</RouterLink>
+          <RouterLink to="/daftar-mitra">Ajukan kemitraan UMKM</RouterLink>
         </p>
       </div>
 
