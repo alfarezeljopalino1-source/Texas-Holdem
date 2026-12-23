@@ -1238,6 +1238,29 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .qris-panel__head {
+    flex-direction: column;
+    padding: 1.1rem 1.15rem;
+    gap: 0.85rem;
+  }
+
+  .qris-panel__amount-box {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .qris-panel__body {
+    grid-template-columns: 1fr;
+    padding: 1.15rem;
+    gap: 1.2rem;
+  }
+
+  .qris-card {
+    max-width: 288px;
+    width: 100%;
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 420px) {

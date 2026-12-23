@@ -61,7 +61,7 @@ const filteredBookings = computed(() => {
   return list.filter((bk) => {
     if (bookingFilter.value !== 'all' && bk.status !== bookingFilter.value) return false;
     if (q) {
-      const hay = `${bk.bookingId} ${bk.kodeKupon} ${bk.namaPemesan} ${bk.namaPaket} ${bk.kabupaten}`.toLowerCase();
+      const hay = `${bk.bookingId} ${bk.kodeKupon || ''} ${bk.namaPemesan} ${bk.namaPaket} ${bk.kabupaten}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -347,7 +347,10 @@ onMounted(loadOverview);
             <div class="stat-card">
               <div class="stat-card__label">{{ 'Total Reservasi' }}</div>
               <div class="stat-card__value">{{ overview.stats.totalBookings }}</div>
-              <div class="stat-card__sub">{{ 'E-Kupon terbit aktif' }}</div>
+              <div class="stat-card__sub">
+                {{ overview.bookings.filter((b) => b.statusPembayaran === 'paid').length }} lunas ·
+                {{ overview.bookings.filter((b) => b.statusPembayaran !== 'paid').length }} belum bayar
+              </div>
             </div>
           </div>
 
@@ -405,13 +408,35 @@ onMounted(loadOverview);
                 <div class="ws-list">
                   <div v-for="bk in overview.bookings.slice(0, 4)" :key="bk.bookingId" class="ws-booking-row">
                     <div>
-                      <strong class="mono" style="color: var(--accent-terracotta);">{{ bk.kodeKupon }}</strong>
+                      <strong
+                        class="mono"
+                        :style="{ color: bk.statusPembayaran === 'paid' ? 'var(--accent-terracotta)' : 'var(--status-warn)' }"
+                      >
+                        {{ bk.statusPembayaran === 'paid' && bk.kodeKupon ? bk.kodeKupon : bk.bookingId }}
+                      </strong>
                       <div style="font-weight: 600;">{{ bk.namaPemesan }} · {{ bk.namaPaket }}</div>
                       <div class="mono" style="font-size: 0.76rem; color: var(--ink-muted);">
                         {{ bk.tanggalKunjungan }} · {{ formatRupiahStrict(bk.totalEstimasi) }}
                       </div>
                     </div>
-                    <span class="badge badge--teal">{{ localizeBookingStatus(bk.status) }}</span>
+                    <span
+                      class="badge"
+                      :class="
+                        bk.statusPembayaran === 'paid'
+                          ? 'badge--teal'
+                          : bk.statusPembayaran === 'expired'
+                            ? 'badge--closed'
+                            : 'badge--warn'
+                      "
+                    >
+                      {{
+                        bk.statusPembayaran === 'paid'
+                          ? localizeBookingStatus(bk.status)
+                          : bk.statusPembayaran === 'expired'
+                            ? 'Kedaluwarsa'
+                            : 'Menunggu Bayar'
+                      }}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -583,7 +608,21 @@ onMounted(loadOverview);
                   <tr v-for="bk in filteredBookings" :key="bk.bookingId">
                     <td>
                       <div class="mono" style="font-weight: 700;">{{ bk.bookingId }}</div>
-                      <div class="mono" style="font-size: 0.76rem; color: var(--accent-terracotta);">{{ bk.kodeKupon }}</div>
+                      <div
+                        v-if="bk.statusPembayaran === 'paid' && bk.kodeKupon"
+                        class="mono"
+                        style="font-size: 0.76rem; color: var(--accent-terracotta);"
+                      >
+                        {{ bk.kodeKupon }}
+                      </div>
+                      <span
+                        v-else
+                        class="badge"
+                        :class="bk.statusPembayaran === 'expired' ? 'badge--closed' : 'badge--warn'"
+                        style="margin-top: 0.25rem; font-size: 0.68rem;"
+                      >
+                        {{ bk.statusPembayaran === 'expired' ? 'QR Kedaluwarsa' : 'Menunggu QRIS' }}
+                      </span>
                     </td>
                     <td>
                       <strong>{{ bk.namaPemesan }}</strong>

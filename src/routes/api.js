@@ -8,6 +8,7 @@ const umkmService = require('../services/umkmService');
 const paketService = require('../services/paketService');
 const guideService = require('../services/guideService');
 const bookingService = require('../services/bookingService');
+const xenditService = require('../services/xenditService');
 const { pingDatabase, query } = require('../db/pool');
 
 const router = express.Router();
@@ -188,7 +189,7 @@ router.get(
 
     const kabSet = new Set(myUmkm.map((u) => u.kabupaten));
     const relatedBookings = allBookings
-      .filter((b) => kabSet.has(b.kabupaten))
+      .filter((b) => kabSet.has(b.kabupaten) && b.statusPembayaran === 'paid')
       .map((b) => ({
         bookingId: b.bookingId,
         kodeKupon: b.kodeKupon,
@@ -286,14 +287,62 @@ router.post(
   })
 );
 
+router.get('/payments/config', (_req, res) => {
+  const configured = xenditService.isXenditConfigured();
+  res.json({
+    xenditEnabled: configured,
+    mode: !configured ? 'unconfigured' : xenditService.isXenditTestMode() ? 'sandbox' : 'live',
+    method: 'QRIS'
+  });
+});
+
+router.post(
+  '/payments/xendit/webhook',
+  asyncHandler(async (req, res) => {
+    const token = req.headers['x-callback-token'];
+    if (!xenditService.verifyCallbackToken(token)) {
+      return res.status(401).json({ message: 'Callback token Xendit tidak valid.' });
+    }
+    const result = await bookingService.handleXenditWebhook(req.body || {});
+    res.json({ received: true, ...result });
+  })
+);
+
 router.post(
   '/bookings',
   requireAuth,
   asyncHandler(async (req, res) => {
     const record = await bookingService.createBooking(req.body, req.user);
     res.status(201).json({
-      message: 'Reservasi berhasil dibuat. 1 E-Kupon UMKM bebas pilih (berlaku 1× pakai) telah diterbitkan.',
+      message: 'Tagihan QRIS Xendit dibuat. Selesaikan pembayaran untuk menerbitkan Travel Pass & E-Kupon.',
       data: record
+    });
+  })
+);
+
+router.post(
+  '/bookings/:code/payment/sync',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const updated = await bookingService.syncBookingPayment(req.params.code, req.user);
+    const paid = updated.statusPembayaran === 'paid';
+    res.json({
+      message: paid
+        ? 'Pembayaran QRIS terkonfirmasi! Travel Pass & E-Kupon resmi diterbitkan.'
+        : 'Pembayaran belum diterima. Silakan selesaikan scan QRIS.',
+      data: updated
+    });
+  })
+);
+
+router.post(
+  '/bookings/:code/payment/simulate',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const updated = await bookingService.simulateBookingPayment(req.params.code, req.user);
+    res.json({
+      message: 'Pembayaran Sandbox Xendit berhasil! Travel Pass & E-Kupon resmi diterbitkan.',
+      data: updated
     });
   })
 );

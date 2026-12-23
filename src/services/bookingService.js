@@ -1,6 +1,7 @@
 const { query, withTransaction } = require('../db/pool');
 const { AppError } = require('../middleware/errorHandler');
 const { formatWaNumber, toDateOnly } = require('../utils/helpers');
+const xenditService = require('./xenditService');
 
 function formatDateTime(value) {
   if (!value) return null;
@@ -16,12 +17,20 @@ function formatDateTime(value) {
   return String(value).slice(0, 16);
 }
 
-function mapBookingRow(row) {
+function toIsoString(value) {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+function mapBookingRow(row, { includeQr = false } = {}) {
+  const statusPembayaran = row.status_pembayaran || (row.kode_kupon ? 'paid' : 'unpaid');
   return {
     bookingId: row.kode_booking,
     dbId: row.booking_id,
     userId: row.wisatawan_id,
-    kodeKupon: row.kode_kupon,
+    kodeKupon: statusPembayaran === 'paid' ? row.kode_kupon : null,
     namaPemesan: row.nama_pemesan,
     noWa: row.no_wa_pemesan,
     tanggalKunjungan: toDateOnly(row.tanggal_kunjungan),
@@ -40,7 +49,18 @@ function mapBookingRow(row) {
     guideFee: Number(row.biaya_guide || 0),
     totalEstimasi: Number(row.total_bayar),
     status: row.status_booking,
-    statusKupon: row.status_kupon || 'aktif',
+    statusPembayaran,
+    payment: {
+      provider: 'xendit_qris',
+      status: statusPembayaran,
+      qrId: row.xendit_qr_id || null,
+      referenceId: row.xendit_reference_id || row.kode_booking,
+      qrString: includeQr && statusPembayaran === 'unpaid' ? row.xendit_qr_string || null : null,
+      expiresAt: toIsoString(row.xendit_expires_at),
+      paidAt: formatDateTime(row.dibayar_pada),
+      isTestMode: xenditService.isXenditTestMode()
+    },
+    statusKupon: statusPembayaran === 'paid' ? row.status_kupon || 'aktif' : 'terkunci',
     ditukarUmkm: row.ditukar_umkm_nama
       ? { id: row.ditukar_umkm_kode || '', nama: row.ditukar_umkm_nama }
       : null,
@@ -59,7 +79,7 @@ function mapBookingRow(row) {
   };
 }
 
-async function hydrateBookingRows(rows) {
+async function hydrateBookingRows(rows, options = {}) {
   if (rows.length === 0) return [];
 
   const [fasRows, stopRows, stopUmkmRows] = await Promise.all([
@@ -125,18 +145,22 @@ async function hydrateBookingRows(rows) {
   }
 
   return rows.map((r) =>
-    mapBookingRow({
-      ...r,
-      fasilitas: fasMap.get(r.paket_id) || [],
-      stops: stopMap.get(r.paket_id) || [],
-      eligibleUmkm: eligibleMap.get(r.paket_id) || []
-    })
+    mapBookingRow(
+      {
+        ...r,
+        fasilitas: fasMap.get(r.paket_id) || [],
+        stops: stopMap.get(r.paket_id) || [],
+        eligibleUmkm: eligibleMap.get(r.paket_id) || []
+      },
+      options
+    )
   );
 }
 
 const BOOKING_SELECT_BASE = `
   SELECT bp.*, pw.kode_paket, pw.nama_paket, pw.koridor, pw.kabupaten, pw.durasi,
-         pw.diskon_label, pw.estimasi_makan, pw.rata_diskon_persen, pw.harga_paket, dw.nama_wisata,
+         pw.diskon_label, pw.estimasi_makan, pw.rata_diskon_persen, pw.harga_paket,
+         pw.kupon_prefix, dw.nama_wisata,
          tg.nama AS guide_nama, tg.no_wa AS guide_wa, tg.tarif_per_sesi AS guide_tarif,
          du.kode_umkm AS ditukar_umkm_kode, du.nama_usaha AS ditukar_umkm_nama,
          dw2.kode_wisata AS ditukar_wisata_kode, dw2.nama_wisata AS ditukar_wisata_nama
@@ -147,6 +171,13 @@ const BOOKING_SELECT_BASE = `
   LEFT JOIN umkm du ON bp.ditukar_umkm_id = du.umkm_id
   LEFT JOIN destinasi_wisata dw2 ON bp.ditukar_wisata_id = dw2.destinasi_id
 `;
+
+function canManageBooking(bookingRow, sessionUser) {
+  if (!sessionUser) return false;
+  const isAdmin = sessionUser.role === 'Admin' || sessionUser.peran === 'Admin';
+  if (isAdmin) return true;
+  return bookingRow.wisatawan_id && Number(bookingRow.wisatawan_id) === Number(sessionUser.id);
+}
 
 async function listBookings({ wisatawanId = null } = {}) {
   const whereClause = wisatawanId ? 'WHERE bp.wisatawan_id = ?' : '';
@@ -159,7 +190,7 @@ async function listBookings({ wisatawanId = null } = {}) {
     params
   );
 
-  return hydrateBookingRows(rows);
+  return hydrateBookingRows(rows, { includeQr: Boolean(wisatawanId) });
 }
 
 async function findBookingByCode(code) {
@@ -179,8 +210,60 @@ async function findBookingByCode(code) {
     throw new AppError(404, 'Reservasi atau kode E-Kupon tidak ditemukan.');
   }
 
-  const hydrated = await hydrateBookingRows(rows);
+  const hydrated = await hydrateBookingRows(rows, { includeQr: false });
   return hydrated[0];
+}
+
+function generateCouponCode(kuponPrefix) {
+  const prefixClean = String(kuponPrefix || 'COR').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4) || 'COR';
+  const randomDigits = Math.floor(1000 + Math.random() * 9000);
+  return `TH-YOG-${prefixClean}-${randomDigits}`;
+}
+
+async function markBookingPaid(bookingId) {
+  await withTransaction(async (conn) => {
+    const [rows] = await conn.execute(
+      `SELECT bp.booking_id, bp.status_pembayaran, bp.kode_kupon, pw.kupon_prefix
+       FROM booking_paket bp
+       JOIN paket_wisata pw ON bp.paket_id = pw.paket_id
+       WHERE bp.booking_id = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [bookingId]
+    );
+    const row = rows[0];
+    if (!row) {
+      throw new AppError(404, 'Data reservasi tidak ditemukan.');
+    }
+    if (row.status_pembayaran === 'paid' && row.kode_kupon) {
+      return;
+    }
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const nextCoupon = row.kode_kupon || generateCouponCode(row.kupon_prefix);
+      try {
+        await conn.execute(
+          `UPDATE booking_paket
+           SET status_pembayaran = 'paid',
+               status_booking = CASE WHEN status_booking = 'pending' THEN 'confirmed' ELSE status_booking END,
+               kode_kupon = ?,
+               status_kupon = 'aktif',
+               dibayar_pada = COALESCE(dibayar_pada, NOW())
+           WHERE booking_id = ?`,
+          [nextCoupon, bookingId]
+        );
+        return;
+      } catch (err) {
+        if (err?.code === 'ER_DUP_ENTRY' && attempt < 4 && !row.kode_kupon) {
+          continue;
+        }
+        throw err;
+      }
+    }
+  });
+
+  const rows = await query(`${BOOKING_SELECT_BASE} WHERE bp.booking_id = ? LIMIT 1`, [bookingId]);
+  return (await hydrateBookingRows(rows, { includeQr: false }))[0];
 }
 
 async function createBooking(payload, sessionUser = null) {
@@ -188,6 +271,13 @@ async function createBooking(payload, sessionUser = null) {
 
   if (!namaPemesan || !noWa || !tanggalKunjungan || !jumlahOrang || !paketId) {
     throw new AppError(400, 'Lengkapi nama, nomor WhatsApp, tanggal kunjungan, jumlah peserta, dan paket wisata.');
+  }
+
+  if (!xenditService.isXenditConfigured()) {
+    throw new AppError(
+      503,
+      'Pembayaran Xendit QRIS belum aktif. Isi XENDIT_SECRET_KEY di file .env.docker lalu restart aplikasi.'
+    );
   }
 
   const formattedWa = formatWaNumber(noWa, true);
@@ -272,40 +362,31 @@ async function createBooking(payload, sessionUser = null) {
 
     let wisatawanId = sessionUser ? sessionUser.id : null;
     if (!wisatawanId) {
-      const [guestRows] = await conn.execute(
-        "SELECT wisatawan_id FROM wisatawan WHERE no_wa = ? AND password_hash = 'guest-account' LIMIT 1",
-        [formattedWa]
-      );
-      if (guestRows[0]) {
-        wisatawanId = guestRows[0].wisatawan_id;
-      } else {
-        const guestEmail = `tamu.${Date.now()}.${Math.floor(100 + Math.random() * 900)}@guest.texasholdem.local`;
-        const [insUser] = await conn.execute(
-          `INSERT INTO wisatawan (nama, email, password_hash, peran, no_wa, kota_asal)
-           VALUES (?, ?, 'guest-account', 'Wisatawan', ?, 'Yogyakarta')`,
-          [String(namaPemesan).trim(), guestEmail, formattedWa]
-        );
-        wisatawanId = insUser.insertId;
-      }
+      throw new AppError(401, 'Silakan masuk akun terlebih dahulu untuk membuat reservasi.');
     }
 
     const qty = Math.max(1, Math.min(50, parseInt(jumlahOrang, 10) || 1));
     const withGuide = Boolean(includeGuide && assignedGuide);
     const guideFee = withGuide ? Number(assignedGuide.tarif_per_sesi || 0) : 0;
     const totalEstimasi = Number(selectedPaket.harga_paket) * qty + guideFee;
-    const randomDigits = Math.floor(1000 + Math.random() * 9000);
-    const prefixClean = String(selectedPaket.kupon_prefix || 'COR').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4);
-    const kodeKupon = `TH-YOG-${prefixClean}-${randomDigits}`;
-    const bookingId = `RES-${Date.now().toString().slice(-6)}`;
+    const bookingId = `RES-${Date.now().toString().slice(-6)}-${Math.floor(10 + Math.random() * 90)}`;
+    const referenceId = bookingId;
 
-    await conn.execute(
+    const qr = await xenditService.createDynamicQris({
+      referenceId,
+      amount: totalEstimasi,
+      expiresMinutes: 30
+    });
+
+    const [ins] = await conn.execute(
       `INSERT INTO booking_paket
         (kode_booking, kode_kupon, wisatawan_id, paket_id, guide_id, nama_pemesan, no_wa_pemesan,
-         tanggal_kunjungan, jumlah_orang, termasuk_guide, biaya_guide, total_bayar, status_booking, catatan_khusus)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)`,
+         tanggal_kunjungan, jumlah_orang, termasuk_guide, biaya_guide, total_bayar,
+         status_booking, status_pembayaran, xendit_qr_id, xendit_reference_id, xendit_qr_string, xendit_expires_at,
+         catatan_khusus)
+       VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?, ?, ?, ?, ?)`,
       [
         bookingId,
-        kodeKupon,
         wisatawanId,
         selectedPaket.paket_id,
         assignedGuide ? assignedGuide.guide_id : null,
@@ -316,45 +397,167 @@ async function createBooking(payload, sessionUser = null) {
         withGuide ? 1 : 0,
         guideFee,
         totalEstimasi,
+        qr.qrId,
+        qr.referenceId,
+        qr.qrString,
+        qr.expiresAt,
         catatan && String(catatan).trim() ? String(catatan).trim() : null
       ]
     );
 
-    return mapBookingRow({
-      kode_booking: bookingId,
-      kode_kupon: kodeKupon,
-      wisatawan_id: wisatawanId,
-      nama_pemesan: String(namaPemesan).trim(),
-      no_wa_pemesan: formattedWa,
-      tanggal_kunjungan: tanggalKunjungan,
-      jumlah_orang: qty,
-      kode_paket: selectedPaket.kode_paket,
-      nama_paket: selectedPaket.nama_paket,
-      koridor: selectedPaket.koridor,
-      kabupaten: selectedPaket.kabupaten,
-      durasi: selectedPaket.durasi,
-      diskon_label: selectedPaket.diskon_label,
-      estimasi_makan: selectedPaket.estimasi_makan,
-      rata_diskon_persen: selectedPaket.rata_diskon_persen,
-      nama_wisata: selectedPaket.nama_wisata,
-      harga_paket: selectedPaket.harga_paket,
-      termasuk_guide: withGuide,
-      biaya_guide: guideFee,
-      total_bayar: totalEstimasi,
-      status_booking: 'confirmed',
-      status_kupon: 'aktif',
-      ditukar_umkm_id: null,
-      ditukar_wisata_id: null,
-      ditukar_pada: null,
-      catatan_khusus: catatan && String(catatan).trim() ? String(catatan).trim() : null,
-      guide_nama: assignedGuide?.nama || null,
-      guide_wa: assignedGuide?.no_wa || null,
-      guide_tarif: assignedGuide?.tarif_per_sesi || 0,
-      fasilitas,
-      stops,
-      eligibleUmkm
-    });
+    return mapBookingRow(
+      {
+        booking_id: ins.insertId,
+        kode_booking: bookingId,
+        kode_kupon: null,
+        wisatawan_id: wisatawanId,
+        nama_pemesan: String(namaPemesan).trim(),
+        no_wa_pemesan: formattedWa,
+        tanggal_kunjungan: tanggalKunjungan,
+        jumlah_orang: qty,
+        kode_paket: selectedPaket.kode_paket,
+        nama_paket: selectedPaket.nama_paket,
+        koridor: selectedPaket.koridor,
+        kabupaten: selectedPaket.kabupaten,
+        durasi: selectedPaket.durasi,
+        diskon_label: selectedPaket.diskon_label,
+        estimasi_makan: selectedPaket.estimasi_makan,
+        rata_diskon_persen: selectedPaket.rata_diskon_persen,
+        nama_wisata: selectedPaket.nama_wisata,
+        harga_paket: selectedPaket.harga_paket,
+        termasuk_guide: withGuide,
+        biaya_guide: guideFee,
+        total_bayar: totalEstimasi,
+        status_booking: 'pending',
+        status_pembayaran: 'unpaid',
+        xendit_qr_id: qr.qrId,
+        xendit_reference_id: qr.referenceId,
+        xendit_qr_string: qr.qrString,
+        xendit_expires_at: qr.expiresAt,
+        dibayar_pada: null,
+        status_kupon: 'aktif',
+        ditukar_umkm_id: null,
+        ditukar_wisata_id: null,
+        ditukar_pada: null,
+        catatan_khusus: catatan && String(catatan).trim() ? String(catatan).trim() : null,
+        guide_nama: assignedGuide?.nama || null,
+        guide_wa: assignedGuide?.no_wa || null,
+        guide_tarif: assignedGuide?.tarif_per_sesi || 0,
+        fasilitas,
+        stops,
+        eligibleUmkm
+      },
+      { includeQr: true }
+    );
   });
+}
+
+async function syncBookingPayment(kodeBooking, sessionUser) {
+  const cleanCode = String(kodeBooking || '').trim().toUpperCase();
+  const rows = await query(
+    `${BOOKING_SELECT_BASE} WHERE UPPER(bp.kode_booking) = ? LIMIT 1`,
+    [cleanCode]
+  );
+  const row = rows[0];
+  if (!row) {
+    throw new AppError(404, 'Reservasi tidak ditemukan.');
+  }
+  if (!canManageBooking(row, sessionUser)) {
+    throw new AppError(403, 'Anda tidak memiliki akses ke pembayaran reservasi ini.');
+  }
+
+  if (row.status_pembayaran === 'paid' && row.kode_kupon) {
+    return (await hydrateBookingRows([row], { includeQr: false }))[0];
+  }
+  if (!row.xendit_qr_id) {
+    throw new AppError(400, 'Reservasi ini belum memiliki kode QRIS Xendit.');
+  }
+
+  const [qrData, payments] = await Promise.all([
+    xenditService.getQrCodeById(row.xendit_qr_id).catch(() => null),
+    xenditService.getQrPayments(row.xendit_qr_id, row.xendit_reference_id || row.kode_booking)
+  ]);
+
+  const paid =
+    payments.some((p) => String(p?.status || '').toUpperCase() === 'SUCCEEDED') ||
+    String(qrData?.status || '').toUpperCase() === 'SUCCEEDED';
+
+  if (paid) {
+    return markBookingPaid(row.booking_id);
+  }
+
+  const isExpired =
+    String(qrData?.status || '').toUpperCase() === 'INACTIVE' ||
+    (row.xendit_expires_at && new Date(row.xendit_expires_at).getTime() < Date.now());
+
+  if (isExpired && row.status_pembayaran === 'unpaid') {
+    await query("UPDATE booking_paket SET status_pembayaran = 'expired' WHERE booking_id = ? AND status_pembayaran = 'unpaid'", [
+      row.booking_id
+    ]);
+  }
+
+  const refreshed = await query(`${BOOKING_SELECT_BASE} WHERE bp.booking_id = ? LIMIT 1`, [row.booking_id]);
+  return (await hydrateBookingRows(refreshed, { includeQr: true }))[0];
+}
+
+async function simulateBookingPayment(kodeBooking, sessionUser) {
+  if (!xenditService.isXenditTestMode()) {
+    throw new AppError(403, 'Simulasi pembayaran hanya tersedia di mode Xendit Sandbox (xnd_development_).');
+  }
+  const cleanCode = String(kodeBooking || '').trim().toUpperCase();
+  const rows = await query(
+    `${BOOKING_SELECT_BASE} WHERE UPPER(bp.kode_booking) = ? LIMIT 1`,
+    [cleanCode]
+  );
+  const row = rows[0];
+  if (!row) {
+    throw new AppError(404, 'Reservasi tidak ditemukan.');
+  }
+  if (!canManageBooking(row, sessionUser)) {
+    throw new AppError(403, 'Anda tidak memiliki akses ke pembayaran reservasi ini.');
+  }
+  if (row.status_pembayaran === 'paid' && row.kode_kupon) {
+    return (await hydrateBookingRows([row], { includeQr: false }))[0];
+  }
+  if (!row.xendit_qr_id) {
+    throw new AppError(400, 'Reservasi ini belum memiliki kode QRIS Xendit.');
+  }
+
+  const simRes = await xenditService.simulateQrPayment({
+    qrId: row.xendit_qr_id,
+    amount: row.total_bayar
+  });
+
+  if (String(simRes?.status || '').toUpperCase() === 'SUCCEEDED') {
+    return markBookingPaid(row.booking_id);
+  }
+
+  return syncBookingPayment(cleanCode, sessionUser);
+}
+
+async function handleXenditWebhook(payload = {}) {
+  const inner = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+  const status = String(inner.status || '').toUpperCase();
+  const referenceId = String(inner.reference_id || payload.reference_id || '').trim();
+  const qrId = String(inner.qr_id || inner.id || '').trim();
+
+  if (status !== 'SUCCEEDED') {
+    return { handled: false, reason: `status=${status || 'unknown'}` };
+  }
+
+  const rows = await query(
+    `SELECT booking_id FROM booking_paket
+     WHERE (xendit_qr_id = ? AND ? <> '') OR (xendit_reference_id = ? AND ? <> '') OR (kode_booking = ? AND ? <> '')
+     LIMIT 1`,
+    [qrId, qrId, referenceId, referenceId, referenceId, referenceId]
+  );
+
+  if (!rows[0]) {
+    return { handled: false, reason: 'booking_not_found' };
+  }
+
+  const booking = await markBookingPaid(rows[0].booking_id);
+  return { handled: true, bookingId: booking?.bookingId, kodeKupon: booking?.kodeKupon };
 }
 
 async function redeemVoucher(code, { umkmKode } = {}, sessionUser = null) {
@@ -369,7 +572,8 @@ async function redeemVoucher(code, { umkmKode } = {}, sessionUser = null) {
 
   return withTransaction(async (conn) => {
     const [bRows] = await conn.execute(
-      `SELECT bp.booking_id, bp.kode_booking, bp.kode_kupon, bp.paket_id, bp.status_kupon, bp.ditukar_pada,
+      `SELECT bp.booking_id, bp.kode_booking, bp.kode_kupon, bp.paket_id, bp.status_pembayaran,
+              bp.status_kupon, bp.ditukar_pada,
               du.nama_usaha AS ditukar_umkm_nama, dw2.nama_wisata AS ditukar_wisata_nama
        FROM booking_paket bp
        LEFT JOIN umkm du ON bp.ditukar_umkm_id = du.umkm_id
@@ -383,6 +587,13 @@ async function redeemVoucher(code, { umkmKode } = {}, sessionUser = null) {
     const booking = bRows[0];
     if (!booking) {
       throw new AppError(404, 'Kode E-Kupon atau reservasi tidak ditemukan.');
+    }
+
+    if (booking.status_pembayaran !== 'paid' || !booking.kode_kupon) {
+      throw new AppError(
+        409,
+        'Pembayaran tiket paket ini belum lunas sehingga Travel Pass & E-Kupon belum aktif.'
+      );
     }
 
     if (booking.status_kupon === 'terpakai') {
@@ -437,7 +648,7 @@ async function redeemVoucher(code, { umkmKode } = {}, sessionUser = null) {
       `${BOOKING_SELECT_BASE} WHERE bp.booking_id = ? LIMIT 1`,
       [booking.booking_id]
     );
-    return (await hydrateBookingRows(fullRows))[0];
+    return (await hydrateBookingRows(fullRows, { includeQr: false }))[0];
   });
 }
 
@@ -460,6 +671,9 @@ module.exports = {
   listBookings,
   findBookingByCode,
   createBooking,
+  syncBookingPayment,
+  simulateBookingPayment,
+  handleXenditWebhook,
   redeemVoucher,
   updateBookingStatus
 };

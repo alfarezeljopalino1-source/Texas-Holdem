@@ -27,6 +27,7 @@ import { useGuestTickets } from '../composables/useGuestTickets';
 import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
 import TravelPassPrint from './TravelPassPrint.vue';
+import QrisPaymentPanel from './QrisPaymentPanel.vue';
 
 const props = defineProps({
   modelValue: {
@@ -84,6 +85,9 @@ const { breakdown } = useTripCalculator(activePaket, paxRef, includeGuide, recom
 const localizedCreatedBooking = computed(() =>
   createdBooking.value ? localizeBooking(createdBooking.value) : null
 );
+const isCreatedPaid = computed(() =>
+  Boolean(localizedCreatedBooking.value && localizedCreatedBooking.value.statusPembayaran === 'paid')
+);
 
 function prefillFromUser() {
   if (user.value) {
@@ -112,7 +116,7 @@ function navigateFromModal(target) {
 function syncBodyState(open) {
   if (typeof document === 'undefined') return;
   document.body.style.overflow = open ? 'hidden' : '';
-  document.body.classList.toggle('has-printable-pass', Boolean(open && createdBooking.value));
+  document.body.classList.toggle('has-printable-pass', Boolean(open && isCreatedPaid.value));
 }
 
 function handleKeydown(e) {
@@ -159,8 +163,12 @@ async function submitReservation() {
       }
     });
     createdBooking.value = res.data;
-    recordBooking(res.data);
-    showToast('Travel Pass & E-Kupon berhasil diterbitkan!');
+    if (res.data?.statusPembayaran === 'paid') {
+      recordBooking(res.data);
+      showToast('Travel Pass & E-Kupon berhasil diterbitkan!');
+    } else {
+      showToast('Kode QRIS Xendit siap. Selesaikan pembayaran untuk menerbitkan tiket.', 'info');
+    }
     await refreshAuth(true);
     emit('booked', res.data);
     if (modalScrollRef.value) {
@@ -171,6 +179,22 @@ async function submitReservation() {
       err.message || ('Reservasi gagal diproses.');
   } finally {
     submitting.value = false;
+  }
+}
+
+async function handleQrisPaid(updatedBooking) {
+  createdBooking.value = updatedBooking;
+  recordBooking(updatedBooking);
+  await refreshAuth(true);
+  emit('booked', updatedBooking);
+  if (modalScrollRef.value) {
+    modalScrollRef.value.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function handleQrisUpdated(updatedBooking) {
+  if (updatedBooking) {
+    createdBooking.value = updatedBooking;
   }
 }
 
@@ -231,7 +255,7 @@ onUnmounted(() => {
     <div
       v-if="modelValue && activePaket"
       class="pkt-modal-backdrop"
-      :class="{ 'printable-pass-modal': Boolean(localizedCreatedBooking) }"
+      :class="{ 'printable-pass-modal': isCreatedPaid }"
       role="dialog"
       aria-modal="true"
       :aria-label="activePaket.nama"
@@ -271,17 +295,26 @@ onUnmounted(() => {
         </header>
 
         <div ref="modalScrollRef" class="pkt-modal__body">
-          <div v-if="localizedCreatedBooking" class="pkt-modal__success-view">
+          <div v-if="localizedCreatedBooking && !isCreatedPaid" class="pkt-modal__success-view">
+            <QrisPaymentPanel
+              :booking="localizedCreatedBooking"
+              @paid="handleQrisPaid"
+              @updated="handleQrisUpdated"
+              @close="closeModal"
+            />
+          </div>
+
+          <div v-else-if="localizedCreatedBooking && isCreatedPaid" class="pkt-modal__success-view">
             <div class="alert alert--success no-print pkt-modal__success-alert">
               <div>
                 <strong>
                   {{
-                    `Reservasi ${localizedCreatedBooking.bookingId} Terkonfirmasi!`
+                    `Pembayaran Lunas · Reservasi ${localizedCreatedBooking.bookingId} Terkonfirmasi!`
                   }}
                 </strong>
                 <div style="font-size: 0.85rem; margin-top: 0.2rem;">
                   {{
-                    'Travel Pass & E-Kupon otomatis tersimpan di Paspor Perjalanan Anda dan menu Tiket Saya.'
+                    'Travel Pass & E-Kupon resmi diterbitkan dan tersimpan di Paspor Perjalanan Anda.'
                   }}
                 </div>
               </div>

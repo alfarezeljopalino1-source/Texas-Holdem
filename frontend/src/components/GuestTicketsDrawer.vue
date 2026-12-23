@@ -44,6 +44,11 @@ function goOrderPackage() {
   router.push('/#paket-wisata');
 }
 
+function goPayInPassport(item) {
+  closeDrawer();
+  router.push({ path: '/paspor', query: { tab: 'passes' } });
+}
+
 async function openPassDetail(item) {
   activePass.value = item;
   try {
@@ -56,7 +61,7 @@ watch(
   [drawerOpen, localizedActivePass],
   ([open, pass]) => {
     if (typeof document === 'undefined') return;
-    document.body.classList.toggle('has-printable-pass', Boolean(open && pass));
+    document.body.classList.toggle('has-printable-pass', Boolean(open && pass && pass.statusPembayaran === 'paid'));
   },
   { immediate: true }
 );
@@ -113,7 +118,19 @@ onUnmounted(() => {
               </span>
             </div>
 
-            <TravelPassPrint :booking="localizedActivePass" />
+            <TravelPassPrint v-if="localizedActivePass.statusPembayaran === 'paid'" :booking="localizedActivePass" />
+            <div v-else class="form-card" style="display: grid; gap: 0.85rem; text-align: center; padding: 1.5rem;">
+              <Ticket :size="30" style="margin-inline: auto; color: var(--status-warn);" />
+              <div>
+                <h4 style="font-size: 1.1rem;">Menunggu Pembayaran QRIS</h4>
+                <p style="font-size: 0.86rem; color: var(--ink-secondary); margin-top: 0.35rem;">
+                  Travel Pass &amp; E-Kupon untuk reservasi <strong>{{ localizedActivePass.bookingId }}</strong> baru terbit setelah pembayaran Xendit QRIS lunas.
+                </p>
+              </div>
+              <button type="button" class="btn btn--teal btn--sm" @click="goPayInPassport(localizedActivePass)">
+                Lanjutkan Pembayaran di Paspor
+              </button>
+            </div>
           </div>
 
           <template v-else>
@@ -155,15 +172,36 @@ onUnmounted(() => {
             <div v-for="item in localizedTickets" :key="item.bookingId" class="guest-ticket-card">
               <div class="guest-ticket-card__top">
                 <div>
-                  <span class="mono" style="font-size: 0.72rem; color: var(--accent-terracotta); font-weight: 700;">
-                    {{ item.kodeKupon }} · {{ String(localizeBookingStatus(item.status)).toUpperCase() }}
+                  <span
+                    class="mono"
+                    style="font-size: 0.72rem; font-weight: 700;"
+                    :style="{ color: item.statusPembayaran === 'paid' ? 'var(--accent-terracotta)' : 'var(--status-warn)' }"
+                  >
+                    {{ item.statusPembayaran === 'paid' && item.kodeKupon ? item.kodeKupon : item.bookingId }}
+                    · {{ String(localizeBookingStatus(item.status)).toUpperCase() }}
                   </span>
                   <span
                     class="badge"
-                    :class="item.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                    :class="
+                      item.statusPembayaran !== 'paid'
+                        ? item.statusPembayaran === 'expired'
+                          ? 'badge--closed'
+                          : 'badge--warn'
+                        : item.statusKupon === 'terpakai'
+                          ? 'badge--closed'
+                          : 'badge--open'
+                    "
                     style="margin-left: 0.35rem; font-size: 0.66rem;"
                   >
-                    {{ item.statusKupon === 'terpakai' ? 'Voucher Terpakai' : 'Voucher Aktif 1×' }}
+                    {{
+                      item.statusPembayaran !== 'paid'
+                        ? item.statusPembayaran === 'expired'
+                          ? 'QR Kedaluwarsa'
+                          : 'Menunggu Bayar'
+                        : item.statusKupon === 'terpakai'
+                          ? 'Voucher Terpakai'
+                          : 'Voucher Aktif 1×'
+                    }}
                   </span>
                   <strong style="display: block; font-size: 0.98rem; margin-top: 0.15rem;">
                     {{ item.namaPaket }}
@@ -184,9 +222,23 @@ onUnmounted(() => {
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.65rem;">
                 <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">ID {{ item.bookingId }}</span>
-                <button type="button" class="btn btn--primary btn--sm" @click="openPassDetail(item)">
+                <button
+                  v-if="item.statusPembayaran === 'paid'"
+                  type="button"
+                  class="btn btn--primary btn--sm"
+                  @click="openPassDetail(item)"
+                >
                   <Ticket :size="14" />
                   <span>{{ 'Buka QR Pass' }}</span>
+                </button>
+                <button
+                  v-else
+                  type="button"
+                  class="btn btn--teal btn--sm"
+                  @click="goPayInPassport(item)"
+                >
+                  <Ticket :size="14" />
+                  <span>Bayar QRIS</span>
                 </button>
               </div>
             </div>

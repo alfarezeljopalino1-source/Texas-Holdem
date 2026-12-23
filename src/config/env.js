@@ -24,6 +24,12 @@ loadDotEnv();
 module.exports = {
   port: Number(process.env.PORT || 3000),
   googleClientId: String(process.env.GOOGLE_CLIENT_ID || '').trim(),
+  xendit: {
+    secretKey: String(process.env.XENDIT_SECRET_KEY || '').trim(),
+    callbackToken: String(process.env.XENDIT_CALLBACK_TOKEN || '').trim(),
+    apiBase: 'https://api.xendit.co',
+    apiVersion: '2022-07-31'
+  },
   db: {
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT || 3306),

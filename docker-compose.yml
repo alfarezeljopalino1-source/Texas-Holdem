@@ -50,6 +50,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di .env.docker}
       DB_NAME: ${DB_NAME:-texas_holdem_tour}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      XENDIT_SECRET_KEY: ${XENDIT_SECRET_KEY:-}
+      XENDIT_CALLBACK_TOKEN: ${XENDIT_CALLBACK_TOKEN:-}
     expose:
       - "3000"
     volumes:

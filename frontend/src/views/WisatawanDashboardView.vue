@@ -26,6 +26,7 @@ import { useI18n } from '../composables/useI18n';
 import { useToast } from '../composables/useToast';
 import { formatRupiah, formatRupiahStrict, onImgError } from '../utils/format';
 import TravelPassPrint from '../components/TravelPassPrint.vue';
+import QrisPaymentPanel from '../components/QrisPaymentPanel.vue';
 import PackagePlannerStudio from '../components/PackagePlannerStudio.vue';
 import AccountSettingsModal from '../components/AccountSettingsModal.vue';
 
@@ -84,11 +85,11 @@ const totalBookingValue = computed(() =>
 );
 
 const activePassesCount = computed(
-  () => bookings.value.filter((b) => b.status !== 'selesai').length
+  () => bookings.value.filter((b) => b.statusPembayaran === 'paid' && b.status !== 'selesai').length
 );
 
 const activeVouchersCount = computed(
-  () => bookings.value.filter((b) => b.statusKupon !== 'terpakai').length
+  () => bookings.value.filter((b) => b.statusPembayaran === 'paid' && b.statusKupon !== 'terpakai').length
 );
 
 const curatedPaket = computed(() => paketList.value.slice(0, 3));
@@ -136,6 +137,22 @@ function handlePortalBooked(newBooking) {
   if (newBooking?.bookingId) {
     selectedBookingId.value = newBooking.bookingId;
   }
+}
+
+function handlePaymentUpdated(updated) {
+  if (!updated?.bookingId) return;
+  const idx = bookings.value.findIndex((b) => b.bookingId === updated.bookingId);
+  if (idx !== -1) {
+    bookings.value.splice(idx, 1, updated);
+  }
+}
+
+async function handlePaymentPaid(updated) {
+  handlePaymentUpdated(updated);
+  if (updated?.bookingId) {
+    selectedBookingId.value = updated.bookingId;
+  }
+  await refreshAuth(true);
 }
 
 function openPassFromBooking(newBooking) {
@@ -344,8 +361,9 @@ onMounted(async () => {
                   class="btn btn--ghost-light"
                   @click="openPass(featuredBooking)"
                 >
-                  <Printer :size="15" />
-                  <span>Buka QR Pass</span>
+                  <Printer v-if="featuredBooking.statusPembayaran === 'paid'" :size="15" />
+                  <Ticket v-else :size="15" />
+                  <span>{{ featuredBooking.statusPembayaran === 'paid' ? 'Buka QR Pass' : 'Bayar QRIS' }}</span>
                 </button>
               </div>
             </div>
@@ -363,7 +381,7 @@ onMounted(async () => {
               <span class="paspor-metric__sep" aria-hidden="true"></span>
               <div class="paspor-metric">
                 <strong class="mono">{{ formatRupiahStrict(totalBookingValue) }}</strong>
-                <span>Estimasi bayar di lokasi</span>
+                <span>Total reservasi</span>
               </div>
               <span class="paspor-metric__sep" aria-hidden="true"></span>
               <div class="paspor-metric">
@@ -378,15 +396,26 @@ onMounted(async () => {
           <div v-if="featuredBooking" class="paspor-ticket">
             <div class="paspor-ticket__main">
               <div class="paspor-ticket__head">
-                <span class="paspor-ticket__code mono">{{ featuredBooking.kodeKupon }}</span>
+                <span class="paspor-ticket__code mono">
+                  {{ featuredBooking.statusPembayaran === 'paid' && featuredBooking.kodeKupon ? featuredBooking.kodeKupon : `ID ${featuredBooking.bookingId}` }}
+                </span>
                 <div class="paspor-ticket__badges">
+                  <template v-if="featuredBooking.statusPembayaran === 'paid'">
+                    <span
+                      class="badge"
+                      :class="featuredBooking.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                    >
+                      {{ featuredBooking.statusKupon === 'terpakai' ? 'Voucher terpakai' : 'Voucher aktif 1×' }}
+                    </span>
+                    <span class="badge badge--vibe">{{ localizeBookingStatus(featuredBooking.status) }}</span>
+                  </template>
                   <span
+                    v-else
                     class="badge"
-                    :class="featuredBooking.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                    :class="featuredBooking.statusPembayaran === 'expired' ? 'badge--closed' : 'badge--warn'"
                   >
-                    {{ featuredBooking.statusKupon === 'terpakai' ? 'Voucher terpakai' : 'Voucher aktif 1×' }}
+                    {{ featuredBooking.statusPembayaran === 'expired' ? 'QR kedaluwarsa' : 'Menunggu bayar QRIS' }}
                   </span>
-                  <span class="badge badge--vibe">{{ localizeBookingStatus(featuredBooking.status) }}</span>
                 </div>
               </div>
 
@@ -404,12 +433,18 @@ onMounted(async () => {
 
             <div class="paspor-ticket__stub">
               <div class="paspor-ticket__seal">
-                <span class="mono">DIY</span>
-                <small>PASS</small>
+                <span class="mono">{{ featuredBooking.statusPembayaran === 'paid' ? 'DIY' : 'QRIS' }}</span>
+                <small>{{ featuredBooking.statusPembayaran === 'paid' ? 'PASS' : 'PAY' }}</small>
               </div>
-              <button type="button" class="btn btn--slate btn--sm btn--full" @click="openPass(featuredBooking)">
-                <Printer :size="14" />
-                <span>Cetak / QR</span>
+              <button
+                type="button"
+                class="btn btn--sm btn--full"
+                :class="featuredBooking.statusPembayaran === 'paid' ? 'btn--slate' : 'btn--teal'"
+                @click="openPass(featuredBooking)"
+              >
+                <Printer v-if="featuredBooking.statusPembayaran === 'paid'" :size="14" />
+                <Ticket v-else :size="14" />
+                <span>{{ featuredBooking.statusPembayaran === 'paid' ? 'Cetak / QR' : 'Bayar QRIS' }}</span>
               </button>
               <button
                 v-if="localizedBookings.length > 1"
@@ -486,7 +521,7 @@ onMounted(async () => {
                   <span class="paspor-steps__num mono">2</span>
                   <div>
                     <strong>Terbitkan QR &amp; voucher</strong>
-                    <span>Bayar tiket di lokasi, tanpa biaya di muka.</span>
+                    <span>Bayar via Xendit QRIS sebelum tiket terbit.</span>
                   </div>
                 </li>
                 <li>
@@ -576,12 +611,33 @@ onMounted(async () => {
             <div v-for="bk in localizedBookings.slice(1, 4)" :key="bk.bookingId" class="paspor-history__row">
               <div>
                 <div class="paspor-history__top">
-                  <strong class="mono" style="color: var(--accent-terracotta);">{{ bk.kodeKupon }}</strong>
+                  <strong
+                    class="mono"
+                    :style="{ color: bk.statusPembayaran === 'paid' ? 'var(--accent-terracotta)' : 'var(--status-warn)' }"
+                  >
+                    {{ bk.statusPembayaran === 'paid' && bk.kodeKupon ? bk.kodeKupon : `ID ${bk.bookingId}` }}
+                  </strong>
                   <span
                     class="badge"
-                    :class="bk.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                    :class="
+                      bk.statusPembayaran !== 'paid'
+                        ? bk.statusPembayaran === 'expired'
+                          ? 'badge--closed'
+                          : 'badge--warn'
+                        : bk.statusKupon === 'terpakai'
+                          ? 'badge--closed'
+                          : 'badge--open'
+                    "
                   >
-                    {{ bk.statusKupon === 'terpakai' ? 'Terpakai' : 'Aktif 1×' }}
+                    {{
+                      bk.statusPembayaran !== 'paid'
+                        ? bk.statusPembayaran === 'expired'
+                          ? 'Kedaluwarsa'
+                          : 'Menunggu bayar'
+                        : bk.statusKupon === 'terpakai'
+                          ? 'Terpakai'
+                          : 'Aktif 1×'
+                    }}
                   </span>
                 </div>
                 <div class="paspor-history__name">{{ bk.namaPaket }}</div>
@@ -589,9 +645,15 @@ onMounted(async () => {
                   {{ bk.tanggalKunjungan }} · {{ bk.jumlahOrang }} org · {{ formatRupiahStrict(bk.totalEstimasi) }}
                 </div>
               </div>
-              <button type="button" class="btn btn--outline btn--sm" @click="openPass(bk)">
-                <Printer :size="14" />
-                Buka Pass
+              <button
+                type="button"
+                class="btn btn--sm"
+                :class="bk.statusPembayaran === 'paid' ? 'btn--outline' : 'btn--teal'"
+                @click="openPass(bk)"
+              >
+                <Printer v-if="bk.statusPembayaran === 'paid'" :size="14" />
+                <Ticket v-else :size="14" />
+                {{ bk.statusPembayaran === 'paid' ? 'Buka Pass' : 'Bayar QRIS' }}
               </button>
             </div>
           </div>
@@ -631,12 +693,30 @@ onMounted(async () => {
               @click="selectedBookingId = bk.bookingId"
             >
               <div class="corridor-tab__top">
-                <span class="mono" style="font-weight: 700; font-size: 0.86rem;">{{ bk.kodeKupon }}</span>
+                <span class="mono" style="font-weight: 700; font-size: 0.86rem;">
+                  {{ bk.statusPembayaran === 'paid' && bk.kodeKupon ? bk.kodeKupon : `ID ${bk.bookingId}` }}
+                </span>
                 <span
                   class="badge"
-                  :class="bk.statusKupon === 'terpakai' ? 'badge--closed' : 'badge--open'"
+                  :class="
+                    bk.statusPembayaran !== 'paid'
+                      ? bk.statusPembayaran === 'expired'
+                        ? 'badge--closed'
+                        : 'badge--warn'
+                      : bk.statusKupon === 'terpakai'
+                        ? 'badge--closed'
+                        : 'badge--open'
+                  "
                 >
-                  {{ bk.statusKupon === 'terpakai' ? 'Terpakai' : 'Aktif 1×' }}
+                  {{
+                    bk.statusPembayaran !== 'paid'
+                      ? bk.statusPembayaran === 'expired'
+                        ? 'Kedaluwarsa'
+                        : 'Menunggu bayar'
+                      : bk.statusKupon === 'terpakai'
+                        ? 'Terpakai'
+                        : 'Aktif 1×'
+                  }}
                 </span>
               </div>
               <div class="corridor-tab__name">{{ bk.namaPaket }}</div>
@@ -647,7 +727,14 @@ onMounted(async () => {
           </div>
 
           <div v-if="selectedBooking">
-            <TravelPassPrint :booking="selectedBooking" />
+            <QrisPaymentPanel
+              v-if="selectedBooking.statusPembayaran !== 'paid'"
+              :booking="selectedBooking"
+              @paid="handlePaymentPaid"
+              @updated="handlePaymentUpdated"
+              @close="activeTab = 'overview'"
+            />
+            <TravelPassPrint v-else :booking="selectedBooking" />
           </div>
         </div>
       </div>

@@ -48,6 +48,23 @@ Browser / Penguji
 - **phpMyAdmin (DB GUI)**: `http://localhost:8085` (login pakai `DB_USER` & `DB_PASSWORD` di `.env.docker`)
 - **Nagios Dashboard**: `http://localhost:8088` (login pakai `NAGIOSADMIN_USER` & `NAGIOSADMIN_PASSWORD` di `.env.docker`)
 
+## Pembayaran QRIS via Xendit Sandbox
+
+Sebelum Travel Pass & E-Kupon diterbitkan, wisatawan membayar melalui **Xendit QR Codes API (QRIS Dinamis)**. Isi variabel berikut di `.env.docker` lalu restart container `app`:
+
+```env
+XENDIT_SECRET_KEY=xnd_development_...
+XENDIT_CALLBACK_TOKEN=...
+```
+
+- **Mode lokal (`localhost`)**: tombol **Simulasikan Bayar (Sandbox)** aktif otomatis saat `XENDIT_SECRET_KEY` diawali `xnd_development_`, memanggil `POST /api/bookings/:code/payment/simulate` (diblokir `403` untuk key live).
+- **Webhook Xendit (opsional bila pakai tunnel/domain publik)**: arahkan QR Code callback ke `POST https://<domain>/api/payments/xendit/webhook` dengan verification token yang sama dengan `XENDIT_CALLBACK_TOKEN`.
+- **Terapkan perubahan `.env.docker`**:
+  ```powershell
+  docker compose --env-file .env.docker up -d --no-deps --no-build app
+  docker exec texas-web nginx -s reload
+  ```
+
 ## Alur Kerja Sehari-hari
 
 - **Update foto/aset (`public/assets/`)**: otomatis langsung tampil tanpa rebuild berkat bind mount `./public/assets:/app/public/assets:ro` — cukup `Ctrl+Shift+R` di browser.

@@ -72,7 +72,10 @@ function triggerPrint() {
 const confirmWaHref = computed(() => {
   const b = localizedBooking.value;
   const targetPhone = b.guide?.noWa || '6285382191181';
-  const msg = `Halo Tim Texas Holdem Tour, saya ${b.namaPemesan} telah membuat reservasi ${b.namaPaket} (${b.bookingId}) untuk tanggal ${b.tanggalKunjungan} (${b.jumlahOrang} orang) dengan kode e-kupon ${b.kodeKupon}. Mohon konfirmasi titik kumpul. Pembayaran dilakukan langsung di lokasi.`;
+  const paymentNote = b.statusPembayaran === 'paid'
+    ? 'Pembayaran QRIS Xendit telah lunas.'
+    : 'Status pembayaran menunggu konfirmasi.';
+  const msg = `Halo Tim Texas Holdem Tour, saya ${b.namaPemesan} telah memesan ${b.namaPaket} (${b.bookingId}) untuk tanggal ${b.tanggalKunjungan} (${b.jumlahOrang} orang) dengan kode e-kupon ${b.kodeKupon}. ${paymentNote} Mohon konfirmasi titik kumpul.`;
   return buildWhatsAppUrl(targetPhone, msg);
 });
 </script>
