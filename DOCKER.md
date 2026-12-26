@@ -57,7 +57,8 @@ XENDIT_SECRET_KEY=xnd_development_...
 XENDIT_CALLBACK_TOKEN=...
 ```
 
-- **Mode lokal (`localhost`)**: tombol **Simulasikan Bayar (Sandbox)** aktif otomatis saat `XENDIT_SECRET_KEY` diawali `xnd_development_`, memanggil `POST /api/bookings/:code/payment/simulate` (diblokir `403` untuk key live).
+- **Mode otomatis tanpa tombol sukses di UI**: setelah wisatawan memesan paket, kode QRIS tampil dan sistem otomatis mengecek status pembayaran ke Xendit setiap 3 detik. Travel Pass & E-Kupon baru terbit begitu Xendit melaporkan `SUCCEEDED`.
+- **Simulasi eksternal Mode Tes (saat `XENDIT_SECRET_KEY` diawali `xnd_development_`)**: picu pembayaran dari dashboard Xendit Mode Tes atau API resmi `POST https://api.xendit.co/qr_codes/<qr_id>/payments/simulate` (atau endpoint internal terproteksi `POST /api/bookings/:code/payment/simulate`, diblokir `403` untuk key live).
 - **Webhook Xendit (opsional bila pakai tunnel/domain publik)**: arahkan QR Code callback ke `POST https://<domain>/api/payments/xendit/webhook` dengan verification token yang sama dengan `XENDIT_CALLBACK_TOKEN`.
 - **Terapkan perubahan `.env.docker`**:
   ```powershell

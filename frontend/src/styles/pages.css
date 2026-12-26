@@ -4990,6 +4990,62 @@
   color: var(--ink-muted);
 }
 
+.qris-panel__live-state {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background-color: var(--status-warn-bg);
+  border: 1px solid rgba(180, 105, 14, 0.22);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #7c4706;
+}
+
+.qris-panel__pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background-color: var(--status-warn);
+  flex-shrink: 0;
+  animation: qrisPulse 1.6s ease-in-out infinite;
+}
+
+.qris-panel__pulse.is-expired {
+  background-color: var(--status-closed);
+  animation: none;
+}
+
+.qris-panel__sandbox-note {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.qris-panel__sandbox-note code {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 0.69rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+  background-color: rgba(17, 28, 36, 0.07);
+  color: var(--ink-slate);
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+}
+
+@keyframes qrisPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+}
+
 @keyframes qrisSpin {
   to {
     transform: rotate(360deg);
@@ -5001,7 +5057,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-spinning {
+  .is-spinning,
+  .qris-panel__pulse {
     animation: none;
   }
 }

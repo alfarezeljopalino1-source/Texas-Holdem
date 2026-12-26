@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watchEffect, onMounted, onUnmounted } from 'vue';
 import QRCode from 'qrcode';
-import { QrCode, RefreshCw, Clock, ShieldCheck, CheckCircle2, AlertCircle, FlaskConical } from 'lucide-vue-next';
+import { QrCode, RefreshCw, Clock, ShieldCheck, AlertCircle } from 'lucide-vue-next';
 import { apiRequest } from '../services/api';
 import { formatRupiahStrict } from '../utils/format';
 import { useToast } from '../composables/useToast';
@@ -17,8 +17,8 @@ const emit = defineEmits(['paid', 'updated', 'close']);
 
 const { showToast } = useToast();
 const qrSvg = ref('');
-const checking = ref(false);
-const simulating = ref(false);
+const manualChecking = ref(false);
+const polling = ref(false);
 const errorMsg = ref('');
 const nowTs = ref(Date.now());
 
@@ -81,9 +81,13 @@ function stopTimers() {
 }
 
 async function checkPaymentStatus({ silent = false } = {}) {
-  if (!props.booking?.bookingId || checking.value || simulating.value) return;
-  if (!silent) errorMsg.value = '';
-  checking.value = true;
+  if (!props.booking?.bookingId || manualChecking.value || polling.value) return;
+  if (!silent) {
+    errorMsg.value = '';
+    manualChecking.value = true;
+  } else {
+    polling.value = true;
+  }
   try {
     const res = await apiRequest(`/api/bookings/${encodeURIComponent(props.booking.bookingId)}/payment/sync`, {
       method: 'POST'
@@ -92,7 +96,7 @@ async function checkPaymentStatus({ silent = false } = {}) {
     emit('updated', updated);
     if (updated?.statusPembayaran === 'paid') {
       stopTimers();
-      showToast('Pembayaran QRIS terkonfirmasi! Tiket & E-Kupon resmi terbit.');
+      showToast('Pembayaran QRIS masuk! Tiket & E-Kupon resmi terbit.');
       emit('paid', updated);
     } else if (!silent) {
       showToast(res.message || 'Pembayaran belum diterima.', 'info');
@@ -102,31 +106,11 @@ async function checkPaymentStatus({ silent = false } = {}) {
       errorMsg.value = err.message || 'Gagal memeriksa status pembayaran.';
     }
   } finally {
-    checking.value = false;
-  }
-}
-
-async function simulateSandboxPayment() {
-  if (!props.booking?.bookingId || simulating.value || checking.value) return;
-  errorMsg.value = '';
-  simulating.value = true;
-  try {
-    const res = await apiRequest(`/api/bookings/${encodeURIComponent(props.booking.bookingId)}/payment/simulate`, {
-      method: 'POST'
-    });
-    const updated = res.data;
-    emit('updated', updated);
-    if (updated?.statusPembayaran === 'paid') {
-      stopTimers();
-      showToast('Pembayaran Sandbox Xendit berhasil! Travel Pass & E-Kupon terbit.');
-      emit('paid', updated);
+    if (!silent) {
+      manualChecking.value = false;
     } else {
-      errorMsg.value = 'Simulasi dikirim namun status belum lunas. Coba klik Cek Status Pembayaran.';
+      polling.value = false;
     }
-  } catch (err) {
-    errorMsg.value = err.message || 'Simulasi pembayaran Sandbox gagal.';
-  } finally {
-    simulating.value = false;
   }
 }
 
@@ -134,11 +118,14 @@ onMounted(() => {
   tickTimer = window.setInterval(() => {
     nowTs.value = Date.now();
   }, 1000);
+  if (props.booking?.statusPembayaran === 'unpaid' && !isExpired.value) {
+    checkPaymentStatus({ silent: true });
+  }
   pollTimer = window.setInterval(() => {
     if (props.booking?.statusPembayaran === 'unpaid' && !isExpired.value) {
       checkPaymentStatus({ silent: true });
     }
-  }, 5000);
+  }, 3000);
 });
 
 onUnmounted(stopTimers);
@@ -212,26 +199,25 @@ onUnmounted(stopTimers);
           {{ errorMsg }}
         </div>
 
+        <div class="qris-panel__live-state" role="status" aria-live="polite">
+          <span class="qris-panel__pulse" :class="{ 'is-expired': isExpired }" aria-hidden="true"></span>
+          <span v-if="isExpired">Tagihan kedaluwarsa. Buat reservasi baru untuk kode QRIS baru.</span>
+          <span v-else>Menunggu pembayaran masuk · tiket terbit otomatis begitu lunas</span>
+        </div>
+
+        <p v-if="isTestMode" class="qris-panel__sandbox-note">
+          Mode Tes aktif (QR ID: <code class="mono">{{ booking.payment?.qrId }}</code>). Tidak ada tombol pelunasan di website — pelunasan diverifikasi otomatis dari Xendit begitu pembayaran masuk.
+        </p>
+
         <div class="qris-panel__actions">
           <button
             type="button"
-            class="btn btn--teal btn--full"
-            :disabled="checking || simulating"
+            class="btn btn--outline btn--full"
+            :disabled="manualChecking"
             @click="checkPaymentStatus({ silent: false })"
           >
-            <RefreshCw :size="16" :class="{ 'is-spinning': checking }" />
-            <span>{{ checking ? 'Memeriksa status...' : 'Cek Status Pembayaran' }}</span>
-          </button>
-
-          <button
-            v-if="isTestMode && !isExpired"
-            type="button"
-            class="btn btn--outline btn--full"
-            :disabled="checking || simulating"
-            @click="simulateSandboxPayment"
-          >
-            <FlaskConical :size="16" />
-            <span>{{ simulating ? 'Memproses simulasi...' : 'Simulasikan Bayar (Sandbox)' }}</span>
+            <RefreshCw :size="16" :class="{ 'is-spinning': manualChecking }" />
+            <span>{{ manualChecking ? 'Memeriksa status...' : 'Periksa Ulang Status' }}</span>
           </button>
 
           <button
@@ -244,8 +230,7 @@ onUnmounted(stopTimers);
         </div>
 
         <div class="qris-panel__auto">
-          <CheckCircle2 :size="13" />
-          <span>Status diperiksa otomatis setiap 5 detik.</span>
+          <span>Status diperiksa otomatis ke Xendit setiap 3 detik.</span>
         </div>
       </div>
     </div>
